@@ -27,6 +27,17 @@
       "title": "MaterialType",
       "type": "string"
     },
+    "ProvenanceSource": {
+      "enum": [
+        "directly_observed",
+        "model_estimated",
+        "heuristic_estimate",
+        "user_provided",
+        "unknown"
+      ],
+      "title": "ProvenanceSource",
+      "type": "string"
+    },
     "SurfaceFinish": {
       "enum": [
         "smooth",
@@ -101,6 +112,11 @@
       },
       "title": "Uncertainty Notes",
       "type": "array"
+    },
+    "source_type": {
+      "$ref": "#/$defs/ProvenanceSource",
+      "default": "heuristic_estimate",
+      "description": "Provenance of material estimate."
     }
   },
   "title": "MaterialEstimate",

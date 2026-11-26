@@ -1,0 +1,22 @@
+{
+  "image_path": "D:\\My Projects\\ObjectForgeAI\\datasets\\test_suite_phase01c2\\02_chair.png",
+  "image_dimensions": [
+    512,
+    512
+  ],
+  "model_name": "yolov8s-worldv2",
+  "requested_device": "cpu",
+  "actual_device": "cpu",
+  "timing": {
+    "model_initialization_seconds": 0.0851,
+    "detection_seconds": 0.1057,
+    "understanding_seconds": 3.1001,
+    "total_execution_seconds": 3.3037
+  },
+  "detections_count": 2,
+  "target_resolved": true,
+  "target_label": "chair",
+  "target_category": "furniture",
+  "target_confidence": 0.4998714029788971,
+  "quality_profile": "standard"
+}

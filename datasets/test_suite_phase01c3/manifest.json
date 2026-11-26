@@ -1,0 +1,365 @@
+{
+  "01_flashlight.jpg": {
+    "test_id": "TC01",
+    "name": "Tactical LED Flashlight",
+    "challenge_category": "known_common_clean_background",
+    "target_label": "flashlight",
+    "description": "Tactical anodized LED flashlight oriented diagonally on clean white backdrop",
+    "prompt_box_normalized": [
+      0.16,
+      0.0,
+      0.84,
+      1.0
+    ],
+    "prompt_positive_points": [
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.05,
+        0.05
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/01_flashlight_gt.png",
+    "provenance": "Custom studio product photography of WFL2403 LED Flashlight",
+    "license": "Project Proprietary / User Provided"
+  },
+  "02_real_multi_object.jpg": {
+    "test_id": "TC02",
+    "name": "Flashlight in Real Cluttered Scene",
+    "challenge_category": "real_world_multi_object",
+    "target_label": "flashlight",
+    "description": "Genuine multi-object photograph featuring tactical flashlight alongside other items and table surface",
+    "prompt_box_normalized": [
+      0.3,
+      0.1,
+      0.75,
+      0.85
+    ],
+    "prompt_positive_points": [
+      [
+        0.52,
+        0.45
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.1,
+        0.1
+      ],
+      [
+        0.85,
+        0.85
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/02_real_multi_object_gt.png",
+    "provenance": "Custom photograph from user flashlight evidence set",
+    "license": "Project Proprietary / User Provided"
+  },
+  "03_chair.png": {
+    "test_id": "TC03",
+    "name": "Wooden Chair with Thin Legs",
+    "challenge_category": "thin_delicate_components",
+    "target_label": "chair",
+    "description": "Side chair featuring thin cylindrical legs and vertical backrest spindles",
+    "prompt_box_normalized": [
+      0.06,
+      0.25,
+      0.95,
+      0.75
+    ],
+    "prompt_positive_points": [
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.05,
+        0.05
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/03_chair_gt.png",
+    "provenance": "TripoSR sample dataset",
+    "license": "MIT License"
+  },
+  "04_teapot.png": {
+    "test_id": "TC04",
+    "name": "Teapot with Open Loop Handle",
+    "challenge_category": "topological_internal_hole",
+    "target_label": "teapot",
+    "description": "Ceramic teapot featuring an interior loop handle cavity that must not be erroneously filled",
+    "prompt_box_normalized": [
+      0.2,
+      0.15,
+      0.85,
+      0.85
+    ],
+    "prompt_positive_points": [
+      [
+        0.55,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.55,
+        0.25
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/04_teapot_gt.png",
+    "provenance": "TripoSR sample dataset",
+    "license": "MIT License"
+  },
+  "05_robot.png": {
+    "test_id": "TC05",
+    "name": "Robot Toy with Disconnected Limbs",
+    "challenge_category": "disconnected_multi_component",
+    "target_label": "robot",
+    "description": "Articulated toy robot with floating antenna and separated limb elements",
+    "prompt_box_normalized": [
+      0.1,
+      0.2,
+      0.9,
+      0.8
+    ],
+    "prompt_positive_points": [
+      [
+        0.4,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.05,
+        0.05
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/05_robot_gt.png",
+    "provenance": "TripoSR sample dataset",
+    "license": "MIT License"
+  },
+  "06_unusual_object.png": {
+    "test_id": "TC06",
+    "name": "Non-Standard Asymmetric Sculpture",
+    "challenge_category": "unfamiliar_novel_geometry",
+    "target_label": "sculpture",
+    "description": "Abstract asymmetrical object with non-standard organic geometry not in COCO categories",
+    "prompt_box_normalized": [
+      0.15,
+      0.2,
+      0.85,
+      0.8
+    ],
+    "prompt_positive_points": [
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.05,
+        0.05
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/06_unusual_object_gt.png",
+    "provenance": "Synthesized geometric test asset",
+    "license": "Project Proprietary"
+  },
+  "07_mechanical_component.png": {
+    "test_id": "TC07",
+    "name": "Machined Bracket with Precision Holes",
+    "challenge_category": "industrial_part_with_holes",
+    "target_label": "bracket",
+    "description": "Industrial metal bracket with drilled mounting bores",
+    "prompt_box_normalized": [
+      0.15,
+      0.2,
+      0.85,
+      0.8
+    ],
+    "prompt_positive_points": [
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.05,
+        0.05
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/07_mechanical_component_gt.png",
+    "provenance": "Synthesized mechanical test asset",
+    "license": "Project Proprietary"
+  },
+  "08_reflective_metallic.png": {
+    "test_id": "TC08",
+    "name": "Chrome Polished Cylinder",
+    "challenge_category": "reflective_metallic_surface",
+    "target_label": "cylinder",
+    "description": "Highly specular polished metal container with sharp specular highlights and reflections",
+    "prompt_box_normalized": [
+      0.14,
+      0.28,
+      0.86,
+      0.72
+    ],
+    "prompt_positive_points": [
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.05,
+        0.05
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/08_reflective_metallic_gt.png",
+    "provenance": "Synthesized optical test asset",
+    "license": "Project Proprietary"
+  },
+  "09_transparent_glass.png": {
+    "test_id": "TC09",
+    "name": "Glass Flask on Patterned Background",
+    "challenge_category": "transparent_translucent_optics",
+    "target_label": "bottle",
+    "description": "Refractive glass bottle demonstrating transparent boundaries over textured background",
+    "prompt_box_normalized": [
+      0.13,
+      0.25,
+      0.85,
+      0.75
+    ],
+    "prompt_positive_points": [
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.05,
+        0.05
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/09_transparent_glass_gt.png",
+    "provenance": "Synthesized refractive optical asset",
+    "license": "Project Proprietary"
+  },
+  "10_low_contrast_dark.png": {
+    "test_id": "TC10",
+    "name": "Matte Charcoal Cube on Dark Surface",
+    "challenge_category": "low_contrast_dark_background",
+    "target_label": "box",
+    "description": "Low-contrast dark object with minimal photometric edge gradient against background",
+    "prompt_box_normalized": [
+      0.28,
+      0.28,
+      0.72,
+      0.72
+    ],
+    "prompt_positive_points": [
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.1,
+        0.1
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/10_low_contrast_dark_gt.png",
+    "provenance": "Synthesized low-contrast test asset",
+    "license": "Project Proprietary"
+  },
+  "11_small_target.png": {
+    "test_id": "TC11",
+    "name": "Miniature Component (<1% frame)",
+    "challenge_category": "small_target_under_5_percent",
+    "target_label": "key",
+    "description": "Small object occupying 0.39% of total image area",
+    "prompt_box_normalized": [
+      0.46,
+      0.46,
+      0.54,
+      0.54
+    ],
+    "prompt_positive_points": [
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.1,
+        0.1
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/11_small_target_gt.png",
+    "provenance": "Synthesized scale test asset",
+    "license": "Project Proprietary"
+  },
+  "12_large_target.png": {
+    "test_id": "TC12",
+    "name": "Macro Close-Up Solid (>80% frame)",
+    "challenge_category": "large_target_over_80_percent",
+    "target_label": "block",
+    "description": "Object occupying 82% of frame with boundary close to image perimeter",
+    "prompt_box_normalized": [
+      0.04,
+      0.04,
+      0.96,
+      0.96
+    ],
+    "prompt_positive_points": [
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "prompt_negative_points": [
+      [
+        0.01,
+        0.01
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/12_large_target_gt.png",
+    "provenance": "Synthesized scale test asset",
+    "license": "Project Proprietary"
+  },
+  "13_empty_frame.png": {
+    "test_id": "TC13",
+    "name": "Empty Background Texture",
+    "challenge_category": "empty_frame_no_object",
+    "target_label": "background",
+    "description": "Uniform neutral background with zero target foreground objects",
+    "prompt_box_normalized": [
+      0.2,
+      0.2,
+      0.8,
+      0.8
+    ],
+    "prompt_positive_points": null,
+    "prompt_negative_points": [
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "ground_truth_mask": "datasets/test_suite_phase01c3/ground_truth/13_empty_frame_gt.png",
+    "provenance": "Synthesized negative control asset",
+    "license": "Project Proprietary"
+  }
+}

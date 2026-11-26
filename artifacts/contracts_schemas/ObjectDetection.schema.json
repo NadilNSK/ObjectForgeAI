@@ -7,6 +7,16 @@
       "title": "ContractVersion",
       "type": "string"
     },
+    "DetectionMethod": {
+      "enum": [
+        "standard_yolo",
+        "open_vocabulary",
+        "salient_proposal",
+        "manual_selection"
+      ],
+      "title": "DetectionMethod",
+      "type": "string"
+    },
     "ObjectCategory": {
       "enum": [
         "electronics",
@@ -22,6 +32,28 @@
         "unknown_open_vocabulary"
       ],
       "title": "ObjectCategory",
+      "type": "string"
+    },
+    "ProvenanceLabelSource": {
+      "enum": [
+        "neural_detection",
+        "user_supplied_label",
+        "saliency_proposal",
+        "manual_selection",
+        "unknown_classification"
+      ],
+      "title": "ProvenanceLabelSource",
+      "type": "string"
+    },
+    "ProvenanceSource": {
+      "enum": [
+        "directly_observed",
+        "model_estimated",
+        "heuristic_estimate",
+        "user_provided",
+        "unknown"
+      ],
+      "title": "ProvenanceSource",
       "type": "string"
     }
   },
@@ -80,6 +112,35 @@
       "title": "Bounding Box 2D",
       "type": "array"
     },
+    "pixel_bounding_box": {
+      "anyOf": [
+        {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+      "title": "Pixel Bounding Box"
+    },
     "is_target": {
       "default": false,
       "description": "Whether this is selected as the 3D reconstruction target.",
@@ -91,6 +152,68 @@
       "description": "Whether user verified or manually corrected label.",
       "title": "Is User Confirmed",
       "type": "boolean"
+    },
+    "detection_method": {
+      "$ref": "#/$defs/DetectionMethod",
+      "default": "standard_yolo",
+      "description": "Detection method used to produce this localization."
+    },
+    "source_type": {
+      "$ref": "#/$defs/ProvenanceSource",
+      "default": "model_estimated",
+      "description": "Provenance of this detection."
+    },
+    "model_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Model identifier used for detection.",
+      "title": "Model Name"
+    },
+    "model_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Model revision or checkpoint identifier.",
+      "title": "Model Version"
+    },
+    "heuristic_score": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Heuristic ranking or saliency score if proposed via non-neural heuristics.",
+      "title": "Heuristic Score"
+    },
+    "provenance_label_source": {
+      "$ref": "#/$defs/ProvenanceLabelSource",
+      "default": "neural_detection",
+      "description": "Source origin of the assigned label."
+    },
+    "warnings": {
+      "description": "Warnings encountered during detection.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
     }
   },
   "required": [

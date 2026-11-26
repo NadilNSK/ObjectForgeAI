@@ -1,0 +1,76 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Result of compositing and extracting clean foreground imagery.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Extraction result UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "evidence_id": {
+      "description": "Source evidence UUID.",
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "rgba_png_uri": {
+      "description": "URI for transparent RGBA PNG cutout.",
+      "title": "Rgba Png Uri",
+      "type": "string"
+    },
+    "masked_preview_uri": {
+      "description": "URI for preview on neutral solid background.",
+      "title": "Masked Preview Uri",
+      "type": "string"
+    },
+    "alpha_matting_applied": {
+      "default": false,
+      "description": "Whether soft boundary matting was applied.",
+      "title": "Alpha Matting Applied",
+      "type": "boolean"
+    },
+    "dimensions": {
+      "description": "(width, height) pixel resolution.",
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "title": "Dimensions",
+      "type": "array"
+    },
+    "exif_preserved": {
+      "default": true,
+      "description": "Whether camera metadata and orientation were preserved.",
+      "title": "Exif Preserved",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "evidence_id",
+    "rgba_png_uri",
+    "masked_preview_uri",
+    "dimensions"
+  ],
+  "title": "ForegroundExtractionResult",
+  "type": "object",
+  "version": "1.0.0"
+}

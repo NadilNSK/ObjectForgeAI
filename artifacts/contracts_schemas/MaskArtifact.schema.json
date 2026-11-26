@@ -1,0 +1,180 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Bundle of serialized mask and foreground visual artifacts.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Mask artifact bundle UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "evidence_id": {
+      "description": "Source evidence UUID.",
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "binary_mask_uri": {
+      "description": "URI for binary mask PNG (0 or 255).",
+      "title": "Binary Mask Uri",
+      "type": "string"
+    },
+    "transparent_foreground_uri": {
+      "description": "URI for 4-channel RGBA PNG with alpha cutout.",
+      "title": "Transparent Foreground Uri",
+      "type": "string"
+    },
+    "contour_overlay_uri": {
+      "description": "URI for visual verification image with drawn contours.",
+      "title": "Contour Overlay Uri",
+      "type": "string"
+    },
+    "alpha_matte_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "URI for 8-bit soft alpha matte if computed.",
+      "title": "Alpha Matte Uri"
+    },
+    "width": {
+      "description": "Mask width in pixels.",
+      "minimum": 1,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "description": "Mask height in pixels.",
+      "minimum": 1,
+      "title": "Height",
+      "type": "integer"
+    },
+    "foreground_pixel_count": {
+      "description": "Number of foreground pixels.",
+      "minimum": 0,
+      "title": "Foreground Pixel Count",
+      "type": "integer"
+    },
+    "foreground_ratio": {
+      "description": "Foreground occupancy ratio.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Foreground Ratio",
+      "type": "number"
+    },
+    "bounding_box_pixel": {
+      "description": "Tight mask pixel bbox (ymin, xmin, ymax, xmax).",
+      "maxItems": 4,
+      "minItems": 4,
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "title": "Bounding Box Pixel",
+      "type": "array"
+    },
+    "bounding_box_normalized": {
+      "description": "Normalized bbox.",
+      "maxItems": 4,
+      "minItems": 4,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Bounding Box Normalized",
+      "type": "array"
+    },
+    "oriented_bounding_box": {
+      "anyOf": [
+        {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Corners of minimum-area oriented bounding box [(x,y), ...].",
+      "title": "Oriented Bounding Box"
+    },
+    "oriented_aspect_ratio": {
+      "anyOf": [
+        {
+          "minimum": 0.01,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Oriented length-to-width ratio.",
+      "title": "Oriented Aspect Ratio"
+    }
+  },
+  "required": [
+    "id",
+    "evidence_id",
+    "binary_mask_uri",
+    "transparent_foreground_uri",
+    "contour_overlay_uri",
+    "width",
+    "height",
+    "foreground_pixel_count",
+    "foreground_ratio",
+    "bounding_box_pixel",
+    "bounding_box_normalized"
+  ],
+  "title": "MaskArtifact",
+  "type": "object",
+  "version": "1.0.0"
+}

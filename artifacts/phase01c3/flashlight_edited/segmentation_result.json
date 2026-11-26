@@ -1,0 +1,173 @@
+{
+  "contract_version": "1.0.0",
+  "id": "seg_c13677d5",
+  "evidence_id": "ev_4d813d3a",
+  "detection_id": null,
+  "mask_uri": "artifacts/phase01c3/flashlight_edited/mask_binary.png",
+  "foreground_ratio": 0.4171,
+  "confidence": 0.643,
+  "model_name": "fastsam-s",
+  "model_version": "s-v1.0",
+  "device_used": "cpu",
+  "inference_duration_seconds": 6.9045,
+  "primary_prompt": {
+    "contract_version": "1.0.0",
+    "prompt_type": "bounding_box",
+    "bounding_box": [
+      0.16444444444444445,
+      0.0,
+      0.8355555555555556,
+      1.0
+    ],
+    "pixel_bounding_box": [
+      37,
+      0,
+      188,
+      225
+    ],
+    "points": null,
+    "point_labels": null,
+    "pixel_points": null,
+    "polygon_coordinates": null,
+    "brush_stroke_uri": null,
+    "text_query": "flashlight"
+  },
+  "candidates": [
+    {
+      "contract_version": "1.0.0",
+      "id": "cand_6d7f0f46",
+      "candidate_index": 0,
+      "predicted_iou": 0.643,
+      "stability_score": null,
+      "mask_uri": "artifacts/phase01c3/flashlight_edited/candidates/candidate_0.png",
+      "foreground_pixel_count": 21115,
+      "foreground_ratio": 0.4171,
+      "is_selected": true
+    },
+    {
+      "contract_version": "1.0.0",
+      "id": "cand_7affdbdf",
+      "candidate_index": 1,
+      "predicted_iou": 0.631,
+      "stability_score": null,
+      "mask_uri": "artifacts/phase01c3/flashlight_edited/candidates/candidate_1.png",
+      "foreground_pixel_count": 17186,
+      "foreground_ratio": 0.3395,
+      "is_selected": false
+    }
+  ],
+  "selected_candidate_index": 0,
+  "mask_artifact": {
+    "contract_version": "1.0.0",
+    "id": "art_cd613d33",
+    "evidence_id": "ev_4d813d3a",
+    "binary_mask_uri": "artifacts/phase01c3/flashlight_edited/mask_binary.png",
+    "transparent_foreground_uri": "artifacts/phase01c3/flashlight_edited/foreground_rgba.png",
+    "contour_overlay_uri": "artifacts/phase01c3/flashlight_edited/foreground_contour.png",
+    "alpha_matte_uri": null,
+    "width": 225,
+    "height": 225,
+    "foreground_pixel_count": 21115,
+    "foreground_ratio": 0.4171,
+    "bounding_box_pixel": [
+      30,
+      1,
+      203,
+      224
+    ],
+    "bounding_box_normalized": [
+      0.13333333333333333,
+      0.0044444444444444444,
+      0.9022222222222223,
+      0.9955555555555555
+    ],
+    "oriented_bounding_box": [
+      [
+        223.0,
+        202.0
+      ],
+      [
+        1.0,
+        202.0
+      ],
+      [
+        1.0,
+        30.0
+      ],
+      [
+        223.0,
+        30.0
+      ]
+    ],
+    "oriented_aspect_ratio": 1.291
+  },
+  "quality_report": {
+    "contract_version": "1.0.0",
+    "is_empty": false,
+    "is_full_frame": false,
+    "foreground_pixel_count": 21115,
+    "foreground_ratio": 0.4171,
+    "boundary_complexity_score": 10.311,
+    "connected_components_count": 10,
+    "thin_structures_preserved": true,
+    "holes_count": 8,
+    "predicted_iou": 0.643,
+    "ground_truth_iou": null,
+    "dice_coefficient": null,
+    "boundary_f_score": null,
+    "quality_rating": "ACCEPTABLE",
+    "warnings": [
+      "High fragmentation: 10 disjoint components."
+    ]
+  },
+  "revisions": [
+    {
+      "contract_version": "1.0.0",
+      "revision_id": "rev_d3553eac0e98",
+      "parent_revision_id": null,
+      "operation": "initial_prediction",
+      "parameters": {},
+      "timestamp": "2026-11-26T11:45:11.011482",
+      "description": "Initial automated segmentation prediction",
+      "mask_uri": "artifacts/phase01c3/flashlight_edited/revisions/rev_d3553eac0e98.png"
+    },
+    {
+      "contract_version": "1.0.0",
+      "revision_id": "rev_8223b25269f1",
+      "parent_revision_id": "rev_d3553eac0e98",
+      "operation": "noise_filter",
+      "parameters": {
+        "min_area": 100
+      },
+      "timestamp": "2026-11-26T11:45:11.013247",
+      "description": "Filter noise components < 100px",
+      "mask_uri": "artifacts/phase01c3/flashlight_edited/revisions/rev_8223b25269f1.png"
+    },
+    {
+      "contract_version": "1.0.0",
+      "revision_id": "rev_cb4ad7a57f8f",
+      "parent_revision_id": "rev_8223b25269f1",
+      "operation": "hole_fill",
+      "parameters": {
+        "max_hole_area": 500
+      },
+      "timestamp": "2026-11-26T11:45:11.014339",
+      "description": "Fill holes <= 500px",
+      "mask_uri": "artifacts/phase01c3/flashlight_edited/revisions/rev_cb4ad7a57f8f.png"
+    }
+  ],
+  "foreground_extraction": {
+    "contract_version": "1.0.0",
+    "id": "fg_1144eae1",
+    "evidence_id": "ev_4d813d3a",
+    "rgba_png_uri": "artifacts/phase01c3/flashlight_edited/foreground_rgba.png",
+    "masked_preview_uri": "artifacts/phase01c3/flashlight_edited/foreground_preview.png",
+    "alpha_matting_applied": false,
+    "dimensions": [
+      225,
+      225
+    ],
+    "exif_preserved": true
+  },
+  "warnings": []
+}

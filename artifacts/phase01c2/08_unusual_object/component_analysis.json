@@ -1,0 +1,54 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "id": "comp_c7482e",
+    "name": "main body",
+    "description": "Candidate component prompt; unverified in primary evidence view.",
+    "confidence": 0.0,
+    "is_required_for_completeness": false,
+    "visible_in_evidence_ids": [],
+    "bounding_box_2d": null,
+    "pixel_bounding_box": null,
+    "status": "candidate_unverified",
+    "source_type": "heuristic_estimate"
+  },
+  {
+    "contract_version": "1.0.0",
+    "id": "comp_3c10af",
+    "name": "handle",
+    "description": "Candidate component prompt; unverified in primary evidence view.",
+    "confidence": 0.0,
+    "is_required_for_completeness": false,
+    "visible_in_evidence_ids": [],
+    "bounding_box_2d": null,
+    "pixel_bounding_box": null,
+    "status": "candidate_unverified",
+    "source_type": "heuristic_estimate"
+  },
+  {
+    "contract_version": "1.0.0",
+    "id": "comp_c7df7d",
+    "name": "base",
+    "description": "Candidate component prompt; unverified in primary evidence view.",
+    "confidence": 0.0,
+    "is_required_for_completeness": false,
+    "visible_in_evidence_ids": [],
+    "bounding_box_2d": null,
+    "pixel_bounding_box": null,
+    "status": "candidate_unverified",
+    "source_type": "heuristic_estimate"
+  },
+  {
+    "contract_version": "1.0.0",
+    "id": "comp_a26985",
+    "name": "attachment",
+    "description": "Candidate component prompt; unverified in primary evidence view.",
+    "confidence": 0.0,
+    "is_required_for_completeness": false,
+    "visible_in_evidence_ids": [],
+    "bounding_box_2d": null,
+    "pixel_bounding_box": null,
+    "status": "candidate_unverified",
+    "source_type": "heuristic_estimate"
+  }
+]

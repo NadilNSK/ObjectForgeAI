@@ -37,6 +37,18 @@ BUDGET_TARGETS = {
 class MeshOptimizer:
     """
     Production mesh optimization pipeline.
+
+    CRITICAL ARCHITECTURAL RISKS & LIMITATIONS (Documented in ADR-016 for Phase 01F Remediation):
+    1. Fixed-Budget Decimation: Forcing a fixed polygon budget (e.g. 20,000 faces) regardless of
+       geometry complexity causes over-smoothing of fine details (knurling, text, bevels) on
+       intricate objects, while wasting polygons on simple planar surfaces.
+       -> Planned remediation (Phase 01F): Curvature-adaptive, error-bounded QEM decimation.
+    2. Small Component Pruning: Discarding components < 5% volume safely removes marching cubes
+       floating noise on single-part objects, but risks removing legitimate detached physical parts
+       (buttons, screws, antennas, loose strap rings) on multi-part assemblies.
+       -> Planned remediation (Phase 01F): Semantic component gating before pruning.
+    3. Normalization Disclaimer: Normalized dimensions [-0.5, 0.5] scaled to canonical units must
+       never be described as independently measured physical metric dimensions without scale calibration.
     """
 
     def __init__(self, logger_instance: Optional[logging.Logger] = None):

@@ -1,0 +1,46 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "step_number": 1,
+    "title": "Capture Eye-Level 360\u00b0 Ring",
+    "instruction": "Orbit completely around the unidentified_physical_object at eye level, capturing 16 to 24 photos with approximately 70% visual overlap between adjacent frames.",
+    "target_viewpoint": "eye_level_360",
+    "target_component": "main_body",
+    "is_mandatory": true,
+    "example_good_uri": null,
+    "example_bad_uri": null
+  },
+  {
+    "contract_version": "1.0.0",
+    "step_number": 2,
+    "title": "Capture Elevated 45\u00b0 Ring",
+    "instruction": "Step up to a 45-degree high elevation angle and capture another complete 360\u00b0 ring to register top surfaces and planar features.",
+    "target_viewpoint": "elevated_45_deg",
+    "target_component": "top_surfaces",
+    "is_mandatory": true,
+    "example_good_uri": null,
+    "example_bad_uri": null
+  },
+  {
+    "contract_version": "1.0.0",
+    "step_number": 3,
+    "title": "Capture Multi-Height Elevation Rings",
+    "instruction": "For novel objects like 'unidentified_physical_object', capture at least three distinct elevation heights (low, mid, and high) to resolve self-occluded contours and concavities.",
+    "target_viewpoint": "multi_elevation_rings",
+    "target_component": "main_body",
+    "is_mandatory": true,
+    "example_good_uri": null,
+    "example_bad_uri": null
+  },
+  {
+    "contract_version": "1.0.0",
+    "step_number": 4,
+    "title": "Include Metric Scale Marker (Optional)",
+    "instruction": "If dimensional millimeter accuracy is required, place a ruler or fiducial marker beside the object. Otherwise, reconstructed meshes will be exported in normalized uncalibrated units.",
+    "target_viewpoint": "scale_reference",
+    "target_component": "workspace",
+    "is_mandatory": false,
+    "example_good_uri": null,
+    "example_bad_uri": null
+  }
+]

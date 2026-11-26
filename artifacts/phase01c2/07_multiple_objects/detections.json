@@ -1,0 +1,110 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "id": "det_4477bf4d",
+    "evidence_id": "ev_07_multiple_objects",
+    "label": "chair",
+    "category": "furniture",
+    "confidence": 0.8742360472679138,
+    "bounding_box_2d": [
+      0.35,
+      0.1525,
+      0.855,
+      0.2975
+    ],
+    "pixel_bounding_box": [
+      210,
+      122,
+      513,
+      238
+    ],
+    "is_target": true,
+    "is_user_confirmed": false,
+    "detection_method": "standard_yolo",
+    "source_type": "model_estimated",
+    "model_name": "yolov8n",
+    "model_version": "8.4.0",
+    "warnings": []
+  },
+  {
+    "contract_version": "1.0.0",
+    "id": "det_a6c3ef08",
+    "evidence_id": "ev_07_multiple_objects",
+    "label": "vase",
+    "category": "household",
+    "confidence": 0.4625774919986725,
+    "bounding_box_2d": [
+      0.34833333333333333,
+      0.15375,
+      0.8533333333333334,
+      0.29625
+    ],
+    "pixel_bounding_box": [
+      209,
+      123,
+      512,
+      237
+    ],
+    "is_target": false,
+    "is_user_confirmed": false,
+    "detection_method": "standard_yolo",
+    "source_type": "model_estimated",
+    "model_name": "yolov8n",
+    "model_version": "8.4.0",
+    "warnings": []
+  },
+  {
+    "contract_version": "1.0.0",
+    "id": "det_04edfb20",
+    "evidence_id": "ev_07_multiple_objects",
+    "label": "airplane",
+    "category": "vehicles",
+    "confidence": 0.36050572991371155,
+    "bounding_box_2d": [
+      0.7616666666666667,
+      0.6,
+      0.8766666666666667,
+      0.9225
+    ],
+    "pixel_bounding_box": [
+      457,
+      480,
+      526,
+      738
+    ],
+    "is_target": false,
+    "is_user_confirmed": false,
+    "detection_method": "standard_yolo",
+    "source_type": "model_estimated",
+    "model_name": "yolov8n",
+    "model_version": "8.4.0",
+    "warnings": []
+  },
+  {
+    "contract_version": "1.0.0",
+    "id": "det_1e98a8d5",
+    "evidence_id": "ev_07_multiple_objects",
+    "label": "vase",
+    "category": "household",
+    "confidence": 0.168330118060112,
+    "bounding_box_2d": [
+      0.5683333333333334,
+      0.4475,
+      0.76,
+      0.6775
+    ],
+    "pixel_bounding_box": [
+      341,
+      358,
+      456,
+      542
+    ],
+    "is_target": false,
+    "is_user_confirmed": false,
+    "detection_method": "standard_yolo",
+    "source_type": "model_estimated",
+    "model_name": "yolov8n",
+    "model_version": "8.4.0",
+    "warnings": []
+  }
+]

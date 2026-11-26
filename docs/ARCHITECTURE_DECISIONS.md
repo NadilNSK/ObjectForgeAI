@@ -24,6 +24,8 @@
 - **ADR-013:** Triad of Reconstruction Modes (Quick AI, Accurate Scan, Hybrid Pro)
 - **ADR-014:** Asynchronous Task Queue & Decoupled High-VRAM Cloud Workers
 - **ADR-015:** Client-Side 3D Viewport Powered by Three.js / React Three Fiber
+- **ADR-016:** Mesh Optimizer Risks, Disconnected Component Safeguards & Dimension Disclaimers
+- **ADR-017:** Multi-Tier Vision Architecture, Open-Vocabulary Recognition & License Boundary
 
 ---
 
@@ -119,3 +121,32 @@
 - **Context:** Users need real-time 3D inspection, wireframe toggles, and mesh decimation in the browser without server rendering latency.
 - **Decision:** Build client-side viewport using Three.js, React Three Fiber, and Drei with OrbitControls, environment lighting, and WebGL 2.0.
 - **Consequences:** 60 FPS interactive model inspection directly on desktop and mobile browsers.
+
+### ADR-016: Mesh Optimizer Risks, Disconnected Component Safeguards & Dimension Disclaimers
+- **Status:** Approved (Phase 01C.2 Remediation Record)
+- **Context:** Phase 01B introduced automated mesh cleaning (`engines/mesh_optimizer.py`) with quadric decimation to target polygon counts (e.g. 20,000 faces) and connected-component filtering (< 5% volume). While this successfully eliminated extreme anomalies (40-face underdense and 17.5M-face overdense models), several fundamental engineering risks were identified:
+  1. *Fixed Target Decimation Risks:* Rigidly decimating every mesh down to 10,000–20,000 faces regardless of geometric entropy causes irreversible loss of sharp knurling, embossed text, and mechanical bevels on intricate objects, while needlessly over-tessellating flat, simple objects (e.g. tabletops, cubes).
+  2. *Aggressive Disconnected Component Deletion:* Deleting components below 5% volume prunes floating march cubes noise, but also risks inadvertently discarding legitimate, mechanically separated physical object parts (e.g. isolated buttons, screws, loose wrist-strap rings, antennas, or multi-part assemblies).
+  3. *Coordinate Normalization vs. True Physical Dimensions:* Meshes exported from neural single-image prior models are defined in a normalized unit coordinate space $[-0.5, 0.5]$ or $[-1.0, 1.0]$. Describing these normalized extents as measured physical dimensions (e.g. millimeters) is scientifically false unless calibrated against physical fiducial markers or real-world photogrammetric camera baseline measurements.
+- **Decision:**
+  1. Retain the current optimizer as a temporary baseline for Phase 01B/01C single-view generative models, but flag all fixed-budget decimation outputs with provenance warning `decimation_fidelity_warning`.
+  2. For multi-part and detailed objects, introduce curvature-adaptive decimation (error-bounded QEM) in Phase 01F rather than fixed-face decimation.
+  3. Prohibit volume-based component deletion on multi-part assets without semantic component confirmation.
+  4. Mandate that all spatial dimensions derived from single-image models be labeled `uncalibrated_normalized_units` and explicitly distinguished from physical metric measurements.
+- **Consequences:** Protects geometric fidelity on complex assemblies, prevents silent deletion of valid sub-components, and enforces strict truth-in-dimensioning across the platform.
+
+### ADR-017: Multi-Tier Vision Architecture, Open-Vocabulary Recognition & License Boundary
+- **Status:** Approved (Phase 01C.2)
+- **Context:** Physical objects uploaded for reconstruction span common household items (chairs, bottles, laptops) to highly specialized, unfamiliar items (custom flashlights, precision mechanical brackets, tools, artisanal sculptures). Standard detectors (YOLO trained on COCO) are limited to 80 closed classes and misclassify unfamiliar objects (e.g. classifying a flashlight as a 'skateboard' or 'scissors'). Furthermore, libraries like Ultralytics operate under AGPL-3.0, which imposes strict copyleft requirements if statically linked or distributed in proprietary software binaries.
+- **Decision:**
+  1. Adopt a multi-tier vision architecture in `engines/vision/`:
+     - **Tier 1 (Fast-Path Standard Detection):** Lightweight COCO detector (`YOLOv8n`, 6.2 MB) for common closed-set objects.
+     - **Tier 2 (Open-Vocabulary Zero-Shot Detection):** Promptable vision-language detector (`YOLO-World`, 24.7 MB) supporting arbitrary user-supplied textual queries (`flashlight`, `lens`, `strap`, `bracket`, `shoe sole`).
+     - **Tier 3 (Salient Foreground & Contrast Proposal):** OpenCV-based Otsu/Canny edge and connected-component bounding box proposal for unknown, novel, or textually unclassified objects.
+     - **Tier 4 (Manual User Target Selection):** Direct CLI and API contract allowing the user to select or adjust the target bounding box and label directly.
+  2. Maintain strict license separation:
+     - Software license (e.g. AGPL-3.0 for Ultralytics) is strictly isolated behind clean abstract interfaces (`packages/contracts/interfaces.py`).
+     - In future proprietary deployments, vision detection runs as an isolated microservice container communicating strictly over JSON/REST/gRPC network boundaries, or falls back to permissively licensed alternatives (Apache 2.0 / MIT models like Florence-2 or MobileNet-SSD) when self-contained commercial distribution is required.
+     - Model weights licenses are tracked independently from software code licenses.
+  3. Never reject an object because semantic classification failed; unknown objects are flagged as `ObjectCategory.UNKNOWN` and remain 100% eligible for 3D reconstruction.
+- **Consequences:** The platform reliably detects common and rare objects alike, respects open-source licensing boundaries, and provides seamless graceful degradation.

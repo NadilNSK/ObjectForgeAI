@@ -16,9 +16,20 @@ CONTRACT_CLASSES = [
     models.EvidenceCollection,
     models.ObjectDetection,
     models.ObjectComponent,
+    models.ObjectCharacteristicItem,
+    models.ObjectCharacteristics,
     models.MaterialEstimate,
+    models.TargetSelection,
     models.ObjectAnalysis,
+    models.SegmentationPrompt,
+    models.SegmentationCandidate,
+    models.MaskArtifact,
+    models.MaskRevision,
+    models.MaskQualityReport,
+    models.ForegroundExtractionResult,
     models.SegmentationResult,
+    models.SegmentationRequest,
+    models.SegmentationBatchResult,
     models.TrackingResult,
     models.EvidenceQualityReport,
     models.CaptureRecommendation,
@@ -30,6 +41,7 @@ CONTRACT_CLASSES = [
     models.ReconstructionResult,
     models.AssetQualityReport,
     models.ExportedAsset,
+    models.VisionInferenceResult,
 ]
 
 

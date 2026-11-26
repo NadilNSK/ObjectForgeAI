@@ -1,0 +1,122 @@
+{
+  "01_flashlight.jpg": {
+    "category": "tools",
+    "expected_label": "flashlight",
+    "provenance": "Custom studio product photography of WFL2403 LED Flashlight",
+    "license": "Project Proprietary / User Provided",
+    "description": "Tactical LED flashlight on clean white studio backdrop",
+    "ground_truth_bbox": [
+      0.38,
+      0.05,
+      0.62,
+      0.95
+    ]
+  },
+  "02_chair.png": {
+    "category": "furniture",
+    "expected_label": "chair",
+    "provenance": "TripoSR official sample dataset",
+    "license": "MIT License",
+    "description": "Wooden side chair with seat, backrest, and four legs",
+    "ground_truth_bbox": [
+      0.06,
+      0.25,
+      0.95,
+      0.74
+    ]
+  },
+  "03_teapot.png": {
+    "category": "household",
+    "expected_label": "teapot",
+    "provenance": "TripoSR official sample dataset",
+    "license": "MIT License",
+    "description": "Ceramic teapot with pouring spout, lid, and curved handle",
+    "ground_truth_bbox": [
+      0.2,
+      0.15,
+      0.85,
+      0.85
+    ]
+  },
+  "04_robot.png": {
+    "category": "toys_collectibles",
+    "expected_label": "robot",
+    "provenance": "TripoSR official sample dataset",
+    "license": "MIT License",
+    "description": "Plastic toy robot with torso, head, and articulated limbs",
+    "ground_truth_bbox": [
+      0.1,
+      0.2,
+      0.9,
+      0.8
+    ]
+  },
+  "05_shoe.png": {
+    "category": "footwear",
+    "expected_label": "shoe",
+    "provenance": "High-fidelity parametric graphic rendering with sole, heel, and laces",
+    "license": "Creative Commons CC0 Public Domain",
+    "description": "Brown leather dress shoe with dark rubber outsole and crossed laces",
+    "ground_truth_bbox": [
+      0.38,
+      0.18,
+      0.74,
+      0.83
+    ]
+  },
+  "06_mechanical_component.png": {
+    "category": "industrial_parts",
+    "expected_label": "mechanical component",
+    "provenance": "Parametric CAD-style machined helical gear flange rendering",
+    "license": "Creative Commons CC0 Public Domain",
+    "description": "Machined metallic alloy gear component with central bore and 4 bolt holes",
+    "ground_truth_bbox": [
+      0.2,
+      0.2,
+      0.8,
+      0.8
+    ]
+  },
+  "07_multiple_objects.png": {
+    "category": "multiple_objects",
+    "expected_label": "multiple (chair, teapot, flashlight)",
+    "provenance": "Composite multi-target evaluation photograph",
+    "license": "Project Composite",
+    "description": "Multi-object arrangement containing wooden chair, ceramic teapot, and tactical flashlight",
+    "ground_truth_bbox": [
+      0.3,
+      0.07,
+      0.9,
+      0.95
+    ]
+  },
+  "08_unusual_object.png": {
+    "category": "unknown_open_vocabulary",
+    "expected_label": "unidentified_physical_object",
+    "provenance": "Algorithmic non-orientable mathematical surface simulation",
+    "license": "Creative Commons CC0 Public Domain",
+    "description": "Abstract intertwined gyroid sculpture without conventional semantic category",
+    "ground_truth_bbox": [
+      0.25,
+      0.18,
+      0.75,
+      0.82
+    ]
+  },
+  "09_no_target.png": {
+    "category": "no_target",
+    "expected_label": "none",
+    "provenance": "Synthetic planar wall with sensor noise and subtle gradient",
+    "license": "Creative Commons CC0 Public Domain",
+    "description": "Blank planar surface lacking identifiable foreground targets",
+    "ground_truth_bbox": null
+  },
+  "10_corrupted_image.jpg": {
+    "category": "corrupted",
+    "expected_label": "error",
+    "provenance": "Artificially truncated byte stream with truncated JPEG header",
+    "license": "Test Fixture",
+    "description": "Malformed image file to verify graceful failure handling",
+    "ground_truth_bbox": null
+  }
+}

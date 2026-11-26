@@ -23,6 +23,7 @@ from packages.contracts.models import (
     ObjectDetection,
     ObjectAnalysis,
     SegmentationResult,
+    SegmentationPrompt,
     TrackingResult,
     EvidenceQualityReport,
     CaptureRecommendation,
@@ -96,6 +97,17 @@ class SegmentationEngine(BaseModularEngine):
         output_mask_path: Path
     ) -> SegmentationResult:
         """Extract silhouette mask isolating the target object."""
+        pass
+
+    @abstractmethod
+    def segment_prompt(
+        self,
+        evidence: EvidenceItem,
+        prompt: SegmentationPrompt,
+        output_dir: Path,
+        quality_profile: CaptureQualityProfile = CaptureQualityProfile.STANDARD
+    ) -> SegmentationResult:
+        """Extract silhouette mask given flexible prompt (box, points, or combination)."""
         pass
 
 

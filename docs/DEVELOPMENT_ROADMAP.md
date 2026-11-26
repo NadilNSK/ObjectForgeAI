@@ -64,7 +64,11 @@
 
 ---
 
-### Phase 02 — Database, Authentication & Infrastructure
+### Phase 02 Onward — Full-Stack Application Development
+
+The full-stack application layers (relational database, authentication, REST/WebSocket APIs, Next.js frontend, interactive 3D workspace, and multi-node worker scaling) build upon the verified computer vision and 3D reconstruction engines established in Phases 01 through 01G:
+
+#### Phase 02 — Database, Authentication & Infrastructure
 - PostgreSQL 16 relational database setup, Alembic migrations, and SQLAlchemy 2.0 ORM.
 - JWT and OAuth2 (Google/GitHub) authentication service.
 - MinIO S3-compatible object storage with pre-signed access URLs.

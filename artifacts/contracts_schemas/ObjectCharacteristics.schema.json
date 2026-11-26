@@ -1,0 +1,219 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "ObjectCharacteristicItem": {
+      "description": "Itemized physical or optical characteristic with explicit provenance.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "property_name": {
+          "description": "Name of characteristic (e.g. 'dominant_color', 'edge_density').",
+          "title": "Property Name",
+          "type": "string"
+        },
+        "value": {
+          "description": "Measured or estimated value.",
+          "title": "Value"
+        },
+        "source_type": {
+          "$ref": "#/$defs/ProvenanceSource",
+          "default": "heuristic_estimate",
+          "description": "Provenance source of this property."
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Confidence if quantifiable.",
+          "title": "Confidence"
+        },
+        "uncertainty_notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Caveats regarding measurement or lack of calibration.",
+          "title": "Uncertainty Notes"
+        }
+      },
+      "required": [
+        "property_name",
+        "value"
+      ],
+      "title": "ObjectCharacteristicItem",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "ProvenanceSource": {
+      "enum": [
+        "directly_observed",
+        "model_estimated",
+        "heuristic_estimate",
+        "user_provided",
+        "unknown"
+      ],
+      "title": "ProvenanceSource",
+      "type": "string"
+    }
+  },
+  "description": "Directly measured image-level characteristics of the target object.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "dominant_colors_rgb": {
+      "description": "Dominant RGB colors extracted from target region.",
+      "items": {
+        "maxItems": 3,
+        "minItems": 3,
+        "prefixItems": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Dominant Colors Rgb",
+      "type": "array"
+    },
+    "dominant_colors_hex": {
+      "description": "Hexadecimal string representation of dominant colors.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Dominant Colors Hex",
+      "type": "array"
+    },
+    "brightness_mean": {
+      "default": 0.5,
+      "description": "Mean normalized luminance [0, 1].",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Brightness Mean",
+      "type": "number"
+    },
+    "saturation_mean": {
+      "default": 0.5,
+      "description": "Mean normalized color saturation [0, 1].",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Saturation Mean",
+      "type": "number"
+    },
+    "edge_density": {
+      "default": 0.1,
+      "description": "High-frequency Sobel/Canny edge density.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Edge Density",
+      "type": "number"
+    },
+    "aspect_ratio": {
+      "default": 1.0,
+      "description": "Bounding box aspect ratio (width / height).",
+      "minimum": 0.01,
+      "title": "Aspect Ratio",
+      "type": "number"
+    },
+    "axis_aligned_bbox_aspect_ratio": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Aspect ratio (width / height) of the axis-aligned bounding box.",
+      "title": "Axis Aligned Bbox Aspect Ratio"
+    },
+    "oriented_bbox_aspect_ratio": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Aspect ratio (length / width) of the minimum-area oriented bounding box.",
+      "title": "Oriented Bbox Aspect Ratio"
+    },
+    "foreground_pixel_aspect_ratio": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Aspect ratio computed strictly over foreground mask pixels via PCA / moments.",
+      "title": "Foreground Pixel Aspect Ratio"
+    },
+    "mask_derived": {
+      "default": false,
+      "description": "Whether characteristics were calculated strictly from high-precision foreground mask.",
+      "title": "Mask Derived",
+      "type": "boolean"
+    },
+    "highlight_ratio": {
+      "default": 0.0,
+      "description": "Ratio of highlight/clipping pixels (>95% intensity).",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Highlight Ratio",
+      "type": "number"
+    },
+    "background_contamination_risk": {
+      "default": "medium",
+      "description": "Risk of background contamination within bounding box ('low', 'medium', 'high').",
+      "title": "Background Contamination Risk",
+      "type": "string"
+    },
+    "itemized_properties": {
+      "description": "Itemized properties with individual provenance tags.",
+      "items": {
+        "$ref": "#/$defs/ObjectCharacteristicItem"
+      },
+      "title": "Itemized Properties",
+      "type": "array"
+    }
+  },
+  "title": "ObjectCharacteristics",
+  "type": "object",
+  "version": "1.0.0"
+}

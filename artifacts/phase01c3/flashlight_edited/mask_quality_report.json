@@ -1,0 +1,19 @@
+{
+  "contract_version": "1.0.0",
+  "is_empty": false,
+  "is_full_frame": false,
+  "foreground_pixel_count": 21115,
+  "foreground_ratio": 0.4171,
+  "boundary_complexity_score": 10.311,
+  "connected_components_count": 10,
+  "thin_structures_preserved": true,
+  "holes_count": 8,
+  "predicted_iou": 0.643,
+  "ground_truth_iou": null,
+  "dice_coefficient": null,
+  "boundary_f_score": null,
+  "quality_rating": "ACCEPTABLE",
+  "warnings": [
+    "High fragmentation: 10 disjoint components."
+  ]
+}

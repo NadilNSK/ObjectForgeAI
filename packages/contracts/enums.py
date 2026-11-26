@@ -139,3 +139,63 @@ class QualityRating(str, Enum):
     DEFECTIVE_OVERDENSE = "DEFECTIVE_OVERDENSE"
     POOR_ALIGNMENT = "POOR_ALIGNMENT"
     INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
+
+
+class ProvenanceSource(str, Enum):
+    DIRECTLY_OBSERVED = "directly_observed"
+    MODEL_ESTIMATED = "model_estimated"
+    HEURISTIC_ESTIMATE = "heuristic_estimate"
+    USER_PROVIDED = "user_provided"
+    UNKNOWN = "unknown"
+
+
+class DetectionMethod(str, Enum):
+    STANDARD_YOLO = "standard_yolo"
+    OPEN_VOCABULARY = "open_vocabulary"
+    SALIENT_PROPOSAL = "salient_proposal"
+    MANUAL_SELECTION = "manual_selection"
+
+
+class ComponentDetectionStatus(str, Enum):
+    DETECTED = "detected"
+    CANDIDATE_UNVERIFIED = "candidate_unverified"
+    UNSUPPORTED = "unsupported"
+    USER_CONFIRMED = "user_confirmed"
+
+
+class SelectionMode(str, Enum):
+    AUTOMATIC_SUGGESTION = "automatic_suggestion"
+    USER_SELECTED = "user_selected"
+    MANUAL_BOUNDING_BOX = "manual_bounding_box"
+
+
+class ProvenanceLabelSource(str, Enum):
+    NEURAL_DETECTION = "neural_detection"
+    USER_SUPPLIED_LABEL = "user_supplied_label"
+    SALIENCY_PROPOSAL = "saliency_proposal"
+    MANUAL_SELECTION = "manual_selection"
+    UNKNOWN_CLASSIFICATION = "unknown_classification"
+
+
+class SegmentationPromptType(str, Enum):
+    BOUNDING_BOX = "bounding_box"
+    POSITIVE_POINT = "positive_point"
+    NEGATIVE_POINT = "negative_point"
+    COMBINED = "combined"
+    POLYGON = "polygon"
+    BRUSH = "brush"
+
+
+class MaskOperationType(str, Enum):
+    INITIAL_PREDICTION = "initial_prediction"
+    ADD_REGION = "add_region"
+    REMOVE_REGION = "remove_region"
+    POINT_REFINE = "point_refine"
+    BOX_ADJUST = "box_adjust"
+    HOLE_FILL = "hole_fill"
+    NOISE_FILTER = "noise_filter"
+    ALPHA_MATTE = "alpha_matte"
+    MANUAL_BRUSH = "manual_brush"
+    RESET = "reset"
+    UNDO = "undo"
+    REDO = "redo"

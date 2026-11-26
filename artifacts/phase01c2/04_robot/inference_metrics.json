@@ -1,0 +1,22 @@
+{
+  "image_path": "D:\\My Projects\\ObjectForgeAI\\datasets\\test_suite_phase01c2\\04_robot.png",
+  "image_dimensions": [
+    512,
+    512
+  ],
+  "model_name": "yolov8s-worldv2",
+  "requested_device": "cpu",
+  "actual_device": "cpu",
+  "timing": {
+    "model_initialization_seconds": 0.1187,
+    "detection_seconds": 0.1124,
+    "understanding_seconds": 3.0582,
+    "total_execution_seconds": 3.3066
+  },
+  "detections_count": 1,
+  "target_resolved": true,
+  "target_label": "teddy bear",
+  "target_category": "toys_collectibles",
+  "target_confidence": 0.14900977909564972,
+  "quality_profile": "standard"
+}

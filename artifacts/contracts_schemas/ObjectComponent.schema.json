@@ -1,10 +1,31 @@
 {
   "$defs": {
+    "ComponentDetectionStatus": {
+      "enum": [
+        "detected",
+        "candidate_unverified",
+        "unsupported",
+        "user_confirmed"
+      ],
+      "title": "ComponentDetectionStatus",
+      "type": "string"
+    },
     "ContractVersion": {
       "enum": [
         "1.0.0"
       ],
       "title": "ContractVersion",
+      "type": "string"
+    },
+    "ProvenanceSource": {
+      "enum": [
+        "directly_observed",
+        "model_estimated",
+        "heuristic_estimate",
+        "user_provided",
+        "unknown"
+      ],
+      "title": "ProvenanceSource",
       "type": "string"
     }
   },
@@ -59,6 +80,74 @@
       },
       "title": "Visible In Evidence Ids",
       "type": "array"
+    },
+    "bounding_box_2d": {
+      "anyOf": [
+        {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0] if localized.",
+      "title": "Bounding Box 2D"
+    },
+    "pixel_bounding_box": {
+      "anyOf": [
+        {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+      "title": "Pixel Bounding Box"
+    },
+    "status": {
+      "$ref": "#/$defs/ComponentDetectionStatus",
+      "default": "detected",
+      "description": "Detection status of the component."
+    },
+    "source_type": {
+      "$ref": "#/$defs/ProvenanceSource",
+      "default": "model_estimated",
+      "description": "Provenance of component identification."
     }
   },
   "required": [

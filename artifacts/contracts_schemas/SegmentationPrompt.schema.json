@@ -1,0 +1,217 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "SegmentationPromptType": {
+      "enum": [
+        "bounding_box",
+        "positive_point",
+        "negative_point",
+        "combined",
+        "polygon",
+        "brush"
+      ],
+      "title": "SegmentationPromptType",
+      "type": "string"
+    }
+  },
+  "description": "Multimodal prompt specifying target object for segmentation.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "prompt_type": {
+      "$ref": "#/$defs/SegmentationPromptType",
+      "default": "bounding_box",
+      "description": "Type of prompt representation provided."
+    },
+    "bounding_box": {
+      "anyOf": [
+        {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0].",
+      "title": "Bounding Box"
+    },
+    "pixel_bounding_box": {
+      "anyOf": [
+        {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+      "title": "Pixel Bounding Box"
+    },
+    "points": {
+      "anyOf": [
+        {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "List of normalized (y, x) prompt points in [0.0, 1.0].",
+      "title": "Points"
+    },
+    "point_labels": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Point labels: 1 for positive (foreground), 0 for negative (background).",
+      "title": "Point Labels"
+    },
+    "pixel_points": {
+      "anyOf": [
+        {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "List of pixel (y, x) prompt points.",
+      "title": "Pixel Points"
+    },
+    "polygon_coordinates": {
+      "anyOf": [
+        {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "List of normalized (y, x) polygon vertices.",
+      "title": "Polygon Coordinates"
+    },
+    "brush_stroke_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "URI or relative path to rasterized user brush overlay.",
+      "title": "Brush Stroke Uri"
+    },
+    "text_query": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Text prompt or label guiding segmentation.",
+      "title": "Text Query"
+    }
+  },
+  "title": "SegmentationPrompt",
+  "type": "object",
+  "version": "1.0.0"
+}

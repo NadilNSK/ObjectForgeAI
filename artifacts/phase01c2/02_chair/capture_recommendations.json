@@ -1,0 +1,57 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "step_number": 1,
+    "title": "Capture Eye-Level 360\u00b0 Ring",
+    "instruction": "Orbit completely around the chair at eye level, capturing 16 to 24 photos with approximately 70% visual overlap between adjacent frames.",
+    "target_viewpoint": "eye_level_360",
+    "target_component": "main_body",
+    "is_mandatory": true,
+    "example_good_uri": null,
+    "example_bad_uri": null
+  },
+  {
+    "contract_version": "1.0.0",
+    "step_number": 2,
+    "title": "Capture Elevated 45\u00b0 Ring",
+    "instruction": "Step up to a 45-degree high elevation angle and capture another complete 360\u00b0 ring to register top surfaces and planar features.",
+    "target_viewpoint": "elevated_45_deg",
+    "target_component": "top_surfaces",
+    "is_mandatory": true,
+    "example_good_uri": null,
+    "example_bad_uri": null
+  },
+  {
+    "contract_version": "1.0.0",
+    "step_number": 3,
+    "title": "Capture Leg Junctions & Underside",
+    "instruction": "Lower camera close to floor level looking upward to capture leg joints, crossbars, and the underside of the seat cushion.",
+    "target_viewpoint": "low_angle_underside",
+    "target_component": "legs",
+    "is_mandatory": true,
+    "example_good_uri": null,
+    "example_bad_uri": null
+  },
+  {
+    "contract_version": "1.0.0",
+    "step_number": 4,
+    "title": "Capture Backrest & Lumbar Contours",
+    "instruction": "Capture high-detail vertical passes along the front and rear curves of the backrest.",
+    "target_viewpoint": "vertical_profile",
+    "target_component": "backrest",
+    "is_mandatory": false,
+    "example_good_uri": null,
+    "example_bad_uri": null
+  },
+  {
+    "contract_version": "1.0.0",
+    "step_number": 5,
+    "title": "Include Metric Scale Marker (Optional)",
+    "instruction": "If dimensional millimeter accuracy is required, place a ruler or fiducial marker beside the object. Otherwise, reconstructed meshes will be exported in normalized uncalibrated units.",
+    "target_viewpoint": "scale_reference",
+    "target_component": "workspace",
+    "is_mandatory": false,
+    "example_good_uri": null,
+    "example_bad_uri": null
+  }
+]

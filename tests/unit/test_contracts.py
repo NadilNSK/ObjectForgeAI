@@ -263,7 +263,184 @@ def test_abstract_interfaces_cannot_be_instantiated():
 
 def test_schema_export_utility(tmp_path):
     schemas = export_all_schemas(tmp_path)
-    assert len(schemas) == 18
+    assert len(schemas) == 30
     assert "EvidenceItem" in schemas
     assert "ReconstructionResult" in schemas
+    assert "VisionInferenceResult" in schemas
+    assert "TargetSelection" in schemas
+    assert "ObjectCharacteristics" in schemas
+    assert "SegmentationPrompt" in schemas
+    assert "SegmentationCandidate" in schemas
+    assert "MaskArtifact" in schemas
+    assert "MaskRevision" in schemas
+    assert "MaskQualityReport" in schemas
+    assert "ForegroundExtractionResult" in schemas
     assert (tmp_path / "contracts_manifest.json").exists()
+
+
+def test_phase01c3_segmentation_contracts():
+    from packages.contracts.models import (
+        SegmentationPrompt,
+        SegmentationCandidate,
+        MaskArtifact,
+        MaskRevision,
+        MaskQualityReport,
+        ForegroundExtractionResult,
+        SegmentationResult,
+        SegmentationRequest,
+        SegmentationBatchResult,
+    )
+    from packages.contracts.enums import (
+        SegmentationPromptType,
+        MaskOperationType,
+        QualityRating,
+    )
+
+    prompt = SegmentationPrompt(
+        prompt_type=SegmentationPromptType.COMBINED,
+        bounding_box=(0.1, 0.2, 0.8, 0.9),
+        points=[(0.5, 0.5), (0.2, 0.3)],
+        point_labels=[1, 0],
+    )
+    assert prompt.prompt_type == SegmentationPromptType.COMBINED
+    assert len(prompt.points) == 2
+
+    cand = SegmentationCandidate(
+        id="cand_001",
+        candidate_index=0,
+        predicted_iou=0.94,
+        mask_uri="masks/cand_0.png",
+        foreground_pixel_count=12500,
+        foreground_ratio=0.15,
+        is_selected=True,
+    )
+    assert cand.predicted_iou == 0.94
+    assert cand.is_selected is True
+
+    artifact = MaskArtifact(
+        id="art_001",
+        evidence_id="ev_001",
+        binary_mask_uri="masks/binary.png",
+        transparent_foreground_uri="cutouts/rgba.png",
+        contour_overlay_uri="cutouts/contour.png",
+        width=640,
+        height=480,
+        foreground_pixel_count=15000,
+        foreground_ratio=0.0488,
+        bounding_box_pixel=(50, 100, 300, 400),
+        bounding_box_normalized=(0.104, 0.156, 0.625, 0.625),
+        oriented_aspect_ratio=4.22,
+    )
+    assert artifact.oriented_aspect_ratio == 4.22
+
+    rev = MaskRevision(
+        revision_id="rev_001",
+        operation=MaskOperationType.INITIAL_PREDICTION,
+        description="FastSAM initial candidate",
+        mask_uri="masks/binary.png",
+    )
+    assert rev.operation == MaskOperationType.INITIAL_PREDICTION
+
+    q_rep = MaskQualityReport(
+        is_empty=False,
+        is_full_frame=False,
+        foreground_pixel_count=15000,
+        foreground_ratio=0.0488,
+        boundary_complexity_score=0.82,
+        connected_components_count=1,
+        thin_structures_preserved=True,
+        predicted_iou=0.92,
+        quality_rating=QualityRating.EXCELLENT,
+    )
+    assert q_rep.is_empty is False
+    assert q_rep.connected_components_count == 1
+
+    fg_res = ForegroundExtractionResult(
+        id="fg_001",
+        evidence_id="ev_001",
+        rgba_png_uri="cutouts/rgba.png",
+        masked_preview_uri="cutouts/preview.png",
+        dimensions=(640, 480),
+    )
+    assert fg_res.dimensions == (640, 480)
+
+    seg_res = SegmentationResult(
+        id="seg_001",
+        evidence_id="ev_001",
+        mask_uri="masks/binary.png",
+        foreground_ratio=0.0488,
+        confidence=0.95,
+        primary_prompt=prompt,
+        candidates=[cand],
+        mask_artifact=artifact,
+        quality_report=q_rep,
+        revisions=[rev],
+        foreground_extraction=fg_res,
+    )
+    dumped = seg_res.model_dump_json()
+    loaded = SegmentationResult.model_validate_json(dumped)
+    assert loaded.id == "seg_001"
+    assert loaded.candidates[0].predicted_iou == 0.94
+
+
+def test_phase01c2_vision_contracts():
+    from packages.contracts.models import (
+        ObjectCharacteristicItem,
+        ObjectCharacteristics,
+        TargetSelection,
+        VisionInferenceResult,
+    )
+    from packages.contracts.enums import (
+        ProvenanceSource,
+        DetectionMethod,
+        ComponentDetectionStatus,
+        SelectionMode,
+    )
+
+    item = ObjectCharacteristicItem(
+        property_name="dominant_color",
+        value="#1A1A1A",
+        source_type=ProvenanceSource.DIRECTLY_OBSERVED,
+        confidence=0.95,
+        uncertainty_notes="Direct k-means cluster extraction",
+    )
+    assert item.property_name == "dominant_color"
+    assert item.source_type == ProvenanceSource.DIRECTLY_OBSERVED
+
+    chars = ObjectCharacteristics(
+        dominant_colors_rgb=[(26, 26, 26), (180, 180, 180)],
+        dominant_colors_hex=["#1A1A1A", "#B4B4B4"],
+        brightness_mean=0.35,
+        saturation_mean=0.12,
+        edge_density=0.18,
+        aspect_ratio=2.4,
+        highlight_ratio=0.03,
+        background_contamination_risk="low",
+        itemized_properties=[item],
+    )
+    assert chars.aspect_ratio == 2.4
+    assert len(chars.dominant_colors_hex) == 2
+
+    target_sel = TargetSelection(
+        selected_detection_id="det_123",
+        user_label="Tactical Flashlight",
+        selection_mode=SelectionMode.USER_SELECTED,
+        is_reversible=True,
+    )
+    assert target_sel.selected_detection_id == "det_123"
+
+    vis_res = VisionInferenceResult(
+        id="vis_001",
+        evidence_id="ev_001",
+        image_uri="datasets/custom/flashlight/images (4).jpg",
+        image_width=640,
+        image_height=640,
+        device_used="cpu",
+        model_name="yolov8s-worldv2",
+        model_version="8.4.0",
+        processing_duration_seconds=0.35,
+    )
+    dumped = vis_res.model_dump_json()
+    loaded = VisionInferenceResult.model_validate_json(dumped)
+    assert loaded.id == "vis_001"
+    assert loaded.device_used == "cpu"

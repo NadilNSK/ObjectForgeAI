@@ -1,0 +1,29 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "id": "det_c9d7ca2a",
+    "evidence_id": "ev_03_teapot",
+    "label": "vase",
+    "category": "household",
+    "confidence": 0.5754135847091675,
+    "bounding_box_2d": [
+      0.21739130434782608,
+      0.16018306636155608,
+      0.7894736842105263,
+      0.9073226544622426
+    ],
+    "pixel_bounding_box": [
+      190,
+      140,
+      690,
+      793
+    ],
+    "is_target": true,
+    "is_user_confirmed": false,
+    "detection_method": "standard_yolo",
+    "source_type": "model_estimated",
+    "model_name": "yolov8n",
+    "model_version": "8.4.0",
+    "warnings": []
+  }
+]

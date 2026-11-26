@@ -23,6 +23,13 @@ from packages.contracts.enums import (
     SurfaceFinish,
     SymmetryType,
     QualityRating,
+    ProvenanceSource,
+    DetectionMethod,
+    ComponentDetectionStatus,
+    SelectionMode,
+    ProvenanceLabelSource,
+    SegmentationPromptType,
+    MaskOperationType,
 )
 
 
@@ -80,8 +87,31 @@ class ObjectDetection(BaseContract):
         ...,
         description="Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0]."
     )
+    pixel_bounding_box: Optional[Tuple[int, int, int, int]] = Field(
+        default=None,
+        description="Pixel coordinates: (ymin, xmin, ymax, xmax)."
+    )
     is_target: bool = Field(default=False, description="Whether this is selected as the 3D reconstruction target.")
     is_user_confirmed: bool = Field(default=False, description="Whether user verified or manually corrected label.")
+    detection_method: DetectionMethod = Field(
+        default=DetectionMethod.STANDARD_YOLO,
+        description="Detection method used to produce this localization."
+    )
+    source_type: ProvenanceSource = Field(
+        default=ProvenanceSource.MODEL_ESTIMATED,
+        description="Provenance of this detection."
+    )
+    model_name: Optional[str] = Field(default=None, description="Model identifier used for detection.")
+    model_version: Optional[str] = Field(default=None, description="Model revision or checkpoint identifier.")
+    heuristic_score: Optional[float] = Field(
+        default=None,
+        description="Heuristic ranking or saliency score if proposed via non-neural heuristics."
+    )
+    provenance_label_source: ProvenanceLabelSource = Field(
+        default=ProvenanceLabelSource.NEURAL_DETECTION,
+        description="Source origin of the assigned label."
+    )
+    warnings: List[str] = Field(default_factory=list, description="Warnings encountered during detection.")
 
 
 class ObjectComponent(BaseContract):
@@ -98,6 +128,88 @@ class ObjectComponent(BaseContract):
         default_factory=list,
         description="List of evidence item IDs where this component is visible."
     )
+    bounding_box_2d: Optional[Tuple[float, float, float, float]] = Field(
+        default=None,
+        description="Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0] if localized."
+    )
+    pixel_bounding_box: Optional[Tuple[int, int, int, int]] = Field(
+        default=None,
+        description="Pixel coordinates: (ymin, xmin, ymax, xmax)."
+    )
+    status: ComponentDetectionStatus = Field(
+        default=ComponentDetectionStatus.DETECTED,
+        description="Detection status of the component."
+    )
+    source_type: ProvenanceSource = Field(
+        default=ProvenanceSource.MODEL_ESTIMATED,
+        description="Provenance of component identification."
+    )
+
+
+class ObjectCharacteristicItem(BaseContract):
+    """Itemized physical or optical characteristic with explicit provenance."""
+    property_name: str = Field(..., description="Name of characteristic (e.g. 'dominant_color', 'edge_density').")
+    value: Any = Field(..., description="Measured or estimated value.")
+    source_type: ProvenanceSource = Field(
+        default=ProvenanceSource.HEURISTIC_ESTIMATE,
+        description="Provenance source of this property."
+    )
+    confidence: Optional[float] = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+        description="Confidence if quantifiable."
+    )
+    uncertainty_notes: Optional[str] = Field(
+        default=None,
+        description="Caveats regarding measurement or lack of calibration."
+    )
+
+
+class ObjectCharacteristics(BaseContract):
+    """Directly measured image-level characteristics of the target object."""
+    dominant_colors_rgb: List[Tuple[int, int, int]] = Field(
+        default_factory=list,
+        description="Dominant RGB colors extracted from target region."
+    )
+    dominant_colors_hex: List[str] = Field(
+        default_factory=list,
+        description="Hexadecimal string representation of dominant colors."
+    )
+    brightness_mean: float = Field(default=0.5, ge=0.0, le=1.0, description="Mean normalized luminance [0, 1].")
+    saturation_mean: float = Field(default=0.5, ge=0.0, le=1.0, description="Mean normalized color saturation [0, 1].")
+    edge_density: float = Field(default=0.1, ge=0.0, le=1.0, description="High-frequency Sobel/Canny edge density.")
+    aspect_ratio: float = Field(default=1.0, ge=0.01, description="Bounding box aspect ratio (width / height).")
+    axis_aligned_bbox_aspect_ratio: Optional[float] = Field(
+        default=None,
+        description="Aspect ratio (width / height) of the axis-aligned bounding box."
+    )
+    oriented_bbox_aspect_ratio: Optional[float] = Field(
+        default=None,
+        description="Aspect ratio (length / width) of the minimum-area oriented bounding box."
+    )
+    foreground_pixel_aspect_ratio: Optional[float] = Field(
+        default=None,
+        description="Aspect ratio computed strictly over foreground mask pixels via PCA / moments."
+    )
+    mask_derived: bool = Field(
+        default=False,
+        description="Whether characteristics were calculated strictly from high-precision foreground mask."
+    )
+    highlight_ratio: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=1.0,
+        description="Ratio of highlight/clipping pixels (>95% intensity)."
+    )
+    background_contamination_risk: str = Field(
+        default="medium",
+        description="Risk of background contamination within bounding box ('low', 'medium', 'high')."
+    )
+    itemized_properties: List[ObjectCharacteristicItem] = Field(
+        default_factory=list,
+        description="Itemized properties with individual provenance tags."
+    )
 
 
 class MaterialEstimate(BaseContract):
@@ -110,6 +222,38 @@ class MaterialEstimate(BaseContract):
     is_reflective: bool = Field(default=False, description="Whether specular reflections are prominent.")
     confidence: float = Field(default=0.7, ge=0.0, le=1.0, description="Material prediction certainty.")
     uncertainty_notes: List[str] = Field(default_factory=list, description="Caveats regarding uncalibrated optics.")
+    source_type: ProvenanceSource = Field(
+        default=ProvenanceSource.HEURISTIC_ESTIMATE,
+        description="Provenance of material estimate."
+    )
+
+
+class TargetSelection(BaseContract):
+    """Target object selection payload supporting manual and automatic workflows."""
+    selected_detection_id: Optional[str] = Field(
+        default=None,
+        description="UUID of selected ObjectDetection record."
+    )
+    manual_bounding_box_2d: Optional[Tuple[float, float, float, float]] = Field(
+        default=None,
+        description="Manual normalized bounding box (ymin, xmin, ymax, xmax)."
+    )
+    user_label: Optional[str] = Field(
+        default=None,
+        description="User-provided or edited target object label."
+    )
+    user_category: Optional[ObjectCategory] = Field(
+        default=None,
+        description="User-selected category override."
+    )
+    selection_mode: SelectionMode = Field(
+        default=SelectionMode.AUTOMATIC_SUGGESTION,
+        description="Mode of target selection."
+    )
+    is_reversible: bool = Field(
+        default=True,
+        description="Whether target selection can be changed by the user."
+    )
 
 
 class ObjectAnalysis(BaseContract):
@@ -124,6 +268,10 @@ class ObjectAnalysis(BaseContract):
         default_factory=MaterialEstimate,
         description="Optical and material property estimation."
     )
+    characteristics: Optional[ObjectCharacteristics] = Field(
+        default=None,
+        description="Image-level photometric and geometric characteristics."
+    )
     geometric_complexity_score: float = Field(
         default=0.5,
         ge=0.0,
@@ -132,16 +280,179 @@ class ObjectAnalysis(BaseContract):
     )
     has_concavities: bool = Field(default=False, description="Whether object features deep hollows or cavities.")
     has_thin_structures: bool = Field(default=False, description="Whether thin wires/sheets are present.")
+    provenance: ProvenanceSource = Field(
+        default=ProvenanceSource.MODEL_ESTIMATED,
+        description="Primary provenance source."
+    )
+
+
+class SegmentationPrompt(BaseContract):
+    """Multimodal prompt specifying target object for segmentation."""
+    prompt_type: SegmentationPromptType = Field(
+        default=SegmentationPromptType.BOUNDING_BOX,
+        description="Type of prompt representation provided."
+    )
+    bounding_box: Optional[Tuple[float, float, float, float]] = Field(
+        default=None,
+        description="Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0]."
+    )
+    pixel_bounding_box: Optional[Tuple[int, int, int, int]] = Field(
+        default=None,
+        description="Pixel coordinates: (ymin, xmin, ymax, xmax)."
+    )
+    points: Optional[List[Tuple[float, float]]] = Field(
+        default=None,
+        description="List of normalized (y, x) prompt points in [0.0, 1.0]."
+    )
+    point_labels: Optional[List[int]] = Field(
+        default=None,
+        description="Point labels: 1 for positive (foreground), 0 for negative (background)."
+    )
+    pixel_points: Optional[List[Tuple[int, int]]] = Field(
+        default=None,
+        description="List of pixel (y, x) prompt points."
+    )
+    polygon_coordinates: Optional[List[Tuple[float, float]]] = Field(
+        default=None,
+        description="List of normalized (y, x) polygon vertices."
+    )
+    brush_stroke_uri: Optional[str] = Field(
+        default=None,
+        description="URI or relative path to rasterized user brush overlay."
+    )
+    text_query: Optional[str] = Field(
+        default=None,
+        description="Text prompt or label guiding segmentation."
+    )
+
+
+class SegmentationCandidate(BaseContract):
+    """Candidate mask generated by multimodal segmentation model."""
+    id: str = Field(..., description="Unique candidate UUID.")
+    candidate_index: int = Field(default=0, ge=0, description="Model output candidate slot index.")
+    predicted_iou: float = Field(..., ge=0.0, le=1.0, description="Model internal confidence / predicted IoU.")
+    stability_score: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Threshold jitter stability score.")
+    mask_uri: str = Field(..., description="Storage URI for binary candidate mask PNG.")
+    foreground_pixel_count: int = Field(default=0, ge=0, description="Total foreground mask pixels.")
+    foreground_ratio: float = Field(default=0.0, ge=0.0, le=1.0, description="Fraction of frame occupied.")
+    is_selected: bool = Field(default=False, description="Whether this candidate is the active selection.")
+
+
+class MaskArtifact(BaseContract):
+    """Bundle of serialized mask and foreground visual artifacts."""
+    id: str = Field(..., description="Mask artifact bundle UUID.")
+    evidence_id: str = Field(..., description="Source evidence UUID.")
+    binary_mask_uri: str = Field(..., description="URI for binary mask PNG (0 or 255).")
+    transparent_foreground_uri: str = Field(..., description="URI for 4-channel RGBA PNG with alpha cutout.")
+    contour_overlay_uri: str = Field(..., description="URI for visual verification image with drawn contours.")
+    alpha_matte_uri: Optional[str] = Field(default=None, description="URI for 8-bit soft alpha matte if computed.")
+    width: int = Field(..., ge=1, description="Mask width in pixels.")
+    height: int = Field(..., ge=1, description="Mask height in pixels.")
+    foreground_pixel_count: int = Field(..., ge=0, description="Number of foreground pixels.")
+    foreground_ratio: float = Field(..., ge=0.0, le=1.0, description="Foreground occupancy ratio.")
+    bounding_box_pixel: Tuple[int, int, int, int] = Field(..., description="Tight mask pixel bbox (ymin, xmin, ymax, xmax).")
+    bounding_box_normalized: Tuple[float, float, float, float] = Field(..., description="Normalized bbox.")
+    oriented_bounding_box: Optional[List[Tuple[float, float]]] = Field(
+        default=None,
+        description="Corners of minimum-area oriented bounding box [(x,y), ...]."
+    )
+    oriented_aspect_ratio: Optional[float] = Field(
+        default=None,
+        ge=0.01,
+        description="Oriented length-to-width ratio."
+    )
+
+
+class MaskRevision(BaseContract):
+    """Audit trail record for an interactive mask correction step."""
+    revision_id: str = Field(..., description="Unique revision UUID.")
+    parent_revision_id: Optional[str] = Field(default=None, description="Previous revision UUID in undo stack.")
+    operation: MaskOperationType = Field(..., description="Operation performed.")
+    parameters: Dict[str, Any] = Field(default_factory=dict, description="Operation specific parameters.")
+    timestamp: datetime = Field(default_factory=datetime.utcnow, description="Modification timestamp.")
+    description: str = Field(..., description="Human-readable description of change.")
+    mask_uri: str = Field(..., description="URI of resulting mask PNG.")
+
+
+class MaskQualityReport(BaseContract):
+    """Quantitative quality assessment and defect diagnostics for a segmentation mask."""
+    is_empty: bool = Field(..., description="True if mask has 0 foreground pixels.")
+    is_full_frame: bool = Field(..., description="True if mask occupies >= 99% of frame.")
+    foreground_pixel_count: int = Field(..., ge=0, description="Active foreground pixel count.")
+    foreground_ratio: float = Field(..., ge=0.0, le=1.0, description="Foreground occupancy ratio.")
+    boundary_complexity_score: float = Field(
+        ...,
+        ge=0.0,
+        description="Isoperimetric quotient or perimeter-to-area complexity."
+    )
+    connected_components_count: int = Field(..., ge=0, description="Number of disjoint connected components.")
+    thin_structures_preserved: bool = Field(
+        default=True,
+        description="Whether thin components (straps, laces, legs) were preserved without truncation."
+    )
+    holes_count: int = Field(default=0, ge=0, description="Number of interior background holes.")
+    predicted_iou: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Model internal predicted IoU.")
+    ground_truth_iou: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Measured IoU vs verified ground truth.")
+    dice_coefficient: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Measured Dice coefficient vs ground truth.")
+    boundary_f_score: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Boundary F1 score at distance threshold.")
+    quality_rating: QualityRating = Field(default=QualityRating.ACCEPTABLE, description="Categorized quality tier.")
+    warnings: List[str] = Field(default_factory=list, description="Quality defects or anomalies detected.")
+
+
+class ForegroundExtractionResult(BaseContract):
+    """Result of compositing and extracting clean foreground imagery."""
+    id: str = Field(..., description="Extraction result UUID.")
+    evidence_id: str = Field(..., description="Source evidence UUID.")
+    rgba_png_uri: str = Field(..., description="URI for transparent RGBA PNG cutout.")
+    masked_preview_uri: str = Field(..., description="URI for preview on neutral solid background.")
+    alpha_matting_applied: bool = Field(default=False, description="Whether soft boundary matting was applied.")
+    dimensions: Tuple[int, int] = Field(..., description="(width, height) pixel resolution.")
+    exif_preserved: bool = Field(default=True, description="Whether camera metadata and orientation were preserved.")
 
 
 class SegmentationResult(BaseContract):
     """High-precision alpha matte or polygon contour isolating target object."""
     id: str = Field(..., description="Segmentation UUID.")
     evidence_id: str = Field(..., description="Evidence item UUID.")
-    detection_id: str = Field(..., description="Associated object detection UUID.")
+    detection_id: Optional[str] = Field(default=None, description="Associated object detection UUID.")
     mask_uri: str = Field(..., description="Storage URI for binary alpha mask PNG.")
     foreground_ratio: float = Field(..., ge=0.0, le=1.0, description="Fraction of frame occupied by object.")
     confidence: float = Field(default=0.9, ge=0.0, le=1.0, description="Mask edge confidence.")
+    model_name: Optional[str] = Field(default=None, description="Segmentation engine / model identifier.")
+    model_version: Optional[str] = Field(default=None, description="Segmentation weights revision.")
+    device_used: str = Field(default="cpu", description="Compute device used ('cpu', 'cuda').")
+    inference_duration_seconds: float = Field(default=0.0, ge=0.0, description="Segmentation inference time.")
+    primary_prompt: Optional[SegmentationPrompt] = Field(default=None, description="Prompt used to generate mask.")
+    candidates: List[SegmentationCandidate] = Field(default_factory=list, description="Alternative mask candidates.")
+    selected_candidate_index: int = Field(default=0, ge=0, description="Index of selected candidate.")
+    mask_artifact: Optional[MaskArtifact] = Field(default=None, description="Generated visual and binary artifacts.")
+    quality_report: Optional[MaskQualityReport] = Field(default=None, description="Detailed mask quality metrics.")
+    revisions: List[MaskRevision] = Field(default_factory=list, description="Revision history of edits.")
+    foreground_extraction: Optional[ForegroundExtractionResult] = Field(default=None, description="Cutout extraction.")
+    warnings: List[str] = Field(default_factory=list, description="Diagnostic warnings.")
+
+
+class SegmentationRequest(BaseContract):
+    """Request payload for dispatching object segmentation."""
+    evidence_id: str = Field(..., description="Evidence item to segment.")
+    image_uri: str = Field(..., description="Path or URI to source image.")
+    prompts: List[SegmentationPrompt] = Field(default_factory=list, description="List of prompts to evaluate.")
+    target_detection: Optional[ObjectDetection] = Field(default=None, description="Optional target detection context.")
+    device: str = Field(default="auto", description="Device request ('auto', 'cpu', 'cuda').")
+    enable_alpha_matting: bool = Field(default=False, description="Whether to apply boundary alpha matting.")
+    preserve_thin_components: bool = Field(default=True, description="Whether to protect thin structural features.")
+    quality_profile: CaptureQualityProfile = Field(
+        default=CaptureQualityProfile.STANDARD,
+        description="Quality profile for processing."
+    )
+
+
+class SegmentationBatchResult(BaseContract):
+    """Batch segmentation execution result summary."""
+    results: List[SegmentationResult] = Field(default_factory=list, description="Segmentation results per frame.")
+    total_duration_seconds: float = Field(default=0.0, ge=0.0, description="Cumulative processing time.")
+    success_count: int = Field(default=0, ge=0, description="Number of successful segmentations.")
+    failure_count: int = Field(default=0, ge=0, description="Number of failed segmentations.")
 
 
 class TrackingResult(BaseContract):
@@ -336,3 +647,23 @@ class ExportedAsset(BaseContract):
     includes_vertex_colors: bool = Field(default=True, description="Whether vertex color attributes are preserved.")
     download_url: Optional[str] = Field(default=None, description="Pre-signed download URL.")
     created_at: datetime = Field(default_factory=datetime.utcnow, description="Creation timestamp.")
+
+
+class VisionInferenceResult(BaseContract):
+    """Aggregated vision analysis result encapsulating detections, understanding, and recommendations."""
+    id: str = Field(..., description="Unique vision inference result UUID.")
+    evidence_id: str = Field(..., description="Source evidence item UUID.")
+    image_uri: str = Field(..., description="Path or URI of processed evidence image.")
+    image_width: int = Field(..., ge=1, description="Image horizontal pixel resolution.")
+    image_height: int = Field(..., ge=1, description="Image vertical pixel resolution.")
+    detections: List[ObjectDetection] = Field(default_factory=list, description="All detected objects in the scene.")
+    target_detection: Optional[ObjectDetection] = Field(default=None, description="Primary selected target object.")
+    target_selection: Optional[TargetSelection] = Field(default=None, description="Target selection parameters.")
+    object_analysis: Optional[ObjectAnalysis] = Field(default=None, description="Deep semantic and structural analysis.")
+    capture_recommendations: List[CaptureRecommendation] = Field(default_factory=list, description="Targeted capture guidelines.")
+    device_used: str = Field(default="cpu", description="Actual compute device used ('cpu', 'cuda').")
+    model_name: str = Field(..., description="Vision model identifier.")
+    model_version: str = Field(..., description="Model revision/weights identifier.")
+    processing_duration_seconds: float = Field(..., ge=0.0, description="Total execution duration in seconds.")
+    warnings: List[str] = Field(default_factory=list, description="Warnings encountered during vision processing.")
+    errors: List[str] = Field(default_factory=list, description="Errors encountered during vision processing.")

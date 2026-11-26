@@ -319,6 +319,16 @@
         "title": "ContractVersion",
         "type": "string"
       },
+      "DetectionMethod": {
+        "enum": [
+          "standard_yolo",
+          "open_vocabulary",
+          "salient_proposal",
+          "manual_selection"
+        ],
+        "title": "DetectionMethod",
+        "type": "string"
+      },
       "ObjectCategory": {
         "enum": [
           "electronics",
@@ -334,6 +344,28 @@
           "unknown_open_vocabulary"
         ],
         "title": "ObjectCategory",
+        "type": "string"
+      },
+      "ProvenanceLabelSource": {
+        "enum": [
+          "neural_detection",
+          "user_supplied_label",
+          "saliency_proposal",
+          "manual_selection",
+          "unknown_classification"
+        ],
+        "title": "ProvenanceLabelSource",
+        "type": "string"
+      },
+      "ProvenanceSource": {
+        "enum": [
+          "directly_observed",
+          "model_estimated",
+          "heuristic_estimate",
+          "user_provided",
+          "unknown"
+        ],
+        "title": "ProvenanceSource",
         "type": "string"
       }
     },
@@ -392,6 +424,35 @@
         "title": "Bounding Box 2D",
         "type": "array"
       },
+      "pixel_bounding_box": {
+        "anyOf": [
+          {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+        "title": "Pixel Bounding Box"
+      },
       "is_target": {
         "default": false,
         "description": "Whether this is selected as the 3D reconstruction target.",
@@ -403,6 +464,68 @@
         "description": "Whether user verified or manually corrected label.",
         "title": "Is User Confirmed",
         "type": "boolean"
+      },
+      "detection_method": {
+        "$ref": "#/$defs/DetectionMethod",
+        "default": "standard_yolo",
+        "description": "Detection method used to produce this localization."
+      },
+      "source_type": {
+        "$ref": "#/$defs/ProvenanceSource",
+        "default": "model_estimated",
+        "description": "Provenance of this detection."
+      },
+      "model_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Model identifier used for detection.",
+        "title": "Model Name"
+      },
+      "model_version": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Model revision or checkpoint identifier.",
+        "title": "Model Version"
+      },
+      "heuristic_score": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Heuristic ranking or saliency score if proposed via non-neural heuristics.",
+        "title": "Heuristic Score"
+      },
+      "provenance_label_source": {
+        "$ref": "#/$defs/ProvenanceLabelSource",
+        "default": "neural_detection",
+        "description": "Source origin of the assigned label."
+      },
+      "warnings": {
+        "description": "Warnings encountered during detection.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Warnings",
+        "type": "array"
       }
     },
     "required": [
@@ -418,11 +541,32 @@
   },
   "ObjectComponent": {
     "$defs": {
+      "ComponentDetectionStatus": {
+        "enum": [
+          "detected",
+          "candidate_unverified",
+          "unsupported",
+          "user_confirmed"
+        ],
+        "title": "ComponentDetectionStatus",
+        "type": "string"
+      },
       "ContractVersion": {
         "enum": [
           "1.0.0"
         ],
         "title": "ContractVersion",
+        "type": "string"
+      },
+      "ProvenanceSource": {
+        "enum": [
+          "directly_observed",
+          "model_estimated",
+          "heuristic_estimate",
+          "user_provided",
+          "unknown"
+        ],
+        "title": "ProvenanceSource",
         "type": "string"
       }
     },
@@ -477,6 +621,74 @@
         },
         "title": "Visible In Evidence Ids",
         "type": "array"
+      },
+      "bounding_box_2d": {
+        "anyOf": [
+          {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0] if localized.",
+        "title": "Bounding Box 2D"
+      },
+      "pixel_bounding_box": {
+        "anyOf": [
+          {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+        "title": "Pixel Bounding Box"
+      },
+      "status": {
+        "$ref": "#/$defs/ComponentDetectionStatus",
+        "default": "detected",
+        "description": "Detection status of the component."
+      },
+      "source_type": {
+        "$ref": "#/$defs/ProvenanceSource",
+        "default": "model_estimated",
+        "description": "Provenance of component identification."
       }
     },
     "required": [
@@ -484,6 +696,304 @@
       "name"
     ],
     "title": "ObjectComponent",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ObjectCharacteristicItem": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "ProvenanceSource": {
+        "enum": [
+          "directly_observed",
+          "model_estimated",
+          "heuristic_estimate",
+          "user_provided",
+          "unknown"
+        ],
+        "title": "ProvenanceSource",
+        "type": "string"
+      }
+    },
+    "description": "Itemized physical or optical characteristic with explicit provenance.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "property_name": {
+        "description": "Name of characteristic (e.g. 'dominant_color', 'edge_density').",
+        "title": "Property Name",
+        "type": "string"
+      },
+      "value": {
+        "description": "Measured or estimated value.",
+        "title": "Value"
+      },
+      "source_type": {
+        "$ref": "#/$defs/ProvenanceSource",
+        "default": "heuristic_estimate",
+        "description": "Provenance source of this property."
+      },
+      "confidence": {
+        "anyOf": [
+          {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Confidence if quantifiable.",
+        "title": "Confidence"
+      },
+      "uncertainty_notes": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Caveats regarding measurement or lack of calibration.",
+        "title": "Uncertainty Notes"
+      }
+    },
+    "required": [
+      "property_name",
+      "value"
+    ],
+    "title": "ObjectCharacteristicItem",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ObjectCharacteristics": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "ObjectCharacteristicItem": {
+        "description": "Itemized physical or optical characteristic with explicit provenance.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "property_name": {
+            "description": "Name of characteristic (e.g. 'dominant_color', 'edge_density').",
+            "title": "Property Name",
+            "type": "string"
+          },
+          "value": {
+            "description": "Measured or estimated value.",
+            "title": "Value"
+          },
+          "source_type": {
+            "$ref": "#/$defs/ProvenanceSource",
+            "default": "heuristic_estimate",
+            "description": "Provenance source of this property."
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Confidence if quantifiable.",
+            "title": "Confidence"
+          },
+          "uncertainty_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Caveats regarding measurement or lack of calibration.",
+            "title": "Uncertainty Notes"
+          }
+        },
+        "required": [
+          "property_name",
+          "value"
+        ],
+        "title": "ObjectCharacteristicItem",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ProvenanceSource": {
+        "enum": [
+          "directly_observed",
+          "model_estimated",
+          "heuristic_estimate",
+          "user_provided",
+          "unknown"
+        ],
+        "title": "ProvenanceSource",
+        "type": "string"
+      }
+    },
+    "description": "Directly measured image-level characteristics of the target object.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "dominant_colors_rgb": {
+        "description": "Dominant RGB colors extracted from target region.",
+        "items": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Dominant Colors Rgb",
+        "type": "array"
+      },
+      "dominant_colors_hex": {
+        "description": "Hexadecimal string representation of dominant colors.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Dominant Colors Hex",
+        "type": "array"
+      },
+      "brightness_mean": {
+        "default": 0.5,
+        "description": "Mean normalized luminance [0, 1].",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Brightness Mean",
+        "type": "number"
+      },
+      "saturation_mean": {
+        "default": 0.5,
+        "description": "Mean normalized color saturation [0, 1].",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Saturation Mean",
+        "type": "number"
+      },
+      "edge_density": {
+        "default": 0.1,
+        "description": "High-frequency Sobel/Canny edge density.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Edge Density",
+        "type": "number"
+      },
+      "aspect_ratio": {
+        "default": 1.0,
+        "description": "Bounding box aspect ratio (width / height).",
+        "minimum": 0.01,
+        "title": "Aspect Ratio",
+        "type": "number"
+      },
+      "axis_aligned_bbox_aspect_ratio": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Aspect ratio (width / height) of the axis-aligned bounding box.",
+        "title": "Axis Aligned Bbox Aspect Ratio"
+      },
+      "oriented_bbox_aspect_ratio": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Aspect ratio (length / width) of the minimum-area oriented bounding box.",
+        "title": "Oriented Bbox Aspect Ratio"
+      },
+      "foreground_pixel_aspect_ratio": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Aspect ratio computed strictly over foreground mask pixels via PCA / moments.",
+        "title": "Foreground Pixel Aspect Ratio"
+      },
+      "mask_derived": {
+        "default": false,
+        "description": "Whether characteristics were calculated strictly from high-precision foreground mask.",
+        "title": "Mask Derived",
+        "type": "boolean"
+      },
+      "highlight_ratio": {
+        "default": 0.0,
+        "description": "Ratio of highlight/clipping pixels (>95% intensity).",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Highlight Ratio",
+        "type": "number"
+      },
+      "background_contamination_risk": {
+        "default": "medium",
+        "description": "Risk of background contamination within bounding box ('low', 'medium', 'high').",
+        "title": "Background Contamination Risk",
+        "type": "string"
+      },
+      "itemized_properties": {
+        "description": "Itemized properties with individual provenance tags.",
+        "items": {
+          "$ref": "#/$defs/ObjectCharacteristicItem"
+        },
+        "title": "Itemized Properties",
+        "type": "array"
+      }
+    },
+    "title": "ObjectCharacteristics",
     "type": "object",
     "version": "1.0.0"
   },
@@ -514,6 +1024,17 @@
           "unknown_uncalibrated"
         ],
         "title": "MaterialType",
+        "type": "string"
+      },
+      "ProvenanceSource": {
+        "enum": [
+          "directly_observed",
+          "model_estimated",
+          "heuristic_estimate",
+          "user_provided",
+          "unknown"
+        ],
+        "title": "ProvenanceSource",
         "type": "string"
       },
       "SurfaceFinish": {
@@ -590,14 +1111,155 @@
         },
         "title": "Uncertainty Notes",
         "type": "array"
+      },
+      "source_type": {
+        "$ref": "#/$defs/ProvenanceSource",
+        "default": "heuristic_estimate",
+        "description": "Provenance of material estimate."
       }
     },
     "title": "MaterialEstimate",
     "type": "object",
     "version": "1.0.0"
   },
+  "TargetSelection": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "ObjectCategory": {
+        "enum": [
+          "electronics",
+          "furniture",
+          "tools",
+          "vehicles",
+          "footwear",
+          "apparel",
+          "household",
+          "toys_collectibles",
+          "industrial_parts",
+          "organic_food",
+          "unknown_open_vocabulary"
+        ],
+        "title": "ObjectCategory",
+        "type": "string"
+      },
+      "SelectionMode": {
+        "enum": [
+          "automatic_suggestion",
+          "user_selected",
+          "manual_bounding_box"
+        ],
+        "title": "SelectionMode",
+        "type": "string"
+      }
+    },
+    "description": "Target object selection payload supporting manual and automatic workflows.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "selected_detection_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "UUID of selected ObjectDetection record.",
+        "title": "Selected Detection Id"
+      },
+      "manual_bounding_box_2d": {
+        "anyOf": [
+          {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Manual normalized bounding box (ymin, xmin, ymax, xmax).",
+        "title": "Manual Bounding Box 2D"
+      },
+      "user_label": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "User-provided or edited target object label.",
+        "title": "User Label"
+      },
+      "user_category": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ObjectCategory"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "User-selected category override."
+      },
+      "selection_mode": {
+        "$ref": "#/$defs/SelectionMode",
+        "default": "automatic_suggestion",
+        "description": "Mode of target selection."
+      },
+      "is_reversible": {
+        "default": true,
+        "description": "Whether target selection can be changed by the user.",
+        "title": "Is Reversible",
+        "type": "boolean"
+      }
+    },
+    "title": "TargetSelection",
+    "type": "object",
+    "version": "1.0.0"
+  },
   "ObjectAnalysis": {
     "$defs": {
+      "ComponentDetectionStatus": {
+        "enum": [
+          "detected",
+          "candidate_unverified",
+          "unsupported",
+          "user_confirmed"
+        ],
+        "title": "ComponentDetectionStatus",
+        "type": "string"
+      },
       "ContractVersion": {
         "enum": [
           "1.0.0"
@@ -666,6 +1328,11 @@
             },
             "title": "Uncertainty Notes",
             "type": "array"
+          },
+          "source_type": {
+            "$ref": "#/$defs/ProvenanceSource",
+            "default": "heuristic_estimate",
+            "description": "Provenance of material estimate."
           }
         },
         "title": "MaterialEstimate",
@@ -708,6 +1375,205 @@
         ],
         "title": "ObjectCategory",
         "type": "string"
+      },
+      "ObjectCharacteristicItem": {
+        "description": "Itemized physical or optical characteristic with explicit provenance.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "property_name": {
+            "description": "Name of characteristic (e.g. 'dominant_color', 'edge_density').",
+            "title": "Property Name",
+            "type": "string"
+          },
+          "value": {
+            "description": "Measured or estimated value.",
+            "title": "Value"
+          },
+          "source_type": {
+            "$ref": "#/$defs/ProvenanceSource",
+            "default": "heuristic_estimate",
+            "description": "Provenance source of this property."
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Confidence if quantifiable.",
+            "title": "Confidence"
+          },
+          "uncertainty_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Caveats regarding measurement or lack of calibration.",
+            "title": "Uncertainty Notes"
+          }
+        },
+        "required": [
+          "property_name",
+          "value"
+        ],
+        "title": "ObjectCharacteristicItem",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ObjectCharacteristics": {
+        "description": "Directly measured image-level characteristics of the target object.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "dominant_colors_rgb": {
+            "description": "Dominant RGB colors extracted from target region.",
+            "items": {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Dominant Colors Rgb",
+            "type": "array"
+          },
+          "dominant_colors_hex": {
+            "description": "Hexadecimal string representation of dominant colors.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Dominant Colors Hex",
+            "type": "array"
+          },
+          "brightness_mean": {
+            "default": 0.5,
+            "description": "Mean normalized luminance [0, 1].",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Brightness Mean",
+            "type": "number"
+          },
+          "saturation_mean": {
+            "default": 0.5,
+            "description": "Mean normalized color saturation [0, 1].",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Saturation Mean",
+            "type": "number"
+          },
+          "edge_density": {
+            "default": 0.1,
+            "description": "High-frequency Sobel/Canny edge density.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Edge Density",
+            "type": "number"
+          },
+          "aspect_ratio": {
+            "default": 1.0,
+            "description": "Bounding box aspect ratio (width / height).",
+            "minimum": 0.01,
+            "title": "Aspect Ratio",
+            "type": "number"
+          },
+          "axis_aligned_bbox_aspect_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Aspect ratio (width / height) of the axis-aligned bounding box.",
+            "title": "Axis Aligned Bbox Aspect Ratio"
+          },
+          "oriented_bbox_aspect_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Aspect ratio (length / width) of the minimum-area oriented bounding box.",
+            "title": "Oriented Bbox Aspect Ratio"
+          },
+          "foreground_pixel_aspect_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Aspect ratio computed strictly over foreground mask pixels via PCA / moments.",
+            "title": "Foreground Pixel Aspect Ratio"
+          },
+          "mask_derived": {
+            "default": false,
+            "description": "Whether characteristics were calculated strictly from high-precision foreground mask.",
+            "title": "Mask Derived",
+            "type": "boolean"
+          },
+          "highlight_ratio": {
+            "default": 0.0,
+            "description": "Ratio of highlight/clipping pixels (>95% intensity).",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Highlight Ratio",
+            "type": "number"
+          },
+          "background_contamination_risk": {
+            "default": "medium",
+            "description": "Risk of background contamination within bounding box ('low', 'medium', 'high').",
+            "title": "Background Contamination Risk",
+            "type": "string"
+          },
+          "itemized_properties": {
+            "description": "Itemized properties with individual provenance tags.",
+            "items": {
+              "$ref": "#/$defs/ObjectCharacteristicItem"
+            },
+            "title": "Itemized Properties",
+            "type": "array"
+          }
+        },
+        "title": "ObjectCharacteristics",
+        "type": "object",
+        "version": "1.0.0"
       },
       "ObjectComponent": {
         "description": "Identifiable physical sub-component of an object.",
@@ -761,6 +1627,74 @@
             },
             "title": "Visible In Evidence Ids",
             "type": "array"
+          },
+          "bounding_box_2d": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0] if localized.",
+            "title": "Bounding Box 2D"
+          },
+          "pixel_bounding_box": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+            "title": "Pixel Bounding Box"
+          },
+          "status": {
+            "$ref": "#/$defs/ComponentDetectionStatus",
+            "default": "detected",
+            "description": "Detection status of the component."
+          },
+          "source_type": {
+            "$ref": "#/$defs/ProvenanceSource",
+            "default": "model_estimated",
+            "description": "Provenance of component identification."
           }
         },
         "required": [
@@ -770,6 +1704,17 @@
         "title": "ObjectComponent",
         "type": "object",
         "version": "1.0.0"
+      },
+      "ProvenanceSource": {
+        "enum": [
+          "directly_observed",
+          "model_estimated",
+          "heuristic_estimate",
+          "user_provided",
+          "unknown"
+        ],
+        "title": "ProvenanceSource",
+        "type": "string"
       },
       "SurfaceFinish": {
         "enum": [
@@ -840,6 +1785,18 @@
         "$ref": "#/$defs/MaterialEstimate",
         "description": "Optical and material property estimation."
       },
+      "characteristics": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ObjectCharacteristics"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Image-level photometric and geometric characteristics."
+      },
       "geometric_complexity_score": {
         "default": 0.5,
         "description": "Relative complexity score: 0.0 (simple cube) to 1.0 (fine lattice/filigree).",
@@ -859,6 +1816,11 @@
         "description": "Whether thin wires/sheets are present.",
         "title": "Has Thin Structures",
         "type": "boolean"
+      },
+      "provenance": {
+        "$ref": "#/$defs/ProvenanceSource",
+        "default": "model_estimated",
+        "description": "Primary provenance source."
       }
     },
     "required": [
@@ -871,6 +1833,820 @@
     "type": "object",
     "version": "1.0.0"
   },
+  "SegmentationPrompt": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "SegmentationPromptType": {
+        "enum": [
+          "bounding_box",
+          "positive_point",
+          "negative_point",
+          "combined",
+          "polygon",
+          "brush"
+        ],
+        "title": "SegmentationPromptType",
+        "type": "string"
+      }
+    },
+    "description": "Multimodal prompt specifying target object for segmentation.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "prompt_type": {
+        "$ref": "#/$defs/SegmentationPromptType",
+        "default": "bounding_box",
+        "description": "Type of prompt representation provided."
+      },
+      "bounding_box": {
+        "anyOf": [
+          {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0].",
+        "title": "Bounding Box"
+      },
+      "pixel_bounding_box": {
+        "anyOf": [
+          {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+        "title": "Pixel Bounding Box"
+      },
+      "points": {
+        "anyOf": [
+          {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "List of normalized (y, x) prompt points in [0.0, 1.0].",
+        "title": "Points"
+      },
+      "point_labels": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Point labels: 1 for positive (foreground), 0 for negative (background).",
+        "title": "Point Labels"
+      },
+      "pixel_points": {
+        "anyOf": [
+          {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "List of pixel (y, x) prompt points.",
+        "title": "Pixel Points"
+      },
+      "polygon_coordinates": {
+        "anyOf": [
+          {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "List of normalized (y, x) polygon vertices.",
+        "title": "Polygon Coordinates"
+      },
+      "brush_stroke_uri": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "URI or relative path to rasterized user brush overlay.",
+        "title": "Brush Stroke Uri"
+      },
+      "text_query": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Text prompt or label guiding segmentation.",
+        "title": "Text Query"
+      }
+    },
+    "title": "SegmentationPrompt",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "SegmentationCandidate": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Candidate mask generated by multimodal segmentation model.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Unique candidate UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "candidate_index": {
+        "default": 0,
+        "description": "Model output candidate slot index.",
+        "minimum": 0,
+        "title": "Candidate Index",
+        "type": "integer"
+      },
+      "predicted_iou": {
+        "description": "Model internal confidence / predicted IoU.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Predicted Iou",
+        "type": "number"
+      },
+      "stability_score": {
+        "anyOf": [
+          {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Threshold jitter stability score.",
+        "title": "Stability Score"
+      },
+      "mask_uri": {
+        "description": "Storage URI for binary candidate mask PNG.",
+        "title": "Mask Uri",
+        "type": "string"
+      },
+      "foreground_pixel_count": {
+        "default": 0,
+        "description": "Total foreground mask pixels.",
+        "minimum": 0,
+        "title": "Foreground Pixel Count",
+        "type": "integer"
+      },
+      "foreground_ratio": {
+        "default": 0.0,
+        "description": "Fraction of frame occupied.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Foreground Ratio",
+        "type": "number"
+      },
+      "is_selected": {
+        "default": false,
+        "description": "Whether this candidate is the active selection.",
+        "title": "Is Selected",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "predicted_iou",
+      "mask_uri"
+    ],
+    "title": "SegmentationCandidate",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "MaskArtifact": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Bundle of serialized mask and foreground visual artifacts.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Mask artifact bundle UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "evidence_id": {
+        "description": "Source evidence UUID.",
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "binary_mask_uri": {
+        "description": "URI for binary mask PNG (0 or 255).",
+        "title": "Binary Mask Uri",
+        "type": "string"
+      },
+      "transparent_foreground_uri": {
+        "description": "URI for 4-channel RGBA PNG with alpha cutout.",
+        "title": "Transparent Foreground Uri",
+        "type": "string"
+      },
+      "contour_overlay_uri": {
+        "description": "URI for visual verification image with drawn contours.",
+        "title": "Contour Overlay Uri",
+        "type": "string"
+      },
+      "alpha_matte_uri": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "URI for 8-bit soft alpha matte if computed.",
+        "title": "Alpha Matte Uri"
+      },
+      "width": {
+        "description": "Mask width in pixels.",
+        "minimum": 1,
+        "title": "Width",
+        "type": "integer"
+      },
+      "height": {
+        "description": "Mask height in pixels.",
+        "minimum": 1,
+        "title": "Height",
+        "type": "integer"
+      },
+      "foreground_pixel_count": {
+        "description": "Number of foreground pixels.",
+        "minimum": 0,
+        "title": "Foreground Pixel Count",
+        "type": "integer"
+      },
+      "foreground_ratio": {
+        "description": "Foreground occupancy ratio.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Foreground Ratio",
+        "type": "number"
+      },
+      "bounding_box_pixel": {
+        "description": "Tight mask pixel bbox (ymin, xmin, ymax, xmax).",
+        "maxItems": 4,
+        "minItems": 4,
+        "prefixItems": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          }
+        ],
+        "title": "Bounding Box Pixel",
+        "type": "array"
+      },
+      "bounding_box_normalized": {
+        "description": "Normalized bbox.",
+        "maxItems": 4,
+        "minItems": 4,
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "title": "Bounding Box Normalized",
+        "type": "array"
+      },
+      "oriented_bounding_box": {
+        "anyOf": [
+          {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Corners of minimum-area oriented bounding box [(x,y), ...].",
+        "title": "Oriented Bounding Box"
+      },
+      "oriented_aspect_ratio": {
+        "anyOf": [
+          {
+            "minimum": 0.01,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Oriented length-to-width ratio.",
+        "title": "Oriented Aspect Ratio"
+      }
+    },
+    "required": [
+      "id",
+      "evidence_id",
+      "binary_mask_uri",
+      "transparent_foreground_uri",
+      "contour_overlay_uri",
+      "width",
+      "height",
+      "foreground_pixel_count",
+      "foreground_ratio",
+      "bounding_box_pixel",
+      "bounding_box_normalized"
+    ],
+    "title": "MaskArtifact",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "MaskRevision": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "MaskOperationType": {
+        "enum": [
+          "initial_prediction",
+          "add_region",
+          "remove_region",
+          "point_refine",
+          "box_adjust",
+          "hole_fill",
+          "noise_filter",
+          "alpha_matte",
+          "manual_brush",
+          "reset",
+          "undo",
+          "redo"
+        ],
+        "title": "MaskOperationType",
+        "type": "string"
+      }
+    },
+    "description": "Audit trail record for an interactive mask correction step.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "revision_id": {
+        "description": "Unique revision UUID.",
+        "title": "Revision Id",
+        "type": "string"
+      },
+      "parent_revision_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Previous revision UUID in undo stack.",
+        "title": "Parent Revision Id"
+      },
+      "operation": {
+        "$ref": "#/$defs/MaskOperationType",
+        "description": "Operation performed."
+      },
+      "parameters": {
+        "additionalProperties": true,
+        "description": "Operation specific parameters.",
+        "title": "Parameters",
+        "type": "object"
+      },
+      "timestamp": {
+        "description": "Modification timestamp.",
+        "format": "date-time",
+        "title": "Timestamp",
+        "type": "string"
+      },
+      "description": {
+        "description": "Human-readable description of change.",
+        "title": "Description",
+        "type": "string"
+      },
+      "mask_uri": {
+        "description": "URI of resulting mask PNG.",
+        "title": "Mask Uri",
+        "type": "string"
+      }
+    },
+    "required": [
+      "revision_id",
+      "operation",
+      "description",
+      "mask_uri"
+    ],
+    "title": "MaskRevision",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "MaskQualityReport": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "QualityRating": {
+        "enum": [
+          "EXCELLENT",
+          "GOOD",
+          "ACCEPTABLE",
+          "DEFECTIVE_UNDERDENSE",
+          "DEFECTIVE_OVERDENSE",
+          "POOR_ALIGNMENT",
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "title": "QualityRating",
+        "type": "string"
+      }
+    },
+    "description": "Quantitative quality assessment and defect diagnostics for a segmentation mask.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "is_empty": {
+        "description": "True if mask has 0 foreground pixels.",
+        "title": "Is Empty",
+        "type": "boolean"
+      },
+      "is_full_frame": {
+        "description": "True if mask occupies >= 99% of frame.",
+        "title": "Is Full Frame",
+        "type": "boolean"
+      },
+      "foreground_pixel_count": {
+        "description": "Active foreground pixel count.",
+        "minimum": 0,
+        "title": "Foreground Pixel Count",
+        "type": "integer"
+      },
+      "foreground_ratio": {
+        "description": "Foreground occupancy ratio.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Foreground Ratio",
+        "type": "number"
+      },
+      "boundary_complexity_score": {
+        "description": "Isoperimetric quotient or perimeter-to-area complexity.",
+        "minimum": 0.0,
+        "title": "Boundary Complexity Score",
+        "type": "number"
+      },
+      "connected_components_count": {
+        "description": "Number of disjoint connected components.",
+        "minimum": 0,
+        "title": "Connected Components Count",
+        "type": "integer"
+      },
+      "thin_structures_preserved": {
+        "default": true,
+        "description": "Whether thin components (straps, laces, legs) were preserved without truncation.",
+        "title": "Thin Structures Preserved",
+        "type": "boolean"
+      },
+      "holes_count": {
+        "default": 0,
+        "description": "Number of interior background holes.",
+        "minimum": 0,
+        "title": "Holes Count",
+        "type": "integer"
+      },
+      "predicted_iou": {
+        "anyOf": [
+          {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Model internal predicted IoU.",
+        "title": "Predicted Iou"
+      },
+      "ground_truth_iou": {
+        "anyOf": [
+          {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Measured IoU vs verified ground truth.",
+        "title": "Ground Truth Iou"
+      },
+      "dice_coefficient": {
+        "anyOf": [
+          {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Measured Dice coefficient vs ground truth.",
+        "title": "Dice Coefficient"
+      },
+      "boundary_f_score": {
+        "anyOf": [
+          {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Boundary F1 score at distance threshold.",
+        "title": "Boundary F Score"
+      },
+      "quality_rating": {
+        "$ref": "#/$defs/QualityRating",
+        "default": "ACCEPTABLE",
+        "description": "Categorized quality tier."
+      },
+      "warnings": {
+        "description": "Quality defects or anomalies detected.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Warnings",
+        "type": "array"
+      }
+    },
+    "required": [
+      "is_empty",
+      "is_full_frame",
+      "foreground_pixel_count",
+      "foreground_ratio",
+      "boundary_complexity_score",
+      "connected_components_count"
+    ],
+    "title": "MaskQualityReport",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ForegroundExtractionResult": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Result of compositing and extracting clean foreground imagery.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Extraction result UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "evidence_id": {
+        "description": "Source evidence UUID.",
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "rgba_png_uri": {
+        "description": "URI for transparent RGBA PNG cutout.",
+        "title": "Rgba Png Uri",
+        "type": "string"
+      },
+      "masked_preview_uri": {
+        "description": "URI for preview on neutral solid background.",
+        "title": "Masked Preview Uri",
+        "type": "string"
+      },
+      "alpha_matting_applied": {
+        "default": false,
+        "description": "Whether soft boundary matting was applied.",
+        "title": "Alpha Matting Applied",
+        "type": "boolean"
+      },
+      "dimensions": {
+        "description": "(width, height) pixel resolution.",
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          }
+        ],
+        "title": "Dimensions",
+        "type": "array"
+      },
+      "exif_preserved": {
+        "default": true,
+        "description": "Whether camera metadata and orientation were preserved.",
+        "title": "Exif Preserved",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "evidence_id",
+      "rgba_png_uri",
+      "masked_preview_uri",
+      "dimensions"
+    ],
+    "title": "ForegroundExtractionResult",
+    "type": "object",
+    "version": "1.0.0"
+  },
   "SegmentationResult": {
     "$defs": {
       "ContractVersion": {
@@ -878,6 +2654,766 @@
           "1.0.0"
         ],
         "title": "ContractVersion",
+        "type": "string"
+      },
+      "ForegroundExtractionResult": {
+        "description": "Result of compositing and extracting clean foreground imagery.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Extraction result UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "description": "Source evidence UUID.",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "rgba_png_uri": {
+            "description": "URI for transparent RGBA PNG cutout.",
+            "title": "Rgba Png Uri",
+            "type": "string"
+          },
+          "masked_preview_uri": {
+            "description": "URI for preview on neutral solid background.",
+            "title": "Masked Preview Uri",
+            "type": "string"
+          },
+          "alpha_matting_applied": {
+            "default": false,
+            "description": "Whether soft boundary matting was applied.",
+            "title": "Alpha Matting Applied",
+            "type": "boolean"
+          },
+          "dimensions": {
+            "description": "(width, height) pixel resolution.",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "exif_preserved": {
+            "default": true,
+            "description": "Whether camera metadata and orientation were preserved.",
+            "title": "Exif Preserved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "evidence_id",
+          "rgba_png_uri",
+          "masked_preview_uri",
+          "dimensions"
+        ],
+        "title": "ForegroundExtractionResult",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "MaskArtifact": {
+        "description": "Bundle of serialized mask and foreground visual artifacts.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Mask artifact bundle UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "description": "Source evidence UUID.",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "binary_mask_uri": {
+            "description": "URI for binary mask PNG (0 or 255).",
+            "title": "Binary Mask Uri",
+            "type": "string"
+          },
+          "transparent_foreground_uri": {
+            "description": "URI for 4-channel RGBA PNG with alpha cutout.",
+            "title": "Transparent Foreground Uri",
+            "type": "string"
+          },
+          "contour_overlay_uri": {
+            "description": "URI for visual verification image with drawn contours.",
+            "title": "Contour Overlay Uri",
+            "type": "string"
+          },
+          "alpha_matte_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "URI for 8-bit soft alpha matte if computed.",
+            "title": "Alpha Matte Uri"
+          },
+          "width": {
+            "description": "Mask width in pixels.",
+            "minimum": 1,
+            "title": "Width",
+            "type": "integer"
+          },
+          "height": {
+            "description": "Mask height in pixels.",
+            "minimum": 1,
+            "title": "Height",
+            "type": "integer"
+          },
+          "foreground_pixel_count": {
+            "description": "Number of foreground pixels.",
+            "minimum": 0,
+            "title": "Foreground Pixel Count",
+            "type": "integer"
+          },
+          "foreground_ratio": {
+            "description": "Foreground occupancy ratio.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Foreground Ratio",
+            "type": "number"
+          },
+          "bounding_box_pixel": {
+            "description": "Tight mask pixel bbox (ymin, xmin, ymax, xmax).",
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Bounding Box Pixel",
+            "type": "array"
+          },
+          "bounding_box_normalized": {
+            "description": "Normalized bbox.",
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Bounding Box Normalized",
+            "type": "array"
+          },
+          "oriented_bounding_box": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Corners of minimum-area oriented bounding box [(x,y), ...].",
+            "title": "Oriented Bounding Box"
+          },
+          "oriented_aspect_ratio": {
+            "anyOf": [
+              {
+                "minimum": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Oriented length-to-width ratio.",
+            "title": "Oriented Aspect Ratio"
+          }
+        },
+        "required": [
+          "id",
+          "evidence_id",
+          "binary_mask_uri",
+          "transparent_foreground_uri",
+          "contour_overlay_uri",
+          "width",
+          "height",
+          "foreground_pixel_count",
+          "foreground_ratio",
+          "bounding_box_pixel",
+          "bounding_box_normalized"
+        ],
+        "title": "MaskArtifact",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "MaskOperationType": {
+        "enum": [
+          "initial_prediction",
+          "add_region",
+          "remove_region",
+          "point_refine",
+          "box_adjust",
+          "hole_fill",
+          "noise_filter",
+          "alpha_matte",
+          "manual_brush",
+          "reset",
+          "undo",
+          "redo"
+        ],
+        "title": "MaskOperationType",
+        "type": "string"
+      },
+      "MaskQualityReport": {
+        "description": "Quantitative quality assessment and defect diagnostics for a segmentation mask.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "is_empty": {
+            "description": "True if mask has 0 foreground pixels.",
+            "title": "Is Empty",
+            "type": "boolean"
+          },
+          "is_full_frame": {
+            "description": "True if mask occupies >= 99% of frame.",
+            "title": "Is Full Frame",
+            "type": "boolean"
+          },
+          "foreground_pixel_count": {
+            "description": "Active foreground pixel count.",
+            "minimum": 0,
+            "title": "Foreground Pixel Count",
+            "type": "integer"
+          },
+          "foreground_ratio": {
+            "description": "Foreground occupancy ratio.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Foreground Ratio",
+            "type": "number"
+          },
+          "boundary_complexity_score": {
+            "description": "Isoperimetric quotient or perimeter-to-area complexity.",
+            "minimum": 0.0,
+            "title": "Boundary Complexity Score",
+            "type": "number"
+          },
+          "connected_components_count": {
+            "description": "Number of disjoint connected components.",
+            "minimum": 0,
+            "title": "Connected Components Count",
+            "type": "integer"
+          },
+          "thin_structures_preserved": {
+            "default": true,
+            "description": "Whether thin components (straps, laces, legs) were preserved without truncation.",
+            "title": "Thin Structures Preserved",
+            "type": "boolean"
+          },
+          "holes_count": {
+            "default": 0,
+            "description": "Number of interior background holes.",
+            "minimum": 0,
+            "title": "Holes Count",
+            "type": "integer"
+          },
+          "predicted_iou": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Model internal predicted IoU.",
+            "title": "Predicted Iou"
+          },
+          "ground_truth_iou": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Measured IoU vs verified ground truth.",
+            "title": "Ground Truth Iou"
+          },
+          "dice_coefficient": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Measured Dice coefficient vs ground truth.",
+            "title": "Dice Coefficient"
+          },
+          "boundary_f_score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Boundary F1 score at distance threshold.",
+            "title": "Boundary F Score"
+          },
+          "quality_rating": {
+            "$ref": "#/$defs/QualityRating",
+            "default": "ACCEPTABLE",
+            "description": "Categorized quality tier."
+          },
+          "warnings": {
+            "description": "Quality defects or anomalies detected.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "is_empty",
+          "is_full_frame",
+          "foreground_pixel_count",
+          "foreground_ratio",
+          "boundary_complexity_score",
+          "connected_components_count"
+        ],
+        "title": "MaskQualityReport",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "MaskRevision": {
+        "description": "Audit trail record for an interactive mask correction step.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "revision_id": {
+            "description": "Unique revision UUID.",
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "parent_revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Previous revision UUID in undo stack.",
+            "title": "Parent Revision Id"
+          },
+          "operation": {
+            "$ref": "#/$defs/MaskOperationType",
+            "description": "Operation performed."
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "description": "Operation specific parameters.",
+            "title": "Parameters",
+            "type": "object"
+          },
+          "timestamp": {
+            "description": "Modification timestamp.",
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "description": {
+            "description": "Human-readable description of change.",
+            "title": "Description",
+            "type": "string"
+          },
+          "mask_uri": {
+            "description": "URI of resulting mask PNG.",
+            "title": "Mask Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision_id",
+          "operation",
+          "description",
+          "mask_uri"
+        ],
+        "title": "MaskRevision",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "QualityRating": {
+        "enum": [
+          "EXCELLENT",
+          "GOOD",
+          "ACCEPTABLE",
+          "DEFECTIVE_UNDERDENSE",
+          "DEFECTIVE_OVERDENSE",
+          "POOR_ALIGNMENT",
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "title": "QualityRating",
+        "type": "string"
+      },
+      "SegmentationCandidate": {
+        "description": "Candidate mask generated by multimodal segmentation model.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Unique candidate UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "candidate_index": {
+            "default": 0,
+            "description": "Model output candidate slot index.",
+            "minimum": 0,
+            "title": "Candidate Index",
+            "type": "integer"
+          },
+          "predicted_iou": {
+            "description": "Model internal confidence / predicted IoU.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Predicted Iou",
+            "type": "number"
+          },
+          "stability_score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Threshold jitter stability score.",
+            "title": "Stability Score"
+          },
+          "mask_uri": {
+            "description": "Storage URI for binary candidate mask PNG.",
+            "title": "Mask Uri",
+            "type": "string"
+          },
+          "foreground_pixel_count": {
+            "default": 0,
+            "description": "Total foreground mask pixels.",
+            "minimum": 0,
+            "title": "Foreground Pixel Count",
+            "type": "integer"
+          },
+          "foreground_ratio": {
+            "default": 0.0,
+            "description": "Fraction of frame occupied.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Foreground Ratio",
+            "type": "number"
+          },
+          "is_selected": {
+            "default": false,
+            "description": "Whether this candidate is the active selection.",
+            "title": "Is Selected",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "predicted_iou",
+          "mask_uri"
+        ],
+        "title": "SegmentationCandidate",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "SegmentationPrompt": {
+        "description": "Multimodal prompt specifying target object for segmentation.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "prompt_type": {
+            "$ref": "#/$defs/SegmentationPromptType",
+            "default": "bounding_box",
+            "description": "Type of prompt representation provided."
+          },
+          "bounding_box": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0].",
+            "title": "Bounding Box"
+          },
+          "pixel_bounding_box": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+            "title": "Pixel Bounding Box"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "List of normalized (y, x) prompt points in [0.0, 1.0].",
+            "title": "Points"
+          },
+          "point_labels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Point labels: 1 for positive (foreground), 0 for negative (background).",
+            "title": "Point Labels"
+          },
+          "pixel_points": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "List of pixel (y, x) prompt points.",
+            "title": "Pixel Points"
+          },
+          "polygon_coordinates": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "List of normalized (y, x) polygon vertices.",
+            "title": "Polygon Coordinates"
+          },
+          "brush_stroke_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "URI or relative path to rasterized user brush overlay.",
+            "title": "Brush Stroke Uri"
+          },
+          "text_query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Text prompt or label guiding segmentation.",
+            "title": "Text Query"
+          }
+        },
+        "title": "SegmentationPrompt",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "SegmentationPromptType": {
+        "enum": [
+          "bounding_box",
+          "positive_point",
+          "negative_point",
+          "combined",
+          "polygon",
+          "brush"
+        ],
+        "title": "SegmentationPromptType",
         "type": "string"
       }
     },
@@ -899,9 +3435,17 @@
         "type": "string"
       },
       "detection_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
         "description": "Associated object detection UUID.",
-        "title": "Detection Id",
-        "type": "string"
+        "title": "Detection Id"
       },
       "mask_uri": {
         "description": "Storage URI for binary alpha mask PNG.",
@@ -922,16 +3466,1640 @@
         "minimum": 0.0,
         "title": "Confidence",
         "type": "number"
+      },
+      "model_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Segmentation engine / model identifier.",
+        "title": "Model Name"
+      },
+      "model_version": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Segmentation weights revision.",
+        "title": "Model Version"
+      },
+      "device_used": {
+        "default": "cpu",
+        "description": "Compute device used ('cpu', 'cuda').",
+        "title": "Device Used",
+        "type": "string"
+      },
+      "inference_duration_seconds": {
+        "default": 0.0,
+        "description": "Segmentation inference time.",
+        "minimum": 0.0,
+        "title": "Inference Duration Seconds",
+        "type": "number"
+      },
+      "primary_prompt": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/SegmentationPrompt"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Prompt used to generate mask."
+      },
+      "candidates": {
+        "description": "Alternative mask candidates.",
+        "items": {
+          "$ref": "#/$defs/SegmentationCandidate"
+        },
+        "title": "Candidates",
+        "type": "array"
+      },
+      "selected_candidate_index": {
+        "default": 0,
+        "description": "Index of selected candidate.",
+        "minimum": 0,
+        "title": "Selected Candidate Index",
+        "type": "integer"
+      },
+      "mask_artifact": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/MaskArtifact"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Generated visual and binary artifacts."
+      },
+      "quality_report": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/MaskQualityReport"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Detailed mask quality metrics."
+      },
+      "revisions": {
+        "description": "Revision history of edits.",
+        "items": {
+          "$ref": "#/$defs/MaskRevision"
+        },
+        "title": "Revisions",
+        "type": "array"
+      },
+      "foreground_extraction": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ForegroundExtractionResult"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Cutout extraction."
+      },
+      "warnings": {
+        "description": "Diagnostic warnings.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Warnings",
+        "type": "array"
       }
     },
     "required": [
       "id",
       "evidence_id",
-      "detection_id",
       "mask_uri",
       "foreground_ratio"
     ],
     "title": "SegmentationResult",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "SegmentationRequest": {
+    "$defs": {
+      "CaptureQualityProfile": {
+        "enum": [
+          "quick",
+          "standard",
+          "professional"
+        ],
+        "title": "CaptureQualityProfile",
+        "type": "string"
+      },
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "DetectionMethod": {
+        "enum": [
+          "standard_yolo",
+          "open_vocabulary",
+          "salient_proposal",
+          "manual_selection"
+        ],
+        "title": "DetectionMethod",
+        "type": "string"
+      },
+      "ObjectCategory": {
+        "enum": [
+          "electronics",
+          "furniture",
+          "tools",
+          "vehicles",
+          "footwear",
+          "apparel",
+          "household",
+          "toys_collectibles",
+          "industrial_parts",
+          "organic_food",
+          "unknown_open_vocabulary"
+        ],
+        "title": "ObjectCategory",
+        "type": "string"
+      },
+      "ObjectDetection": {
+        "description": "2D localized object detected in an evidence frame.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Detection instance UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "description": "Source evidence item UUID.",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "Predicted open-vocabulary object name.",
+            "title": "Label",
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/$defs/ObjectCategory",
+            "default": "unknown_open_vocabulary",
+            "description": "Broad semantic category."
+          },
+          "confidence": {
+            "description": "Detection confidence score [0.0, 1.0].",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "bounding_box_2d": {
+            "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0].",
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Bounding Box 2D",
+            "type": "array"
+          },
+          "pixel_bounding_box": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+            "title": "Pixel Bounding Box"
+          },
+          "is_target": {
+            "default": false,
+            "description": "Whether this is selected as the 3D reconstruction target.",
+            "title": "Is Target",
+            "type": "boolean"
+          },
+          "is_user_confirmed": {
+            "default": false,
+            "description": "Whether user verified or manually corrected label.",
+            "title": "Is User Confirmed",
+            "type": "boolean"
+          },
+          "detection_method": {
+            "$ref": "#/$defs/DetectionMethod",
+            "default": "standard_yolo",
+            "description": "Detection method used to produce this localization."
+          },
+          "source_type": {
+            "$ref": "#/$defs/ProvenanceSource",
+            "default": "model_estimated",
+            "description": "Provenance of this detection."
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Model identifier used for detection.",
+            "title": "Model Name"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Model revision or checkpoint identifier.",
+            "title": "Model Version"
+          },
+          "heuristic_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Heuristic ranking or saliency score if proposed via non-neural heuristics.",
+            "title": "Heuristic Score"
+          },
+          "provenance_label_source": {
+            "$ref": "#/$defs/ProvenanceLabelSource",
+            "default": "neural_detection",
+            "description": "Source origin of the assigned label."
+          },
+          "warnings": {
+            "description": "Warnings encountered during detection.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "evidence_id",
+          "label",
+          "confidence",
+          "bounding_box_2d"
+        ],
+        "title": "ObjectDetection",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ProvenanceLabelSource": {
+        "enum": [
+          "neural_detection",
+          "user_supplied_label",
+          "saliency_proposal",
+          "manual_selection",
+          "unknown_classification"
+        ],
+        "title": "ProvenanceLabelSource",
+        "type": "string"
+      },
+      "ProvenanceSource": {
+        "enum": [
+          "directly_observed",
+          "model_estimated",
+          "heuristic_estimate",
+          "user_provided",
+          "unknown"
+        ],
+        "title": "ProvenanceSource",
+        "type": "string"
+      },
+      "SegmentationPrompt": {
+        "description": "Multimodal prompt specifying target object for segmentation.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "prompt_type": {
+            "$ref": "#/$defs/SegmentationPromptType",
+            "default": "bounding_box",
+            "description": "Type of prompt representation provided."
+          },
+          "bounding_box": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0].",
+            "title": "Bounding Box"
+          },
+          "pixel_bounding_box": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+            "title": "Pixel Bounding Box"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "List of normalized (y, x) prompt points in [0.0, 1.0].",
+            "title": "Points"
+          },
+          "point_labels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Point labels: 1 for positive (foreground), 0 for negative (background).",
+            "title": "Point Labels"
+          },
+          "pixel_points": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "List of pixel (y, x) prompt points.",
+            "title": "Pixel Points"
+          },
+          "polygon_coordinates": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "List of normalized (y, x) polygon vertices.",
+            "title": "Polygon Coordinates"
+          },
+          "brush_stroke_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "URI or relative path to rasterized user brush overlay.",
+            "title": "Brush Stroke Uri"
+          },
+          "text_query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Text prompt or label guiding segmentation.",
+            "title": "Text Query"
+          }
+        },
+        "title": "SegmentationPrompt",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "SegmentationPromptType": {
+        "enum": [
+          "bounding_box",
+          "positive_point",
+          "negative_point",
+          "combined",
+          "polygon",
+          "brush"
+        ],
+        "title": "SegmentationPromptType",
+        "type": "string"
+      }
+    },
+    "description": "Request payload for dispatching object segmentation.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "evidence_id": {
+        "description": "Evidence item to segment.",
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "image_uri": {
+        "description": "Path or URI to source image.",
+        "title": "Image Uri",
+        "type": "string"
+      },
+      "prompts": {
+        "description": "List of prompts to evaluate.",
+        "items": {
+          "$ref": "#/$defs/SegmentationPrompt"
+        },
+        "title": "Prompts",
+        "type": "array"
+      },
+      "target_detection": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ObjectDetection"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Optional target detection context."
+      },
+      "device": {
+        "default": "auto",
+        "description": "Device request ('auto', 'cpu', 'cuda').",
+        "title": "Device",
+        "type": "string"
+      },
+      "enable_alpha_matting": {
+        "default": false,
+        "description": "Whether to apply boundary alpha matting.",
+        "title": "Enable Alpha Matting",
+        "type": "boolean"
+      },
+      "preserve_thin_components": {
+        "default": true,
+        "description": "Whether to protect thin structural features.",
+        "title": "Preserve Thin Components",
+        "type": "boolean"
+      },
+      "quality_profile": {
+        "$ref": "#/$defs/CaptureQualityProfile",
+        "default": "standard",
+        "description": "Quality profile for processing."
+      }
+    },
+    "required": [
+      "evidence_id",
+      "image_uri"
+    ],
+    "title": "SegmentationRequest",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "SegmentationBatchResult": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "ForegroundExtractionResult": {
+        "description": "Result of compositing and extracting clean foreground imagery.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Extraction result UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "description": "Source evidence UUID.",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "rgba_png_uri": {
+            "description": "URI for transparent RGBA PNG cutout.",
+            "title": "Rgba Png Uri",
+            "type": "string"
+          },
+          "masked_preview_uri": {
+            "description": "URI for preview on neutral solid background.",
+            "title": "Masked Preview Uri",
+            "type": "string"
+          },
+          "alpha_matting_applied": {
+            "default": false,
+            "description": "Whether soft boundary matting was applied.",
+            "title": "Alpha Matting Applied",
+            "type": "boolean"
+          },
+          "dimensions": {
+            "description": "(width, height) pixel resolution.",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "exif_preserved": {
+            "default": true,
+            "description": "Whether camera metadata and orientation were preserved.",
+            "title": "Exif Preserved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "evidence_id",
+          "rgba_png_uri",
+          "masked_preview_uri",
+          "dimensions"
+        ],
+        "title": "ForegroundExtractionResult",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "MaskArtifact": {
+        "description": "Bundle of serialized mask and foreground visual artifacts.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Mask artifact bundle UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "description": "Source evidence UUID.",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "binary_mask_uri": {
+            "description": "URI for binary mask PNG (0 or 255).",
+            "title": "Binary Mask Uri",
+            "type": "string"
+          },
+          "transparent_foreground_uri": {
+            "description": "URI for 4-channel RGBA PNG with alpha cutout.",
+            "title": "Transparent Foreground Uri",
+            "type": "string"
+          },
+          "contour_overlay_uri": {
+            "description": "URI for visual verification image with drawn contours.",
+            "title": "Contour Overlay Uri",
+            "type": "string"
+          },
+          "alpha_matte_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "URI for 8-bit soft alpha matte if computed.",
+            "title": "Alpha Matte Uri"
+          },
+          "width": {
+            "description": "Mask width in pixels.",
+            "minimum": 1,
+            "title": "Width",
+            "type": "integer"
+          },
+          "height": {
+            "description": "Mask height in pixels.",
+            "minimum": 1,
+            "title": "Height",
+            "type": "integer"
+          },
+          "foreground_pixel_count": {
+            "description": "Number of foreground pixels.",
+            "minimum": 0,
+            "title": "Foreground Pixel Count",
+            "type": "integer"
+          },
+          "foreground_ratio": {
+            "description": "Foreground occupancy ratio.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Foreground Ratio",
+            "type": "number"
+          },
+          "bounding_box_pixel": {
+            "description": "Tight mask pixel bbox (ymin, xmin, ymax, xmax).",
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Bounding Box Pixel",
+            "type": "array"
+          },
+          "bounding_box_normalized": {
+            "description": "Normalized bbox.",
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Bounding Box Normalized",
+            "type": "array"
+          },
+          "oriented_bounding_box": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Corners of minimum-area oriented bounding box [(x,y), ...].",
+            "title": "Oriented Bounding Box"
+          },
+          "oriented_aspect_ratio": {
+            "anyOf": [
+              {
+                "minimum": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Oriented length-to-width ratio.",
+            "title": "Oriented Aspect Ratio"
+          }
+        },
+        "required": [
+          "id",
+          "evidence_id",
+          "binary_mask_uri",
+          "transparent_foreground_uri",
+          "contour_overlay_uri",
+          "width",
+          "height",
+          "foreground_pixel_count",
+          "foreground_ratio",
+          "bounding_box_pixel",
+          "bounding_box_normalized"
+        ],
+        "title": "MaskArtifact",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "MaskOperationType": {
+        "enum": [
+          "initial_prediction",
+          "add_region",
+          "remove_region",
+          "point_refine",
+          "box_adjust",
+          "hole_fill",
+          "noise_filter",
+          "alpha_matte",
+          "manual_brush",
+          "reset",
+          "undo",
+          "redo"
+        ],
+        "title": "MaskOperationType",
+        "type": "string"
+      },
+      "MaskQualityReport": {
+        "description": "Quantitative quality assessment and defect diagnostics for a segmentation mask.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "is_empty": {
+            "description": "True if mask has 0 foreground pixels.",
+            "title": "Is Empty",
+            "type": "boolean"
+          },
+          "is_full_frame": {
+            "description": "True if mask occupies >= 99% of frame.",
+            "title": "Is Full Frame",
+            "type": "boolean"
+          },
+          "foreground_pixel_count": {
+            "description": "Active foreground pixel count.",
+            "minimum": 0,
+            "title": "Foreground Pixel Count",
+            "type": "integer"
+          },
+          "foreground_ratio": {
+            "description": "Foreground occupancy ratio.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Foreground Ratio",
+            "type": "number"
+          },
+          "boundary_complexity_score": {
+            "description": "Isoperimetric quotient or perimeter-to-area complexity.",
+            "minimum": 0.0,
+            "title": "Boundary Complexity Score",
+            "type": "number"
+          },
+          "connected_components_count": {
+            "description": "Number of disjoint connected components.",
+            "minimum": 0,
+            "title": "Connected Components Count",
+            "type": "integer"
+          },
+          "thin_structures_preserved": {
+            "default": true,
+            "description": "Whether thin components (straps, laces, legs) were preserved without truncation.",
+            "title": "Thin Structures Preserved",
+            "type": "boolean"
+          },
+          "holes_count": {
+            "default": 0,
+            "description": "Number of interior background holes.",
+            "minimum": 0,
+            "title": "Holes Count",
+            "type": "integer"
+          },
+          "predicted_iou": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Model internal predicted IoU.",
+            "title": "Predicted Iou"
+          },
+          "ground_truth_iou": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Measured IoU vs verified ground truth.",
+            "title": "Ground Truth Iou"
+          },
+          "dice_coefficient": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Measured Dice coefficient vs ground truth.",
+            "title": "Dice Coefficient"
+          },
+          "boundary_f_score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Boundary F1 score at distance threshold.",
+            "title": "Boundary F Score"
+          },
+          "quality_rating": {
+            "$ref": "#/$defs/QualityRating",
+            "default": "ACCEPTABLE",
+            "description": "Categorized quality tier."
+          },
+          "warnings": {
+            "description": "Quality defects or anomalies detected.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "is_empty",
+          "is_full_frame",
+          "foreground_pixel_count",
+          "foreground_ratio",
+          "boundary_complexity_score",
+          "connected_components_count"
+        ],
+        "title": "MaskQualityReport",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "MaskRevision": {
+        "description": "Audit trail record for an interactive mask correction step.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "revision_id": {
+            "description": "Unique revision UUID.",
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "parent_revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Previous revision UUID in undo stack.",
+            "title": "Parent Revision Id"
+          },
+          "operation": {
+            "$ref": "#/$defs/MaskOperationType",
+            "description": "Operation performed."
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "description": "Operation specific parameters.",
+            "title": "Parameters",
+            "type": "object"
+          },
+          "timestamp": {
+            "description": "Modification timestamp.",
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "description": {
+            "description": "Human-readable description of change.",
+            "title": "Description",
+            "type": "string"
+          },
+          "mask_uri": {
+            "description": "URI of resulting mask PNG.",
+            "title": "Mask Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision_id",
+          "operation",
+          "description",
+          "mask_uri"
+        ],
+        "title": "MaskRevision",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "QualityRating": {
+        "enum": [
+          "EXCELLENT",
+          "GOOD",
+          "ACCEPTABLE",
+          "DEFECTIVE_UNDERDENSE",
+          "DEFECTIVE_OVERDENSE",
+          "POOR_ALIGNMENT",
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "title": "QualityRating",
+        "type": "string"
+      },
+      "SegmentationCandidate": {
+        "description": "Candidate mask generated by multimodal segmentation model.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Unique candidate UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "candidate_index": {
+            "default": 0,
+            "description": "Model output candidate slot index.",
+            "minimum": 0,
+            "title": "Candidate Index",
+            "type": "integer"
+          },
+          "predicted_iou": {
+            "description": "Model internal confidence / predicted IoU.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Predicted Iou",
+            "type": "number"
+          },
+          "stability_score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Threshold jitter stability score.",
+            "title": "Stability Score"
+          },
+          "mask_uri": {
+            "description": "Storage URI for binary candidate mask PNG.",
+            "title": "Mask Uri",
+            "type": "string"
+          },
+          "foreground_pixel_count": {
+            "default": 0,
+            "description": "Total foreground mask pixels.",
+            "minimum": 0,
+            "title": "Foreground Pixel Count",
+            "type": "integer"
+          },
+          "foreground_ratio": {
+            "default": 0.0,
+            "description": "Fraction of frame occupied.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Foreground Ratio",
+            "type": "number"
+          },
+          "is_selected": {
+            "default": false,
+            "description": "Whether this candidate is the active selection.",
+            "title": "Is Selected",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "predicted_iou",
+          "mask_uri"
+        ],
+        "title": "SegmentationCandidate",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "SegmentationPrompt": {
+        "description": "Multimodal prompt specifying target object for segmentation.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "prompt_type": {
+            "$ref": "#/$defs/SegmentationPromptType",
+            "default": "bounding_box",
+            "description": "Type of prompt representation provided."
+          },
+          "bounding_box": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0].",
+            "title": "Bounding Box"
+          },
+          "pixel_bounding_box": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+            "title": "Pixel Bounding Box"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "List of normalized (y, x) prompt points in [0.0, 1.0].",
+            "title": "Points"
+          },
+          "point_labels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Point labels: 1 for positive (foreground), 0 for negative (background).",
+            "title": "Point Labels"
+          },
+          "pixel_points": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "List of pixel (y, x) prompt points.",
+            "title": "Pixel Points"
+          },
+          "polygon_coordinates": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "List of normalized (y, x) polygon vertices.",
+            "title": "Polygon Coordinates"
+          },
+          "brush_stroke_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "URI or relative path to rasterized user brush overlay.",
+            "title": "Brush Stroke Uri"
+          },
+          "text_query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Text prompt or label guiding segmentation.",
+            "title": "Text Query"
+          }
+        },
+        "title": "SegmentationPrompt",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "SegmentationPromptType": {
+        "enum": [
+          "bounding_box",
+          "positive_point",
+          "negative_point",
+          "combined",
+          "polygon",
+          "brush"
+        ],
+        "title": "SegmentationPromptType",
+        "type": "string"
+      },
+      "SegmentationResult": {
+        "description": "High-precision alpha matte or polygon contour isolating target object.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Segmentation UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "description": "Evidence item UUID.",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "detection_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Associated object detection UUID.",
+            "title": "Detection Id"
+          },
+          "mask_uri": {
+            "description": "Storage URI for binary alpha mask PNG.",
+            "title": "Mask Uri",
+            "type": "string"
+          },
+          "foreground_ratio": {
+            "description": "Fraction of frame occupied by object.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Foreground Ratio",
+            "type": "number"
+          },
+          "confidence": {
+            "default": 0.9,
+            "description": "Mask edge confidence.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Segmentation engine / model identifier.",
+            "title": "Model Name"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Segmentation weights revision.",
+            "title": "Model Version"
+          },
+          "device_used": {
+            "default": "cpu",
+            "description": "Compute device used ('cpu', 'cuda').",
+            "title": "Device Used",
+            "type": "string"
+          },
+          "inference_duration_seconds": {
+            "default": 0.0,
+            "description": "Segmentation inference time.",
+            "minimum": 0.0,
+            "title": "Inference Duration Seconds",
+            "type": "number"
+          },
+          "primary_prompt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SegmentationPrompt"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Prompt used to generate mask."
+          },
+          "candidates": {
+            "description": "Alternative mask candidates.",
+            "items": {
+              "$ref": "#/$defs/SegmentationCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "selected_candidate_index": {
+            "default": 0,
+            "description": "Index of selected candidate.",
+            "minimum": 0,
+            "title": "Selected Candidate Index",
+            "type": "integer"
+          },
+          "mask_artifact": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MaskArtifact"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Generated visual and binary artifacts."
+          },
+          "quality_report": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MaskQualityReport"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Detailed mask quality metrics."
+          },
+          "revisions": {
+            "description": "Revision history of edits.",
+            "items": {
+              "$ref": "#/$defs/MaskRevision"
+            },
+            "title": "Revisions",
+            "type": "array"
+          },
+          "foreground_extraction": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ForegroundExtractionResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Cutout extraction."
+          },
+          "warnings": {
+            "description": "Diagnostic warnings.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "evidence_id",
+          "mask_uri",
+          "foreground_ratio"
+        ],
+        "title": "SegmentationResult",
+        "type": "object",
+        "version": "1.0.0"
+      }
+    },
+    "description": "Batch segmentation execution result summary.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "results": {
+        "description": "Segmentation results per frame.",
+        "items": {
+          "$ref": "#/$defs/SegmentationResult"
+        },
+        "title": "Results",
+        "type": "array"
+      },
+      "total_duration_seconds": {
+        "default": 0.0,
+        "description": "Cumulative processing time.",
+        "minimum": 0.0,
+        "title": "Total Duration Seconds",
+        "type": "number"
+      },
+      "success_count": {
+        "default": 0,
+        "description": "Number of successful segmentations.",
+        "minimum": 0,
+        "title": "Success Count",
+        "type": "integer"
+      },
+      "failure_count": {
+        "default": 0,
+        "description": "Number of failed segmentations.",
+        "minimum": 0,
+        "title": "Failure Count",
+        "type": "integer"
+      }
+    },
+    "title": "SegmentationBatchResult",
     "type": "object",
     "version": "1.0.0"
   },
@@ -2116,6 +6284,1108 @@
       "file_size_bytes"
     ],
     "title": "ExportedAsset",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "VisionInferenceResult": {
+    "$defs": {
+      "CaptureRecommendation": {
+        "description": "Interactive capture instruction tailored to the target object.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "step_number": {
+            "description": "Sequence step index.",
+            "minimum": 1,
+            "title": "Step Number",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Short imperative action title.",
+            "title": "Title",
+            "type": "string"
+          },
+          "instruction": {
+            "description": "Detailed capture guideline.",
+            "title": "Instruction",
+            "type": "string"
+          },
+          "target_viewpoint": {
+            "description": "e.g. 'front_level', 'rear_level', 'top_45_deg', 'underside'.",
+            "title": "Target Viewpoint",
+            "type": "string"
+          },
+          "target_component": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Specific component to focus on.",
+            "title": "Target Component"
+          },
+          "is_mandatory": {
+            "default": false,
+            "description": "Whether this angle is critical for reconstruction.",
+            "title": "Is Mandatory",
+            "type": "boolean"
+          },
+          "example_good_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "URI of reference image showing good capture.",
+            "title": "Example Good Uri"
+          },
+          "example_bad_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "URI of reference image showing common mistake.",
+            "title": "Example Bad Uri"
+          }
+        },
+        "required": [
+          "step_number",
+          "title",
+          "instruction",
+          "target_viewpoint"
+        ],
+        "title": "CaptureRecommendation",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ComponentDetectionStatus": {
+        "enum": [
+          "detected",
+          "candidate_unverified",
+          "unsupported",
+          "user_confirmed"
+        ],
+        "title": "ComponentDetectionStatus",
+        "type": "string"
+      },
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "DetectionMethod": {
+        "enum": [
+          "standard_yolo",
+          "open_vocabulary",
+          "salient_proposal",
+          "manual_selection"
+        ],
+        "title": "DetectionMethod",
+        "type": "string"
+      },
+      "MaterialEstimate": {
+        "description": "Estimated physical material and optical properties.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "primary_material": {
+            "$ref": "#/$defs/MaterialType",
+            "default": "unknown_uncalibrated",
+            "description": "Dominant material category."
+          },
+          "surface_finish": {
+            "$ref": "#/$defs/SurfaceFinish",
+            "default": "smooth",
+            "description": "Micro-surface finish."
+          },
+          "estimated_roughness": {
+            "default": 0.5,
+            "description": "Estimated PBR roughness.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Estimated Roughness",
+            "type": "number"
+          },
+          "estimated_metallic": {
+            "default": 0.0,
+            "description": "Estimated PBR metallic factor.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Estimated Metallic",
+            "type": "number"
+          },
+          "is_transparent": {
+            "default": false,
+            "description": "Whether transparency or refraction was detected.",
+            "title": "Is Transparent",
+            "type": "boolean"
+          },
+          "is_reflective": {
+            "default": false,
+            "description": "Whether specular reflections are prominent.",
+            "title": "Is Reflective",
+            "type": "boolean"
+          },
+          "confidence": {
+            "default": 0.7,
+            "description": "Material prediction certainty.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "uncertainty_notes": {
+            "description": "Caveats regarding uncalibrated optics.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Uncertainty Notes",
+            "type": "array"
+          },
+          "source_type": {
+            "$ref": "#/$defs/ProvenanceSource",
+            "default": "heuristic_estimate",
+            "description": "Provenance of material estimate."
+          }
+        },
+        "title": "MaterialEstimate",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "MaterialType": {
+        "enum": [
+          "matte_plastic",
+          "glossy_plastic",
+          "metallic_polished",
+          "metallic_brushed",
+          "metallic_matte",
+          "glass_transparent",
+          "glass_frosted",
+          "wood_finished",
+          "wood_raw",
+          "leather",
+          "fabric",
+          "rubber",
+          "ceramic",
+          "unknown_uncalibrated"
+        ],
+        "title": "MaterialType",
+        "type": "string"
+      },
+      "ObjectAnalysis": {
+        "description": "Deep structural and optical understanding of the target object.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Analysis instance UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "target_detection_id": {
+            "description": "Associated target detection UUID.",
+            "title": "Target Detection Id",
+            "type": "string"
+          },
+          "detected_category": {
+            "$ref": "#/$defs/ObjectCategory",
+            "description": "Identified object category."
+          },
+          "detailed_description": {
+            "description": "Dense semantic description of the object.",
+            "title": "Detailed Description",
+            "type": "string"
+          },
+          "symmetry": {
+            "$ref": "#/$defs/SymmetryType",
+            "default": "unknown",
+            "description": "Structural symmetry classification."
+          },
+          "components": {
+            "description": "Identified physical components.",
+            "items": {
+              "$ref": "#/$defs/ObjectComponent"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "material_estimate": {
+            "$ref": "#/$defs/MaterialEstimate",
+            "description": "Optical and material property estimation."
+          },
+          "characteristics": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObjectCharacteristics"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Image-level photometric and geometric characteristics."
+          },
+          "geometric_complexity_score": {
+            "default": 0.5,
+            "description": "Relative complexity score: 0.0 (simple cube) to 1.0 (fine lattice/filigree).",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Geometric Complexity Score",
+            "type": "number"
+          },
+          "has_concavities": {
+            "default": false,
+            "description": "Whether object features deep hollows or cavities.",
+            "title": "Has Concavities",
+            "type": "boolean"
+          },
+          "has_thin_structures": {
+            "default": false,
+            "description": "Whether thin wires/sheets are present.",
+            "title": "Has Thin Structures",
+            "type": "boolean"
+          },
+          "provenance": {
+            "$ref": "#/$defs/ProvenanceSource",
+            "default": "model_estimated",
+            "description": "Primary provenance source."
+          }
+        },
+        "required": [
+          "id",
+          "target_detection_id",
+          "detected_category",
+          "detailed_description"
+        ],
+        "title": "ObjectAnalysis",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ObjectCategory": {
+        "enum": [
+          "electronics",
+          "furniture",
+          "tools",
+          "vehicles",
+          "footwear",
+          "apparel",
+          "household",
+          "toys_collectibles",
+          "industrial_parts",
+          "organic_food",
+          "unknown_open_vocabulary"
+        ],
+        "title": "ObjectCategory",
+        "type": "string"
+      },
+      "ObjectCharacteristicItem": {
+        "description": "Itemized physical or optical characteristic with explicit provenance.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "property_name": {
+            "description": "Name of characteristic (e.g. 'dominant_color', 'edge_density').",
+            "title": "Property Name",
+            "type": "string"
+          },
+          "value": {
+            "description": "Measured or estimated value.",
+            "title": "Value"
+          },
+          "source_type": {
+            "$ref": "#/$defs/ProvenanceSource",
+            "default": "heuristic_estimate",
+            "description": "Provenance source of this property."
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Confidence if quantifiable.",
+            "title": "Confidence"
+          },
+          "uncertainty_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Caveats regarding measurement or lack of calibration.",
+            "title": "Uncertainty Notes"
+          }
+        },
+        "required": [
+          "property_name",
+          "value"
+        ],
+        "title": "ObjectCharacteristicItem",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ObjectCharacteristics": {
+        "description": "Directly measured image-level characteristics of the target object.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "dominant_colors_rgb": {
+            "description": "Dominant RGB colors extracted from target region.",
+            "items": {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Dominant Colors Rgb",
+            "type": "array"
+          },
+          "dominant_colors_hex": {
+            "description": "Hexadecimal string representation of dominant colors.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Dominant Colors Hex",
+            "type": "array"
+          },
+          "brightness_mean": {
+            "default": 0.5,
+            "description": "Mean normalized luminance [0, 1].",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Brightness Mean",
+            "type": "number"
+          },
+          "saturation_mean": {
+            "default": 0.5,
+            "description": "Mean normalized color saturation [0, 1].",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Saturation Mean",
+            "type": "number"
+          },
+          "edge_density": {
+            "default": 0.1,
+            "description": "High-frequency Sobel/Canny edge density.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Edge Density",
+            "type": "number"
+          },
+          "aspect_ratio": {
+            "default": 1.0,
+            "description": "Bounding box aspect ratio (width / height).",
+            "minimum": 0.01,
+            "title": "Aspect Ratio",
+            "type": "number"
+          },
+          "axis_aligned_bbox_aspect_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Aspect ratio (width / height) of the axis-aligned bounding box.",
+            "title": "Axis Aligned Bbox Aspect Ratio"
+          },
+          "oriented_bbox_aspect_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Aspect ratio (length / width) of the minimum-area oriented bounding box.",
+            "title": "Oriented Bbox Aspect Ratio"
+          },
+          "foreground_pixel_aspect_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Aspect ratio computed strictly over foreground mask pixels via PCA / moments.",
+            "title": "Foreground Pixel Aspect Ratio"
+          },
+          "mask_derived": {
+            "default": false,
+            "description": "Whether characteristics were calculated strictly from high-precision foreground mask.",
+            "title": "Mask Derived",
+            "type": "boolean"
+          },
+          "highlight_ratio": {
+            "default": 0.0,
+            "description": "Ratio of highlight/clipping pixels (>95% intensity).",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Highlight Ratio",
+            "type": "number"
+          },
+          "background_contamination_risk": {
+            "default": "medium",
+            "description": "Risk of background contamination within bounding box ('low', 'medium', 'high').",
+            "title": "Background Contamination Risk",
+            "type": "string"
+          },
+          "itemized_properties": {
+            "description": "Itemized properties with individual provenance tags.",
+            "items": {
+              "$ref": "#/$defs/ObjectCharacteristicItem"
+            },
+            "title": "Itemized Properties",
+            "type": "array"
+          }
+        },
+        "title": "ObjectCharacteristics",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ObjectComponent": {
+        "description": "Identifiable physical sub-component of an object.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Component instance UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "Component designation (e.g. 'lens', 'barrel', 'switch', 'legs').",
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Functional or visual description.",
+            "title": "Description"
+          },
+          "confidence": {
+            "default": 0.8,
+            "description": "Component identification confidence.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "is_required_for_completeness": {
+            "default": true,
+            "description": "Whether full 3D asset is incomplete without this component.",
+            "title": "Is Required For Completeness",
+            "type": "boolean"
+          },
+          "visible_in_evidence_ids": {
+            "description": "List of evidence item IDs where this component is visible.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Visible In Evidence Ids",
+            "type": "array"
+          },
+          "bounding_box_2d": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0] if localized.",
+            "title": "Bounding Box 2D"
+          },
+          "pixel_bounding_box": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+            "title": "Pixel Bounding Box"
+          },
+          "status": {
+            "$ref": "#/$defs/ComponentDetectionStatus",
+            "default": "detected",
+            "description": "Detection status of the component."
+          },
+          "source_type": {
+            "$ref": "#/$defs/ProvenanceSource",
+            "default": "model_estimated",
+            "description": "Provenance of component identification."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ObjectComponent",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ObjectDetection": {
+        "description": "2D localized object detected in an evidence frame.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Detection instance UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "description": "Source evidence item UUID.",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "Predicted open-vocabulary object name.",
+            "title": "Label",
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/$defs/ObjectCategory",
+            "default": "unknown_open_vocabulary",
+            "description": "Broad semantic category."
+          },
+          "confidence": {
+            "description": "Detection confidence score [0.0, 1.0].",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "bounding_box_2d": {
+            "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0].",
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Bounding Box 2D",
+            "type": "array"
+          },
+          "pixel_bounding_box": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Pixel coordinates: (ymin, xmin, ymax, xmax).",
+            "title": "Pixel Bounding Box"
+          },
+          "is_target": {
+            "default": false,
+            "description": "Whether this is selected as the 3D reconstruction target.",
+            "title": "Is Target",
+            "type": "boolean"
+          },
+          "is_user_confirmed": {
+            "default": false,
+            "description": "Whether user verified or manually corrected label.",
+            "title": "Is User Confirmed",
+            "type": "boolean"
+          },
+          "detection_method": {
+            "$ref": "#/$defs/DetectionMethod",
+            "default": "standard_yolo",
+            "description": "Detection method used to produce this localization."
+          },
+          "source_type": {
+            "$ref": "#/$defs/ProvenanceSource",
+            "default": "model_estimated",
+            "description": "Provenance of this detection."
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Model identifier used for detection.",
+            "title": "Model Name"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Model revision or checkpoint identifier.",
+            "title": "Model Version"
+          },
+          "heuristic_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Heuristic ranking or saliency score if proposed via non-neural heuristics.",
+            "title": "Heuristic Score"
+          },
+          "provenance_label_source": {
+            "$ref": "#/$defs/ProvenanceLabelSource",
+            "default": "neural_detection",
+            "description": "Source origin of the assigned label."
+          },
+          "warnings": {
+            "description": "Warnings encountered during detection.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "evidence_id",
+          "label",
+          "confidence",
+          "bounding_box_2d"
+        ],
+        "title": "ObjectDetection",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ProvenanceLabelSource": {
+        "enum": [
+          "neural_detection",
+          "user_supplied_label",
+          "saliency_proposal",
+          "manual_selection",
+          "unknown_classification"
+        ],
+        "title": "ProvenanceLabelSource",
+        "type": "string"
+      },
+      "ProvenanceSource": {
+        "enum": [
+          "directly_observed",
+          "model_estimated",
+          "heuristic_estimate",
+          "user_provided",
+          "unknown"
+        ],
+        "title": "ProvenanceSource",
+        "type": "string"
+      },
+      "SelectionMode": {
+        "enum": [
+          "automatic_suggestion",
+          "user_selected",
+          "manual_bounding_box"
+        ],
+        "title": "SelectionMode",
+        "type": "string"
+      },
+      "SurfaceFinish": {
+        "enum": [
+          "smooth",
+          "rough",
+          "textured",
+          "knurled",
+          "faceted",
+          "perforated",
+          "composite"
+        ],
+        "title": "SurfaceFinish",
+        "type": "string"
+      },
+      "SymmetryType": {
+        "enum": [
+          "radial_cylindrical",
+          "bilateral",
+          "rotational_discrete",
+          "spherical",
+          "asymmetrical",
+          "unknown"
+        ],
+        "title": "SymmetryType",
+        "type": "string"
+      },
+      "TargetSelection": {
+        "description": "Target object selection payload supporting manual and automatic workflows.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "selected_detection_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "UUID of selected ObjectDetection record.",
+            "title": "Selected Detection Id"
+          },
+          "manual_bounding_box_2d": {
+            "anyOf": [
+              {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Manual normalized bounding box (ymin, xmin, ymax, xmax).",
+            "title": "Manual Bounding Box 2D"
+          },
+          "user_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "User-provided or edited target object label.",
+            "title": "User Label"
+          },
+          "user_category": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObjectCategory"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "User-selected category override."
+          },
+          "selection_mode": {
+            "$ref": "#/$defs/SelectionMode",
+            "default": "automatic_suggestion",
+            "description": "Mode of target selection."
+          },
+          "is_reversible": {
+            "default": true,
+            "description": "Whether target selection can be changed by the user.",
+            "title": "Is Reversible",
+            "type": "boolean"
+          }
+        },
+        "title": "TargetSelection",
+        "type": "object",
+        "version": "1.0.0"
+      }
+    },
+    "description": "Aggregated vision analysis result encapsulating detections, understanding, and recommendations.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Unique vision inference result UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "evidence_id": {
+        "description": "Source evidence item UUID.",
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "image_uri": {
+        "description": "Path or URI of processed evidence image.",
+        "title": "Image Uri",
+        "type": "string"
+      },
+      "image_width": {
+        "description": "Image horizontal pixel resolution.",
+        "minimum": 1,
+        "title": "Image Width",
+        "type": "integer"
+      },
+      "image_height": {
+        "description": "Image vertical pixel resolution.",
+        "minimum": 1,
+        "title": "Image Height",
+        "type": "integer"
+      },
+      "detections": {
+        "description": "All detected objects in the scene.",
+        "items": {
+          "$ref": "#/$defs/ObjectDetection"
+        },
+        "title": "Detections",
+        "type": "array"
+      },
+      "target_detection": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ObjectDetection"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Primary selected target object."
+      },
+      "target_selection": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TargetSelection"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Target selection parameters."
+      },
+      "object_analysis": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ObjectAnalysis"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Deep semantic and structural analysis."
+      },
+      "capture_recommendations": {
+        "description": "Targeted capture guidelines.",
+        "items": {
+          "$ref": "#/$defs/CaptureRecommendation"
+        },
+        "title": "Capture Recommendations",
+        "type": "array"
+      },
+      "device_used": {
+        "default": "cpu",
+        "description": "Actual compute device used ('cpu', 'cuda').",
+        "title": "Device Used",
+        "type": "string"
+      },
+      "model_name": {
+        "description": "Vision model identifier.",
+        "title": "Model Name",
+        "type": "string"
+      },
+      "model_version": {
+        "description": "Model revision/weights identifier.",
+        "title": "Model Version",
+        "type": "string"
+      },
+      "processing_duration_seconds": {
+        "description": "Total execution duration in seconds.",
+        "minimum": 0.0,
+        "title": "Processing Duration Seconds",
+        "type": "number"
+      },
+      "warnings": {
+        "description": "Warnings encountered during vision processing.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Warnings",
+        "type": "array"
+      },
+      "errors": {
+        "description": "Errors encountered during vision processing.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Errors",
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "evidence_id",
+      "image_uri",
+      "image_width",
+      "image_height",
+      "model_name",
+      "model_version",
+      "processing_duration_seconds"
+    ],
+    "title": "VisionInferenceResult",
     "type": "object",
     "version": "1.0.0"
   }

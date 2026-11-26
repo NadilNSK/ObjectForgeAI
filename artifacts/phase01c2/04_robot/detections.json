@@ -1,0 +1,29 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "id": "det_2a067cdd",
+    "evidence_id": "ev_04_robot",
+    "label": "teddy bear",
+    "category": "toys_collectibles",
+    "confidence": 0.14900977909564972,
+    "bounding_box_2d": [
+      0.689453125,
+      0.28515625,
+      0.943359375,
+      0.689453125
+    ],
+    "pixel_bounding_box": [
+      353,
+      146,
+      483,
+      353
+    ],
+    "is_target": true,
+    "is_user_confirmed": false,
+    "detection_method": "standard_yolo",
+    "source_type": "model_estimated",
+    "model_name": "yolov8n",
+    "model_version": "8.4.0",
+    "warnings": []
+  }
+]

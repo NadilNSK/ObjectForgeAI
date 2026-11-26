@@ -1,0 +1,171 @@
+{
+  "contract_version": "1.0.0",
+  "id": "analysis_3119f084",
+  "target_detection_id": "det_salient_c688e7",
+  "detected_category": "unknown_open_vocabulary",
+  "detailed_description": "Physical target object 'unidentified_physical_object' classified under 'unknown_open_vocabulary'. Geometric aspect ratio is 0.60 with apparent edge density 0.00. Dominant palette: [#E2E2E2, #E7E7E7, #DCDCDC]. Estimated structural symmetry: unknown. Estimated surface finish: smooth with primary material category unknown_uncalibrated. No sub-components individually resolved.",
+  "symmetry": "unknown",
+  "components": [
+    {
+      "contract_version": "1.0.0",
+      "id": "comp_2a04e7",
+      "name": "main body",
+      "description": "Candidate component prompt; unverified in primary evidence view.",
+      "confidence": 0.0,
+      "is_required_for_completeness": false,
+      "visible_in_evidence_ids": [],
+      "bounding_box_2d": null,
+      "pixel_bounding_box": null,
+      "status": "candidate_unverified",
+      "source_type": "heuristic_estimate"
+    },
+    {
+      "contract_version": "1.0.0",
+      "id": "comp_0ef40c",
+      "name": "handle",
+      "description": "Candidate component prompt; unverified in primary evidence view.",
+      "confidence": 0.0,
+      "is_required_for_completeness": false,
+      "visible_in_evidence_ids": [],
+      "bounding_box_2d": null,
+      "pixel_bounding_box": null,
+      "status": "candidate_unverified",
+      "source_type": "heuristic_estimate"
+    },
+    {
+      "contract_version": "1.0.0",
+      "id": "comp_2621c8",
+      "name": "base",
+      "description": "Candidate component prompt; unverified in primary evidence view.",
+      "confidence": 0.0,
+      "is_required_for_completeness": false,
+      "visible_in_evidence_ids": [],
+      "bounding_box_2d": null,
+      "pixel_bounding_box": null,
+      "status": "candidate_unverified",
+      "source_type": "heuristic_estimate"
+    },
+    {
+      "contract_version": "1.0.0",
+      "id": "comp_885e5c",
+      "name": "attachment",
+      "description": "Candidate component prompt; unverified in primary evidence view.",
+      "confidence": 0.0,
+      "is_required_for_completeness": false,
+      "visible_in_evidence_ids": [],
+      "bounding_box_2d": null,
+      "pixel_bounding_box": null,
+      "status": "candidate_unverified",
+      "source_type": "heuristic_estimate"
+    }
+  ],
+  "material_estimate": {
+    "contract_version": "1.0.0",
+    "primary_material": "unknown_uncalibrated",
+    "surface_finish": "smooth",
+    "estimated_roughness": 0.5,
+    "estimated_metallic": 0.2,
+    "is_transparent": false,
+    "is_reflective": false,
+    "confidence": 0.65,
+    "uncertainty_notes": [
+      "Material properties estimated from 2D RGB image heuristics without calibrated multispectral spectroscopy.",
+      "Roughness and metallic values are uncalibrated nominal priors, not measured physical PBR ground truth.",
+      "Unidentified material composition; default uncalibrated material priors applied."
+    ],
+    "source_type": "heuristic_estimate"
+  },
+  "characteristics": {
+    "contract_version": "1.0.0",
+    "dominant_colors_rgb": [
+      [
+        226,
+        226,
+        226
+      ],
+      [
+        231,
+        231,
+        231
+      ],
+      [
+        220,
+        220,
+        220
+      ]
+    ],
+    "dominant_colors_hex": [
+      "#E2E2E2",
+      "#E7E7E7",
+      "#DCDCDC"
+    ],
+    "brightness_mean": 0.884,
+    "saturation_mean": 0.0,
+    "edge_density": 0.0,
+    "aspect_ratio": 0.6,
+    "highlight_ratio": 0.0,
+    "background_contamination_risk": "medium",
+    "itemized_properties": [
+      {
+        "contract_version": "1.0.0",
+        "property_name": "dominant_rgb_colors",
+        "value": [
+          [
+            226,
+            226,
+            226
+          ],
+          [
+            231,
+            231,
+            231
+          ],
+          [
+            220,
+            220,
+            220
+          ]
+        ],
+        "source_type": "directly_observed",
+        "confidence": 0.9,
+        "uncertainty_notes": "Derived from K-means pixel clustering within bounding box."
+      },
+      {
+        "contract_version": "1.0.0",
+        "property_name": "mean_luminance",
+        "value": 0.884,
+        "source_type": "directly_observed",
+        "confidence": 0.95,
+        "uncertainty_notes": "Average V-channel luminance [0.0, 1.0]."
+      },
+      {
+        "contract_version": "1.0.0",
+        "property_name": "apparent_edge_density",
+        "value": 0.0,
+        "source_type": "directly_observed",
+        "confidence": 0.85,
+        "uncertainty_notes": "Sobel edge gradient response. Affected by surface texture and background borders."
+      },
+      {
+        "contract_version": "1.0.0",
+        "property_name": "aspect_ratio",
+        "value": 0.6,
+        "source_type": "directly_observed",
+        "confidence": 0.99,
+        "uncertainty_notes": "Measured 2D projected bounding box ratio (W / H). Does not represent 3D volume."
+      },
+      {
+        "contract_version": "1.0.0",
+        "property_name": "highlight_ratio",
+        "value": 0.0,
+        "source_type": "directly_observed",
+        "confidence": 0.9,
+        "uncertainty_notes": "Percentage of clipping highlights; high values indicate specular gloss or strong lighting."
+      }
+    ]
+  },
+  "geometric_complexity_score": 0.28,
+  "has_concavities": false,
+  "has_thin_structures": false,
+  "provenance": "model_estimated"
+}

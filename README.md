@@ -49,7 +49,20 @@ ObjectForgeAI/
 - **UI Design System:** Dark-first engineering SaaS design tokens, typography, and interactive Three.js 3D viewport specifications (`docs/UI_DESIGN_SYSTEM.md`).
 - **Automated Verification:** 40 comprehensive automated tests passing 100% in 6.04 s (`python -m pytest tests/ -v`).
 
-## 6. Quickstart & CLI Execution
+## 6. Phase 01C.2: Intelligent Object Recognition & Semantic Understanding
+- **Multi-Tier Vision Architecture:** Fast-path standard 80-class COCO detection (`YOLOv8n`, 6.5 MB), promptable zero-shot open-vocabulary detection (`YOLO-World v2`, 25.9 MB), and saliency contour proposals for novel/unfamiliar objects.
+- **Target Disambiguation & Selection:** Interactive target resolver (`TargetSelector`) supporting detection ID selection, manual bounding boxes, and reversible suggestions without blindly assuming the largest object.
+- **Visible Component Decomposition:** Zero-shot sub-component localization (`ComponentAnalyzer`) querying candidate prompts (lens, grip, seat, sole, gears) with real inference rather than hardcoding.
+- **Photometric & Geometric Characteristics:** Image-level K-means color clustering (RGB & Hex), mean luminance, saturation, edge density, aspect ratio, and highlight clipping (`CharacteristicAnalyzer`).
+- **Personalized Capture Guidance:** Dynamic photogrammetric capture checklists (`CaptureGuidanceGenerator`) with multi-elevation orbital rings and category-specific lighting/axial advice.
+- **Automated Test Expansion:** 54 automated unit and integration tests passing 100% in 22.11 s (`python -m pytest tests/ -v`).
+
+## 7. Quickstart & CLI Execution
+Analyze an object photograph for detection, understanding, components, and capture guidance:
+```bash
+python scripts/analyze_object.py --input "datasets/test_suite_phase01c2/01_flashlight.jpg" --output "artifacts/phase01c2/01_flashlight" --device cpu --query "flashlight,lens,grip,strap"
+```
+
 Reconstruct any 2D image into an optimized 3D mesh with Blender validation and perspective renders:
 ```bash
 python scripts/reconstruct.py --input datasets/custom/flashlight/"images (4).jpg" --output artifacts/phase01b/flashlight --profile FAST_LOW_VRAM --render-views --validate-blender

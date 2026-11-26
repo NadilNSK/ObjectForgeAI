@@ -1,0 +1,66 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "id": "comp_83a2fd",
+    "name": "seat",
+    "description": "Candidate component prompt; unverified in primary evidence view.",
+    "confidence": 0.0,
+    "is_required_for_completeness": false,
+    "visible_in_evidence_ids": [],
+    "bounding_box_2d": null,
+    "pixel_bounding_box": null,
+    "status": "candidate_unverified",
+    "source_type": "heuristic_estimate"
+  },
+  {
+    "contract_version": "1.0.0",
+    "id": "comp_d7f356",
+    "name": "backrest",
+    "description": "Candidate component prompt; unverified in primary evidence view.",
+    "confidence": 0.0,
+    "is_required_for_completeness": false,
+    "visible_in_evidence_ids": [],
+    "bounding_box_2d": null,
+    "pixel_bounding_box": null,
+    "status": "candidate_unverified",
+    "source_type": "heuristic_estimate"
+  },
+  {
+    "contract_version": "1.0.0",
+    "id": "comp_0bfe07",
+    "name": "chair leg",
+    "description": "Observed visible component localized via open-vocabulary detection.",
+    "confidence": 0.421,
+    "is_required_for_completeness": true,
+    "visible_in_evidence_ids": [
+      "ev_02_chair"
+    ],
+    "bounding_box_2d": [
+      0.08203125,
+      0.2578125,
+      0.9375,
+      0.744140625
+    ],
+    "pixel_bounding_box": [
+      42,
+      132,
+      480,
+      381
+    ],
+    "status": "detected",
+    "source_type": "model_estimated"
+  },
+  {
+    "contract_version": "1.0.0",
+    "id": "comp_ed1953",
+    "name": "armrest",
+    "description": "Candidate component prompt; unverified in primary evidence view.",
+    "confidence": 0.0,
+    "is_required_for_completeness": false,
+    "visible_in_evidence_ids": [],
+    "bounding_box_2d": null,
+    "pixel_bounding_box": null,
+    "status": "candidate_unverified",
+    "source_type": "heuristic_estimate"
+  }
+]

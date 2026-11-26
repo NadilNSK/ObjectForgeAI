@@ -19,6 +19,10 @@ from packages.contracts.enums import (
     SurfaceFinish,
     SymmetryType,
     QualityRating,
+    ProvenanceSource,
+    DetectionMethod,
+    ComponentDetectionStatus,
+    SelectionMode,
 )
 
 from packages.contracts.models import (
@@ -27,7 +31,10 @@ from packages.contracts.models import (
     EvidenceCollection,
     ObjectDetection,
     ObjectComponent,
+    ObjectCharacteristicItem,
+    ObjectCharacteristics,
     MaterialEstimate,
+    TargetSelection,
     ObjectAnalysis,
     SegmentationResult,
     TrackingResult,
@@ -41,6 +48,7 @@ from packages.contracts.models import (
     ReconstructionResult,
     AssetQualityReport,
     ExportedAsset,
+    VisionInferenceResult,
 )
 
 from packages.contracts.interfaces import (
@@ -79,13 +87,20 @@ __all__ = [
     "SurfaceFinish",
     "SymmetryType",
     "QualityRating",
+    "ProvenanceSource",
+    "DetectionMethod",
+    "ComponentDetectionStatus",
+    "SelectionMode",
     # Models
     "BaseContract",
     "EvidenceItem",
     "EvidenceCollection",
     "ObjectDetection",
     "ObjectComponent",
+    "ObjectCharacteristicItem",
+    "ObjectCharacteristics",
     "MaterialEstimate",
+    "TargetSelection",
     "ObjectAnalysis",
     "SegmentationResult",
     "TrackingResult",
@@ -99,6 +114,7 @@ __all__ = [
     "ReconstructionResult",
     "AssetQualityReport",
     "ExportedAsset",
+    "VisionInferenceResult",
     # Interfaces
     "BaseModularEngine",
     "ObjectDetector",

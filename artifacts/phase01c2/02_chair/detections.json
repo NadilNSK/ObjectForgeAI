@@ -1,0 +1,56 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "id": "det_74cebd64",
+    "evidence_id": "ev_02_chair",
+    "label": "chair",
+    "category": "furniture",
+    "confidence": 0.4998714029788971,
+    "bounding_box_2d": [
+      0.1015625,
+      0.2578125,
+      0.953125,
+      0.7421875
+    ],
+    "pixel_bounding_box": [
+      52,
+      132,
+      488,
+      380
+    ],
+    "is_target": true,
+    "is_user_confirmed": false,
+    "detection_method": "standard_yolo",
+    "source_type": "model_estimated",
+    "model_name": "yolov8n",
+    "model_version": "8.4.0",
+    "warnings": []
+  },
+  {
+    "contract_version": "1.0.0",
+    "id": "det_d5c4a063",
+    "evidence_id": "ev_02_chair",
+    "label": "chair",
+    "category": "furniture",
+    "confidence": 0.1028347983956337,
+    "bounding_box_2d": [
+      0.431640625,
+      0.26171875,
+      0.921875,
+      0.740234375
+    ],
+    "pixel_bounding_box": [
+      221,
+      134,
+      472,
+      379
+    ],
+    "is_target": false,
+    "is_user_confirmed": false,
+    "detection_method": "standard_yolo",
+    "source_type": "model_estimated",
+    "model_name": "yolov8n",
+    "model_version": "8.4.0",
+    "warnings": []
+  }
+]

@@ -1,0 +1,183 @@
+{
+  "contract_version": "1.0.0",
+  "id": "analysis_26347217",
+  "target_detection_id": "det_4477bf4d",
+  "detected_category": "furniture",
+  "detailed_description": "Physical target object 'chair' classified under 'furniture'. Geometric aspect ratio is 0.38 with apparent edge density 0.27. Dominant palette: [#ECEAE9, #503A31, #B1A8A0]. Estimated structural symmetry: bilateral. Estimated surface finish: smooth with primary material category wood_finished. Identified sub-components: chair leg.",
+  "symmetry": "bilateral",
+  "components": [
+    {
+      "contract_version": "1.0.0",
+      "id": "comp_9ed032",
+      "name": "seat",
+      "description": "Candidate component prompt; unverified in primary evidence view.",
+      "confidence": 0.0,
+      "is_required_for_completeness": false,
+      "visible_in_evidence_ids": [],
+      "bounding_box_2d": null,
+      "pixel_bounding_box": null,
+      "status": "candidate_unverified",
+      "source_type": "heuristic_estimate"
+    },
+    {
+      "contract_version": "1.0.0",
+      "id": "comp_f252b5",
+      "name": "backrest",
+      "description": "Candidate component prompt; unverified in primary evidence view.",
+      "confidence": 0.0,
+      "is_required_for_completeness": false,
+      "visible_in_evidence_ids": [],
+      "bounding_box_2d": null,
+      "pixel_bounding_box": null,
+      "status": "candidate_unverified",
+      "source_type": "heuristic_estimate"
+    },
+    {
+      "contract_version": "1.0.0",
+      "id": "comp_bb1294",
+      "name": "chair leg",
+      "description": "Observed visible component localized via open-vocabulary detection.",
+      "confidence": 0.298,
+      "is_required_for_completeness": true,
+      "visible_in_evidence_ids": [
+        "ev_07_multiple_objects"
+      ],
+      "bounding_box_2d": [
+        0.34833333333333333,
+        0.15375,
+        0.8533333333333334,
+        0.29625
+      ],
+      "pixel_bounding_box": [
+        209,
+        123,
+        512,
+        237
+      ],
+      "status": "detected",
+      "source_type": "model_estimated"
+    },
+    {
+      "contract_version": "1.0.0",
+      "id": "comp_f002dd",
+      "name": "armrest",
+      "description": "Candidate component prompt; unverified in primary evidence view.",
+      "confidence": 0.0,
+      "is_required_for_completeness": false,
+      "visible_in_evidence_ids": [],
+      "bounding_box_2d": null,
+      "pixel_bounding_box": null,
+      "status": "candidate_unverified",
+      "source_type": "heuristic_estimate"
+    }
+  ],
+  "material_estimate": {
+    "contract_version": "1.0.0",
+    "primary_material": "wood_finished",
+    "surface_finish": "smooth",
+    "estimated_roughness": 0.6,
+    "estimated_metallic": 0.05,
+    "is_transparent": false,
+    "is_reflective": false,
+    "confidence": 0.65,
+    "uncertainty_notes": [
+      "Material properties estimated from 2D RGB image heuristics without calibrated multispectral spectroscopy.",
+      "Roughness and metallic values are uncalibrated nominal priors, not measured physical PBR ground truth.",
+      "Typical commercial furniture composition (finished timber, fabric, or molded polymer)."
+    ],
+    "source_type": "heuristic_estimate"
+  },
+  "characteristics": {
+    "contract_version": "1.0.0",
+    "dominant_colors_rgb": [
+      [
+        236,
+        234,
+        233
+      ],
+      [
+        80,
+        58,
+        49
+      ],
+      [
+        177,
+        168,
+        160
+      ]
+    ],
+    "dominant_colors_hex": [
+      "#ECEAE9",
+      "#503A31",
+      "#B1A8A0"
+    ],
+    "brightness_mean": 0.728,
+    "saturation_mean": 0.123,
+    "edge_density": 0.266,
+    "aspect_ratio": 0.383,
+    "highlight_ratio": 0.001,
+    "background_contamination_risk": "medium",
+    "itemized_properties": [
+      {
+        "contract_version": "1.0.0",
+        "property_name": "dominant_rgb_colors",
+        "value": [
+          [
+            236,
+            234,
+            233
+          ],
+          [
+            80,
+            58,
+            49
+          ],
+          [
+            177,
+            168,
+            160
+          ]
+        ],
+        "source_type": "directly_observed",
+        "confidence": 0.9,
+        "uncertainty_notes": "Derived from K-means pixel clustering within bounding box."
+      },
+      {
+        "contract_version": "1.0.0",
+        "property_name": "mean_luminance",
+        "value": 0.728,
+        "source_type": "directly_observed",
+        "confidence": 0.95,
+        "uncertainty_notes": "Average V-channel luminance [0.0, 1.0]."
+      },
+      {
+        "contract_version": "1.0.0",
+        "property_name": "apparent_edge_density",
+        "value": 0.266,
+        "source_type": "directly_observed",
+        "confidence": 0.85,
+        "uncertainty_notes": "Sobel edge gradient response. Affected by surface texture and background borders."
+      },
+      {
+        "contract_version": "1.0.0",
+        "property_name": "aspect_ratio",
+        "value": 0.383,
+        "source_type": "directly_observed",
+        "confidence": 0.99,
+        "uncertainty_notes": "Measured 2D projected bounding box ratio (W / H). Does not represent 3D volume."
+      },
+      {
+        "contract_version": "1.0.0",
+        "property_name": "highlight_ratio",
+        "value": 0.001,
+        "source_type": "directly_observed",
+        "confidence": 0.9,
+        "uncertainty_notes": "Percentage of clipping highlights; high values indicate specular gloss or strong lighting."
+      }
+    ]
+  },
+  "geometric_complexity_score": 0.91,
+  "has_concavities": false,
+  "has_thin_structures": true,
+  "provenance": "model_estimated"
+}

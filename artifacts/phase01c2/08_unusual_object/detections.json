@@ -1,0 +1,31 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "id": "det_salient_d28682",
+    "evidence_id": "ev_08_unusual_object",
+    "label": "unidentified_physical_object",
+    "category": "unknown_open_vocabulary",
+    "confidence": 0.803,
+    "bounding_box_2d": [
+      0.2890625,
+      0.1828125,
+      0.7125,
+      0.8078125
+    ],
+    "pixel_bounding_box": [
+      185,
+      117,
+      456,
+      517
+    ],
+    "is_target": true,
+    "is_user_confirmed": false,
+    "detection_method": "salient_proposal",
+    "source_type": "heuristic_estimate",
+    "model_name": "opencv_salient_contour_proposal",
+    "model_version": "1.0.0",
+    "warnings": [
+      "Object detected via foreground saliency proposal. Semantic classification unknown; eligible for reconstruction."
+    ]
+  }
+]
