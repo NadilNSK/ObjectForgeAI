@@ -1,0 +1,38 @@
+{
+  "engine": "triposr_v1",
+  "input_image": "D:\\My Projects\\ObjectForgeAI\\datasets\\real_multiview\\dice\\01.JPG",
+  "profile": "BALANCED",
+  "requested_backend": "cpu",
+  "actual_backend": "cpu",
+  "chunk_size": 8192,
+  "mc_resolution": 256,
+  "threshold_used": 25.0,
+  "density_range": [
+    0.0,
+    4789.0474
+  ],
+  "raw_vertices": 41122,
+  "raw_faces": 82236,
+  "vertices": 10002,
+  "faces": 20000,
+  "appearance_type": "vertex_color",
+  "glb_size_bytes": 401020,
+  "artifacts": {
+    "primary_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC01_real_dice_hybrid\\triposr_prior\\model.glb",
+    "raw_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC01_real_dice_hybrid\\triposr_prior\\model_raw.glb",
+    "secondary_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC01_real_dice_hybrid\\triposr_prior\\model.obj",
+    "processed_input": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC01_real_dice_hybrid\\triposr_prior\\processed_input.png",
+    "mask_image": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC01_real_dice_hybrid\\triposr_prior\\foreground_mask.png"
+  },
+  "device_used": "cpu",
+  "metrics": {
+    "model_load_s": 8.94,
+    "preprocess_s": 4.18,
+    "inference_s": 12.14,
+    "mesh_extract_s": 21.44,
+    "export_s": 0.06,
+    "total_s": 47.33,
+    "peak_gpu_mb": 0.0,
+    "peak_ram_mb": 5002.77
+  }
+}

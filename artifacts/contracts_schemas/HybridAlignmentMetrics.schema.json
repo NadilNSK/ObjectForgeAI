@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Spatial alignment metrics between photogrammetric mesh and neural generative prior.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "icp_residual_error": {
+      "default": 0.0,
+      "description": "Root-mean-square residual error after ICP registration.",
+      "minimum": 0.0,
+      "title": "Icp Residual Error",
+      "type": "number"
+    },
+    "scale_factor": {
+      "default": 1.0,
+      "description": "Estimated isotropic scaling factor aligning prior to metric frame.",
+      "exclusiveMinimum": 0.0,
+      "title": "Scale Factor",
+      "type": "number"
+    },
+    "rotation_matrix": {
+      "description": "3x3 rotation matrix.",
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "title": "Rotation Matrix",
+      "type": "array"
+    },
+    "translation_vector": {
+      "description": "3D translation vector.",
+      "items": {
+        "type": "number"
+      },
+      "title": "Translation Vector",
+      "type": "array"
+    },
+    "is_compatible": {
+      "default": true,
+      "description": "Whether the neural prior shape is topologically compatible with observed evidence.",
+      "title": "Is Compatible",
+      "type": "boolean"
+    },
+    "compatibility_rejection_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Reason if generative prior was rejected.",
+      "title": "Compatibility Rejection Reason"
+    }
+  },
+  "title": "HybridAlignmentMetrics",
+  "type": "object",
+  "version": "1.0.0"
+}

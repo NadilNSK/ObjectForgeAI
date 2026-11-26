@@ -1,0 +1,23 @@
+{
+  "contract_version": "1.0.0",
+  "id": "hyb_36d8aa03",
+  "status": "failed",
+  "generative_prior_engine": "triposr_v1",
+  "user_consent_granted": false,
+  "alignment_metrics": null,
+  "comparison_metrics": null,
+  "provenance": null,
+  "mesh_glb_path": null,
+  "mesh_obj_path": null,
+  "blend_path": null,
+  "provenance_render_path": null,
+  "preview_render_path": null,
+  "execution_duration_seconds": 0.0,
+  "memory_peak_mb": 5614.33,
+  "error_messages": [
+    "User consent required for approximate AI geometry completion."
+  ],
+  "actionable_guidance": [
+    "Provide explicit user consent via --consent-approximate-completion to approve neural generative completion."
+  ]
+}

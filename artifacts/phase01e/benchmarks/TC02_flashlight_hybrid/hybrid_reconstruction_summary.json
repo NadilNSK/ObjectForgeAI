@@ -1,0 +1,61 @@
+{
+  "contract_version": "1.0.0",
+  "id": "hyb_7a691648",
+  "status": "completed",
+  "generative_prior_engine": "triposr_v1",
+  "user_consent_granted": true,
+  "alignment_metrics": {
+    "contract_version": "1.0.0",
+    "icp_residual_error": 0.2215,
+    "scale_factor": 2.5196,
+    "rotation_matrix": [
+      [
+        0.9914980101971065,
+        -0.1260086378248259,
+        0.032457956939810316
+      ],
+      [
+        0.07690041011247045,
+        0.7686611971460141,
+        0.6350167642878357
+      ],
+      [
+        -0.10496676950210776,
+        -0.6271218280331109,
+        0.7718161634124419
+      ]
+    ],
+    "translation_vector": [
+      -0.0801,
+      -3.7928,
+      2.2415
+    ],
+    "is_compatible": true,
+    "compatibility_rejection_reason": null
+  },
+  "comparison_metrics": {
+    "contract_version": "1.0.0",
+    "before_vertex_count": 1466,
+    "after_vertex_count": 8987,
+    "before_face_count": 2418,
+    "after_face_count": 16496,
+    "surface_area_increase_pct": 334.67,
+    "observed_surface_chamfer_error": 0.0,
+    "completed_surface_area": 11.2014
+  },
+  "provenance": {
+    "contract_version": "1.0.0",
+    "percentage_evidence_observed": 15.0,
+    "percentage_surface_interpolated": 1.31,
+    "percentage_ai_estimated": 83.69
+  },
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC02_flashlight_hybrid\\hybrid_mesh\\mesh_hybrid.glb",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC02_flashlight_hybrid\\hybrid_mesh\\mesh_hybrid.obj",
+  "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC02_flashlight_hybrid\\hybrid_mesh\\mesh_hybrid.blend",
+  "provenance_render_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC02_flashlight_hybrid\\hybrid_mesh\\provenance_render.png",
+  "preview_render_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC02_flashlight_hybrid\\hybrid_mesh\\preview_render.png",
+  "execution_duration_seconds": 42.37,
+  "memory_peak_mb": 5453.45,
+  "error_messages": [],
+  "actionable_guidance": []
+}

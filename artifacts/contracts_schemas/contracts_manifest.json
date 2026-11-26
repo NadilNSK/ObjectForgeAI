@@ -12520,5 +12520,1160 @@
     "title": "VideoReconstructionResult",
     "type": "object",
     "version": "1.0.0"
+  },
+  "HybridAlignmentMetrics": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Spatial alignment metrics between photogrammetric mesh and neural generative prior.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "icp_residual_error": {
+        "default": 0.0,
+        "description": "Root-mean-square residual error after ICP registration.",
+        "minimum": 0.0,
+        "title": "Icp Residual Error",
+        "type": "number"
+      },
+      "scale_factor": {
+        "default": 1.0,
+        "description": "Estimated isotropic scaling factor aligning prior to metric frame.",
+        "exclusiveMinimum": 0.0,
+        "title": "Scale Factor",
+        "type": "number"
+      },
+      "rotation_matrix": {
+        "description": "3x3 rotation matrix.",
+        "items": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "title": "Rotation Matrix",
+        "type": "array"
+      },
+      "translation_vector": {
+        "description": "3D translation vector.",
+        "items": {
+          "type": "number"
+        },
+        "title": "Translation Vector",
+        "type": "array"
+      },
+      "is_compatible": {
+        "default": true,
+        "description": "Whether the neural prior shape is topologically compatible with observed evidence.",
+        "title": "Is Compatible",
+        "type": "boolean"
+      },
+      "compatibility_rejection_reason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Reason if generative prior was rejected.",
+        "title": "Compatibility Rejection Reason"
+      }
+    },
+    "title": "HybridAlignmentMetrics",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "GeometryComparisonMetrics": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Quantitative before-and-after geometry comparison metrics between photogrammetry and hybrid mesh.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "before_vertex_count": {
+        "description": "Vertex count of original photogrammetric mesh.",
+        "minimum": 0,
+        "title": "Before Vertex Count",
+        "type": "integer"
+      },
+      "after_vertex_count": {
+        "description": "Vertex count of completed hybrid mesh.",
+        "minimum": 0,
+        "title": "After Vertex Count",
+        "type": "integer"
+      },
+      "before_face_count": {
+        "description": "Face count of original photogrammetric mesh.",
+        "minimum": 0,
+        "title": "Before Face Count",
+        "type": "integer"
+      },
+      "after_face_count": {
+        "description": "Face count of completed hybrid mesh.",
+        "minimum": 0,
+        "title": "After Face Count",
+        "type": "integer"
+      },
+      "surface_area_increase_pct": {
+        "default": 0.0,
+        "description": "Percentage increase in surface area from completing unobserved regions.",
+        "minimum": 0.0,
+        "title": "Surface Area Increase Pct",
+        "type": "number"
+      },
+      "observed_surface_chamfer_error": {
+        "default": 0.0,
+        "description": "Chamfer distance on observed surface (must be ~0.0 preserving physical geometry).",
+        "minimum": 0.0,
+        "title": "Observed Surface Chamfer Error",
+        "type": "number"
+      },
+      "completed_surface_area": {
+        "default": 0.0,
+        "description": "Total surface area (m^2 or units^2) completed by neural generative prior.",
+        "minimum": 0.0,
+        "title": "Completed Surface Area",
+        "type": "number"
+      }
+    },
+    "required": [
+      "before_vertex_count",
+      "after_vertex_count",
+      "before_face_count",
+      "after_face_count"
+    ],
+    "title": "GeometryComparisonMetrics",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "HybridReconstructionResult": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "GeometryComparisonMetrics": {
+        "description": "Quantitative before-and-after geometry comparison metrics between photogrammetry and hybrid mesh.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "before_vertex_count": {
+            "description": "Vertex count of original photogrammetric mesh.",
+            "minimum": 0,
+            "title": "Before Vertex Count",
+            "type": "integer"
+          },
+          "after_vertex_count": {
+            "description": "Vertex count of completed hybrid mesh.",
+            "minimum": 0,
+            "title": "After Vertex Count",
+            "type": "integer"
+          },
+          "before_face_count": {
+            "description": "Face count of original photogrammetric mesh.",
+            "minimum": 0,
+            "title": "Before Face Count",
+            "type": "integer"
+          },
+          "after_face_count": {
+            "description": "Face count of completed hybrid mesh.",
+            "minimum": 0,
+            "title": "After Face Count",
+            "type": "integer"
+          },
+          "surface_area_increase_pct": {
+            "default": 0.0,
+            "description": "Percentage increase in surface area from completing unobserved regions.",
+            "minimum": 0.0,
+            "title": "Surface Area Increase Pct",
+            "type": "number"
+          },
+          "observed_surface_chamfer_error": {
+            "default": 0.0,
+            "description": "Chamfer distance on observed surface (must be ~0.0 preserving physical geometry).",
+            "minimum": 0.0,
+            "title": "Observed Surface Chamfer Error",
+            "type": "number"
+          },
+          "completed_surface_area": {
+            "default": 0.0,
+            "description": "Total surface area (m^2 or units^2) completed by neural generative prior.",
+            "minimum": 0.0,
+            "title": "Completed Surface Area",
+            "type": "number"
+          }
+        },
+        "required": [
+          "before_vertex_count",
+          "after_vertex_count",
+          "before_face_count",
+          "after_face_count"
+        ],
+        "title": "GeometryComparisonMetrics",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "HybridAlignmentMetrics": {
+        "description": "Spatial alignment metrics between photogrammetric mesh and neural generative prior.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "icp_residual_error": {
+            "default": 0.0,
+            "description": "Root-mean-square residual error after ICP registration.",
+            "minimum": 0.0,
+            "title": "Icp Residual Error",
+            "type": "number"
+          },
+          "scale_factor": {
+            "default": 1.0,
+            "description": "Estimated isotropic scaling factor aligning prior to metric frame.",
+            "exclusiveMinimum": 0.0,
+            "title": "Scale Factor",
+            "type": "number"
+          },
+          "rotation_matrix": {
+            "description": "3x3 rotation matrix.",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Rotation Matrix",
+            "type": "array"
+          },
+          "translation_vector": {
+            "description": "3D translation vector.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Translation Vector",
+            "type": "array"
+          },
+          "is_compatible": {
+            "default": true,
+            "description": "Whether the neural prior shape is topologically compatible with observed evidence.",
+            "title": "Is Compatible",
+            "type": "boolean"
+          },
+          "compatibility_rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Reason if generative prior was rejected.",
+            "title": "Compatibility Rejection Reason"
+          }
+        },
+        "title": "HybridAlignmentMetrics",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ProcessingStatus": {
+        "enum": [
+          "pending",
+          "processing",
+          "completed",
+          "failed",
+          "cancelled",
+          "needs_review"
+        ],
+        "title": "ProcessingStatus",
+        "type": "string"
+      },
+      "ProvenanceBreakdown": {
+        "description": "Detailed attribution of surface geometry origins.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "percentage_evidence_observed": {
+            "description": "Surface percentage derived directly from verified visual parallax / depth.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percentage Evidence Observed",
+            "type": "number"
+          },
+          "percentage_surface_interpolated": {
+            "description": "Surface percentage closed via geometric manifold smoothing / interpolation.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percentage Surface Interpolated",
+            "type": "number"
+          },
+          "percentage_ai_estimated": {
+            "description": "Surface percentage generated by neural priors (unobserved geometry).",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percentage Ai Estimated",
+            "type": "number"
+          }
+        },
+        "required": [
+          "percentage_evidence_observed",
+          "percentage_surface_interpolated",
+          "percentage_ai_estimated"
+        ],
+        "title": "ProvenanceBreakdown",
+        "type": "object",
+        "version": "1.0.0"
+      }
+    },
+    "description": "Consolidated results, assets, and provenance metrics from Hybrid AI Reconstruction (Phase 01E).",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Unique hybrid reconstruction job UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/$defs/ProcessingStatus",
+        "description": "Execution status."
+      },
+      "generative_prior_engine": {
+        "default": "triposr_v1",
+        "description": "Neural prior engine identifier.",
+        "title": "Generative Prior Engine",
+        "type": "string"
+      },
+      "user_consent_granted": {
+        "default": true,
+        "description": "Whether user explicitly consented to approximate AI geometry completion.",
+        "title": "User Consent Granted",
+        "type": "boolean"
+      },
+      "alignment_metrics": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/HybridAlignmentMetrics"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Spatial alignment and registration metrics."
+      },
+      "comparison_metrics": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GeometryComparisonMetrics"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Before-and-after geometry comparison metrics."
+      },
+      "provenance": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ProvenanceBreakdown"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Surface provenance breakdown distinguishing observed from AI-estimated."
+      },
+      "mesh_glb_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to completed textured glTF/GLB asset.",
+        "title": "Mesh Glb Path"
+      },
+      "mesh_obj_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to completed Wavefront OBJ asset.",
+        "title": "Mesh Obj Path"
+      },
+      "blend_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to verified Blender .blend file.",
+        "title": "Blend Path"
+      },
+      "provenance_render_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to color-coded surface provenance visualization render.",
+        "title": "Provenance Render Path"
+      },
+      "preview_render_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to Blender textured preview render.",
+        "title": "Preview Render Path"
+      },
+      "execution_duration_seconds": {
+        "default": 0.0,
+        "description": "Total execution wall time in seconds.",
+        "minimum": 0.0,
+        "title": "Execution Duration Seconds",
+        "type": "number"
+      },
+      "memory_peak_mb": {
+        "default": 0.0,
+        "description": "Peak resident memory in MB.",
+        "minimum": 0.0,
+        "title": "Memory Peak Mb",
+        "type": "number"
+      },
+      "error_messages": {
+        "description": "Diagnostic error messages.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Error Messages",
+        "type": "array"
+      },
+      "actionable_guidance": {
+        "description": "Actionable recommendations for capture improvements.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Actionable Guidance",
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "status"
+    ],
+    "title": "HybridReconstructionResult",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "MeshTopologyReport": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Diagnostic audit report for mesh topological health, manifoldness, and defects (Phase 01F).",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "is_watertight": {
+        "description": "Whether the surface is mathematically watertight (closed manifold).",
+        "title": "Is Watertight",
+        "type": "boolean"
+      },
+      "is_manifold": {
+        "description": "Whether every edge is shared by at most 2 faces and vertex fans are simple.",
+        "title": "Is Manifold",
+        "type": "boolean"
+      },
+      "non_manifold_edge_count": {
+        "default": 0,
+        "description": "Number of edges shared by > 2 faces.",
+        "minimum": 0,
+        "title": "Non Manifold Edge Count",
+        "type": "integer"
+      },
+      "non_manifold_vertex_count": {
+        "default": 0,
+        "description": "Number of non-manifold vertices.",
+        "minimum": 0,
+        "title": "Non Manifold Vertex Count",
+        "type": "integer"
+      },
+      "boundary_edge_count": {
+        "default": 0,
+        "description": "Number of boundary edges (edges with exactly 1 face).",
+        "minimum": 0,
+        "title": "Boundary Edge Count",
+        "type": "integer"
+      },
+      "hole_count": {
+        "default": 0,
+        "description": "Number of independent boundary loops / open holes.",
+        "minimum": 0,
+        "title": "Hole Count",
+        "type": "integer"
+      },
+      "self_intersection_count": {
+        "default": 0,
+        "description": "Number of intersecting face pairs.",
+        "minimum": 0,
+        "title": "Self Intersection Count",
+        "type": "integer"
+      },
+      "degenerate_face_count": {
+        "default": 0,
+        "description": "Number of zero-area or collinear degenerate faces.",
+        "minimum": 0,
+        "title": "Degenerate Face Count",
+        "type": "integer"
+      },
+      "euler_characteristic": {
+        "default": 2,
+        "description": "Euler characteristic (V - E + F).",
+        "title": "Euler Characteristic",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "is_watertight",
+      "is_manifold"
+    ],
+    "title": "MeshTopologyReport",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "LODLevelInfo": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Metadata describing a specific Level of Detail (LOD) decimated mesh asset.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "lod_level": {
+        "description": "Level of detail index (0 = raw/master, 1 = high, 2 = medium, 3 = low, 4 = proxy).",
+        "minimum": 0,
+        "title": "Lod Level",
+        "type": "integer"
+      },
+      "target_ratio": {
+        "description": "Target polygon ratio relative to LOD0.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Target Ratio",
+        "type": "number"
+      },
+      "vertex_count": {
+        "description": "Vertex count of this LOD mesh.",
+        "minimum": 0,
+        "title": "Vertex Count",
+        "type": "integer"
+      },
+      "face_count": {
+        "description": "Face count of this LOD mesh.",
+        "minimum": 0,
+        "title": "Face Count",
+        "type": "integer"
+      },
+      "mesh_path": {
+        "description": "File path to the exported LOD mesh asset (.glb or .obj).",
+        "title": "Mesh Path",
+        "type": "string"
+      },
+      "geometric_error_chamfer": {
+        "default": 0.0,
+        "description": "One-sided Chamfer error relative to master LOD0 mesh.",
+        "minimum": 0.0,
+        "title": "Geometric Error Chamfer",
+        "type": "number"
+      }
+    },
+    "required": [
+      "lod_level",
+      "target_ratio",
+      "vertex_count",
+      "face_count",
+      "mesh_path"
+    ],
+    "title": "LODLevelInfo",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "PBRMaterialSet": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Complete Physically Based Rendering (PBR) texture map set and evidentiary provenance.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "albedo_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to base color / diffuse reflectance map.",
+        "title": "Albedo Path"
+      },
+      "normal_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to tangent-space normal map.",
+        "title": "Normal Path"
+      },
+      "roughness_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to microfacet roughness map.",
+        "title": "Roughness Path"
+      },
+      "metallic_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to metalness map.",
+        "title": "Metallic Path"
+      },
+      "ambient_occlusion_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to baked ambient occlusion map.",
+        "title": "Ambient Occlusion Path"
+      },
+      "provenance_map_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to evidentiary provenance mask map.",
+        "title": "Provenance Map Path"
+      },
+      "observed_texture_coverage_pct": {
+        "default": 0.0,
+        "description": "Percentage of surface covered by direct photographic evidence.",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "title": "Observed Texture Coverage Pct",
+        "type": "number"
+      },
+      "estimated_texture_coverage_pct": {
+        "default": 0.0,
+        "description": "Percentage of surface with AI-estimated or inpainted materials.",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "title": "Estimated Texture Coverage Pct",
+        "type": "number"
+      }
+    },
+    "title": "PBRMaterialSet",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "AssetOptimizationResult": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "LODLevelInfo": {
+        "description": "Metadata describing a specific Level of Detail (LOD) decimated mesh asset.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "lod_level": {
+            "description": "Level of detail index (0 = raw/master, 1 = high, 2 = medium, 3 = low, 4 = proxy).",
+            "minimum": 0,
+            "title": "Lod Level",
+            "type": "integer"
+          },
+          "target_ratio": {
+            "description": "Target polygon ratio relative to LOD0.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Target Ratio",
+            "type": "number"
+          },
+          "vertex_count": {
+            "description": "Vertex count of this LOD mesh.",
+            "minimum": 0,
+            "title": "Vertex Count",
+            "type": "integer"
+          },
+          "face_count": {
+            "description": "Face count of this LOD mesh.",
+            "minimum": 0,
+            "title": "Face Count",
+            "type": "integer"
+          },
+          "mesh_path": {
+            "description": "File path to the exported LOD mesh asset (.glb or .obj).",
+            "title": "Mesh Path",
+            "type": "string"
+          },
+          "geometric_error_chamfer": {
+            "default": 0.0,
+            "description": "One-sided Chamfer error relative to master LOD0 mesh.",
+            "minimum": 0.0,
+            "title": "Geometric Error Chamfer",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lod_level",
+          "target_ratio",
+          "vertex_count",
+          "face_count",
+          "mesh_path"
+        ],
+        "title": "LODLevelInfo",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "MeshTopologyReport": {
+        "description": "Diagnostic audit report for mesh topological health, manifoldness, and defects (Phase 01F).",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "is_watertight": {
+            "description": "Whether the surface is mathematically watertight (closed manifold).",
+            "title": "Is Watertight",
+            "type": "boolean"
+          },
+          "is_manifold": {
+            "description": "Whether every edge is shared by at most 2 faces and vertex fans are simple.",
+            "title": "Is Manifold",
+            "type": "boolean"
+          },
+          "non_manifold_edge_count": {
+            "default": 0,
+            "description": "Number of edges shared by > 2 faces.",
+            "minimum": 0,
+            "title": "Non Manifold Edge Count",
+            "type": "integer"
+          },
+          "non_manifold_vertex_count": {
+            "default": 0,
+            "description": "Number of non-manifold vertices.",
+            "minimum": 0,
+            "title": "Non Manifold Vertex Count",
+            "type": "integer"
+          },
+          "boundary_edge_count": {
+            "default": 0,
+            "description": "Number of boundary edges (edges with exactly 1 face).",
+            "minimum": 0,
+            "title": "Boundary Edge Count",
+            "type": "integer"
+          },
+          "hole_count": {
+            "default": 0,
+            "description": "Number of independent boundary loops / open holes.",
+            "minimum": 0,
+            "title": "Hole Count",
+            "type": "integer"
+          },
+          "self_intersection_count": {
+            "default": 0,
+            "description": "Number of intersecting face pairs.",
+            "minimum": 0,
+            "title": "Self Intersection Count",
+            "type": "integer"
+          },
+          "degenerate_face_count": {
+            "default": 0,
+            "description": "Number of zero-area or collinear degenerate faces.",
+            "minimum": 0,
+            "title": "Degenerate Face Count",
+            "type": "integer"
+          },
+          "euler_characteristic": {
+            "default": 2,
+            "description": "Euler characteristic (V - E + F).",
+            "title": "Euler Characteristic",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "is_watertight",
+          "is_manifold"
+        ],
+        "title": "MeshTopologyReport",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "PBRMaterialSet": {
+        "description": "Complete Physically Based Rendering (PBR) texture map set and evidentiary provenance.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "albedo_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Path to base color / diffuse reflectance map.",
+            "title": "Albedo Path"
+          },
+          "normal_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Path to tangent-space normal map.",
+            "title": "Normal Path"
+          },
+          "roughness_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Path to microfacet roughness map.",
+            "title": "Roughness Path"
+          },
+          "metallic_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Path to metalness map.",
+            "title": "Metallic Path"
+          },
+          "ambient_occlusion_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Path to baked ambient occlusion map.",
+            "title": "Ambient Occlusion Path"
+          },
+          "provenance_map_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Path to evidentiary provenance mask map.",
+            "title": "Provenance Map Path"
+          },
+          "observed_texture_coverage_pct": {
+            "default": 0.0,
+            "description": "Percentage of surface covered by direct photographic evidence.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Observed Texture Coverage Pct",
+            "type": "number"
+          },
+          "estimated_texture_coverage_pct": {
+            "default": 0.0,
+            "description": "Percentage of surface with AI-estimated or inpainted materials.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Estimated Texture Coverage Pct",
+            "type": "number"
+          }
+        },
+        "title": "PBRMaterialSet",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "ProcessingStatus": {
+        "enum": [
+          "pending",
+          "processing",
+          "completed",
+          "failed",
+          "cancelled",
+          "needs_review"
+        ],
+        "title": "ProcessingStatus",
+        "type": "string"
+      }
+    },
+    "description": "Consolidated result of mesh topology repair, multi-LOD decimation, and PBR material baking (Phase 01F).",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Unique asset optimization job UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/$defs/ProcessingStatus",
+        "description": "Execution completion status."
+      },
+      "input_mesh_path": {
+        "description": "Path to original input mesh asset.",
+        "title": "Input Mesh Path",
+        "type": "string"
+      },
+      "initial_topology": {
+        "$ref": "#/$defs/MeshTopologyReport",
+        "description": "Topological audit report prior to remediation."
+      },
+      "repaired_topology": {
+        "$ref": "#/$defs/MeshTopologyReport",
+        "description": "Topological audit report following manifold repair."
+      },
+      "lods": {
+        "description": "Generated multi-LOD hierarchy assets.",
+        "items": {
+          "$ref": "#/$defs/LODLevelInfo"
+        },
+        "title": "Lods",
+        "type": "array"
+      },
+      "pbr_materials": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/PBRMaterialSet"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Baked PBR material maps and provenance."
+      },
+      "excessive_ai_completion_flagged": {
+        "default": false,
+        "description": "Flag indicating if the mesh contains excessive AI-synthesized geometry (>70%).",
+        "title": "Excessive Ai Completion Flagged",
+        "type": "boolean"
+      },
+      "blend_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to verified native Blender .blend scene.",
+        "title": "Blend Path"
+      },
+      "preview_render_path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Path to Blender viewport render.",
+        "title": "Preview Render Path"
+      },
+      "execution_duration_seconds": {
+        "default": 0.0,
+        "description": "Total optimization wall clock time.",
+        "minimum": 0.0,
+        "title": "Execution Duration Seconds",
+        "type": "number"
+      },
+      "memory_peak_mb": {
+        "default": 0.0,
+        "description": "Peak resident memory in MB.",
+        "minimum": 0.0,
+        "title": "Memory Peak Mb",
+        "type": "number"
+      },
+      "error_messages": {
+        "description": "Error messages if execution failed.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Error Messages",
+        "type": "array"
+      },
+      "actionable_guidance": {
+        "description": "Prescriptive guidance for asset quality improvement.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Actionable Guidance",
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "status",
+      "input_mesh_path",
+      "initial_topology",
+      "repaired_topology"
+    ],
+    "title": "AssetOptimizationResult",
+    "type": "object",
+    "version": "1.0.0"
   }
 }

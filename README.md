@@ -109,7 +109,35 @@ ObjectForgeAI/
 - **Production Video CLI:** `scripts/reconstruct_video.py` supports quality profiles (`QUICK`, `STANDARD`, `PROFESSIONAL`), target prompts, SfM engines, and headless Blender validation.
 - **Automated Test Expansion:** **147 automated tests passing 100%** (`python -m pytest`).
 
-## 13. Quickstart & CLI Execution
+## 13. Phase 01E: Hybrid AI Reconstruction (Photogrammetry + Neural Generative Prior Fusion)
+- **Generative Neural Priors:** Ingestion of pretrained TripoSR neural triplane models to synthesize complete volumetric geometric priors from reference views without network dependencies.
+- **Metric $\mathrm{Sim}(3)$ 7-DoF Spatial Alignment:** Coarse-to-fine registration computing bounding box scaling, centroid translation, and rigid $\mathrm{SE}(3)$ point-to-point ICP with $k$-d tree nearest neighbor lookup.
+- **Selective Occlusion Completion:** Distance-based proximity masking identifying unobserved physical surfaces and stitching generative patches with seamless boundary snapping.
+- **Absolute Ground Truth Preservation:** Guarantees **zero geometric distortion** on verified photogrammetric surfaces ($\text{Chamfer error} \equiv 0.000000$).
+- **Surface-Level Provenance Tracking:** Explicit false-color vertex color encoding: Observed (Green), Interpolated (Yellow), and AI Estimated (Cyan/Blue).
+- **Protocol Safety & Incompatibility Rejection:** Mandatory user consent enforcement (`--consent-approximate-completion`) and geometric discrepancy auditing rejecting incompatible generative priors.
+- **Headless Blender 4.2 LTS Verification:** Generates native `.blend` scenes and diagnostic false-color provenance viewport renders (`provenance_render.png`).
+- **Automated Test Expansion:** **158 automated tests passing 100% in 338.08s** (`python -m pytest`).
+
+## 14. Phase 01F: Advanced Geometry Processing, Watertight Manifold Repair & PBR Material Estimation
+- **Topological Defect Auditing & Manifold Repair:** Detects non-manifold edges, non-manifold vertices, open boundary loops, zero-area degenerate triangles, and Euler characteristic $\chi = V - E + F$; heals small boundary loops ($\le 35$ vertices) while preserving intentional physical openings (`TopologyRepairer`).
+- **Curvature-Aware Multi-LOD Decimation:** Produces discrete Level of Detail hierarchies (LOD0 through LOD4) using Quadric Error Metric (QEM) decimation with KDTree color/attribute transfer and Chamfer error tracking (`LODGenerator`).
+- **Hybrid Compatibility & Excessive Completion Remediations:** Robust aspect ratio and scale-normalized residual checks correctly rejecting incompatible priors in alignment Step 3; flags assets with $> 70\%$ AI-estimated surfaces.
+- **PBR Material Estimation & Seam Harmonization:** Estimates Albedo, Tangent-Space Normal, Roughness, Metallic, Ambient Occlusion, and 2D Provenance Maps; feathers transition seams across hybrid boundaries (`PBREstimator`).
+- **Headless Blender 4.2 LTS Ingestion:** Generates verified native `.blend` files with Principled BSDF node networks and renders studio viewport previews.
+- **Automated Test Expansion:** **169 automated tests passing 100% in 348.85s** (`python -m pytest`).
+
+## 15. Quickstart & CLI Execution
+Optimize any 3D reconstructed mesh (topology repair, multi-LOD, and PBR baking):
+```bash
+python scripts/optimize_asset.py --input artifacts/phase01c6/benchmarks/TC01_real_dice/mesh/mesh.glb --output artifacts/phase01f/dice_optimized --lods --bake-pbr
+```
+
+Execute complete hybrid AI reconstruction (photogrammetry + generative completion):
+```bash
+python scripts/reconstruct_hybrid.py --input datasets/real_multiview/dice --output artifacts/phase01e/dice_hybrid --consent-approximate-completion --device cpu
+```
+
 Execute complete 3D reconstruction directly from a video recording:
 ```bash
 python scripts/reconstruct_video.py --input datasets/videos/dice_orbital.mp4 --output artifacts/phase01d/dice_video --profile STANDARD --device cpu
@@ -150,7 +178,7 @@ Reconstruct any 2D image into an optimized 3D mesh with Blender validation and p
 python scripts/reconstruct.py --input datasets/custom/flashlight/"images (4).jpg" --output artifacts/phase01b/flashlight --profile FAST_LOW_VRAM --render-views --validate-blender
 ```
 
-Execute full automated test suite (147 tests):
+Execute full automated test suite (169 tests):
 ```bash
 python -m pytest
 ```

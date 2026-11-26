@@ -1,0 +1,51 @@
+{
+  "contract_version": "1.0.0",
+  "id": "hyb_34774c4f",
+  "status": "failed",
+  "generative_prior_engine": "triposr_v1",
+  "user_consent_granted": true,
+  "alignment_metrics": {
+    "contract_version": "1.0.0",
+    "icp_residual_error": 0.347,
+    "scale_factor": 2.2449,
+    "rotation_matrix": [
+      [
+        0.9992857339090152,
+        -0.03431086429245737,
+        -0.015836243160102344
+      ],
+      [
+        0.03755066713213301,
+        0.8545703206515274,
+        0.517976364769162
+      ],
+      [
+        -0.004239033363050895,
+        -0.5182010533114053,
+        0.8552483258931858
+      ]
+    ],
+    "translation_vector": [
+      0.1937,
+      -3.1716,
+      1.5834
+    ],
+    "is_compatible": false,
+    "compatibility_rejection_reason": "Generative prior topologically incompatible with observed evidence: aspect discrepancy (0.3193) and surface deviation (RMSE: 0.3470) exceed limits."
+  },
+  "comparison_metrics": null,
+  "provenance": null,
+  "mesh_glb_path": null,
+  "mesh_obj_path": null,
+  "blend_path": null,
+  "provenance_render_path": null,
+  "preview_render_path": null,
+  "execution_duration_seconds": 50.54,
+  "memory_peak_mb": 4386.5,
+  "error_messages": [
+    "Generative prior rejected due to incompatibility: Generative prior topologically incompatible with observed evidence: aspect discrepancy (0.3193) and surface deviation (RMSE: 0.3470) exceed limits."
+  ],
+  "actionable_guidance": [
+    "Observed geometry was preserved. Generative prediction differed too significantly from physical evidence."
+  ]
+}

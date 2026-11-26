@@ -1,0 +1,95 @@
+{
+  "contract_version": "1.0.0",
+  "id": "opt_dd63df07",
+  "status": "completed",
+  "input_mesh_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC03_chair\\mesh\\mesh.glb",
+  "initial_topology": {
+    "contract_version": "1.0.0",
+    "is_watertight": false,
+    "is_manifold": true,
+    "non_manifold_edge_count": 0,
+    "non_manifold_vertex_count": 0,
+    "boundary_edge_count": 444,
+    "hole_count": 3,
+    "self_intersection_count": 0,
+    "degenerate_face_count": 0,
+    "euler_characteristic": -1
+  },
+  "repaired_topology": {
+    "contract_version": "1.0.0",
+    "is_watertight": false,
+    "is_manifold": true,
+    "non_manifold_edge_count": 0,
+    "non_manifold_vertex_count": 0,
+    "boundary_edge_count": 418,
+    "hole_count": 2,
+    "self_intersection_count": 0,
+    "degenerate_face_count": 0,
+    "euler_characteristic": 0
+  },
+  "lods": [
+    {
+      "contract_version": "1.0.0",
+      "lod_level": 0,
+      "target_ratio": 1.0,
+      "vertex_count": 1061,
+      "face_count": 1704,
+      "mesh_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\lods\\mesh_lod0.glb",
+      "geometric_error_chamfer": 0.0
+    },
+    {
+      "contract_version": "1.0.0",
+      "lod_level": 1,
+      "target_ratio": 0.75,
+      "vertex_count": 750,
+      "face_count": 1278,
+      "mesh_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\lods\\mesh_lod1.glb",
+      "geometric_error_chamfer": 0.001835
+    },
+    {
+      "contract_version": "1.0.0",
+      "lod_level": 2,
+      "target_ratio": 0.5,
+      "vertex_count": 497,
+      "face_count": 852,
+      "mesh_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\lods\\mesh_lod2.glb",
+      "geometric_error_chamfer": 0.005519
+    },
+    {
+      "contract_version": "1.0.0",
+      "lod_level": 3,
+      "target_ratio": 0.25,
+      "vertex_count": 252,
+      "face_count": 425,
+      "mesh_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\lods\\mesh_lod3.glb",
+      "geometric_error_chamfer": 0.015458
+    },
+    {
+      "contract_version": "1.0.0",
+      "lod_level": 4,
+      "target_ratio": 0.1,
+      "vertex_count": 106,
+      "face_count": 167,
+      "mesh_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\lods\\mesh_lod4.glb",
+      "geometric_error_chamfer": 0.023434
+    }
+  ],
+  "pbr_materials": {
+    "contract_version": "1.0.0",
+    "albedo_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\pbr_textures\\mesh_albedo.png",
+    "normal_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\pbr_textures\\mesh_normal.png",
+    "roughness_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\pbr_textures\\mesh_roughness.png",
+    "metallic_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\pbr_textures\\mesh_metallic.png",
+    "ambient_occlusion_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\pbr_textures\\mesh_ao.png",
+    "provenance_map_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\pbr_textures\\mesh_provenance.png",
+    "observed_texture_coverage_pct": 100.0,
+    "estimated_texture_coverage_pct": 0.0
+  },
+  "excessive_ai_completion_flagged": false,
+  "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\mesh_optimized.blend",
+  "preview_render_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01f\\benchmarks\\TC03_chair_opt\\preview_render.png",
+  "execution_duration_seconds": 2.27,
+  "memory_peak_mb": 386.89,
+  "error_messages": [],
+  "actionable_guidance": []
+}

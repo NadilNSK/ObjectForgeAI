@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Diagnostic audit report for mesh topological health, manifoldness, and defects (Phase 01F).",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "is_watertight": {
+      "description": "Whether the surface is mathematically watertight (closed manifold).",
+      "title": "Is Watertight",
+      "type": "boolean"
+    },
+    "is_manifold": {
+      "description": "Whether every edge is shared by at most 2 faces and vertex fans are simple.",
+      "title": "Is Manifold",
+      "type": "boolean"
+    },
+    "non_manifold_edge_count": {
+      "default": 0,
+      "description": "Number of edges shared by > 2 faces.",
+      "minimum": 0,
+      "title": "Non Manifold Edge Count",
+      "type": "integer"
+    },
+    "non_manifold_vertex_count": {
+      "default": 0,
+      "description": "Number of non-manifold vertices.",
+      "minimum": 0,
+      "title": "Non Manifold Vertex Count",
+      "type": "integer"
+    },
+    "boundary_edge_count": {
+      "default": 0,
+      "description": "Number of boundary edges (edges with exactly 1 face).",
+      "minimum": 0,
+      "title": "Boundary Edge Count",
+      "type": "integer"
+    },
+    "hole_count": {
+      "default": 0,
+      "description": "Number of independent boundary loops / open holes.",
+      "minimum": 0,
+      "title": "Hole Count",
+      "type": "integer"
+    },
+    "self_intersection_count": {
+      "default": 0,
+      "description": "Number of intersecting face pairs.",
+      "minimum": 0,
+      "title": "Self Intersection Count",
+      "type": "integer"
+    },
+    "degenerate_face_count": {
+      "default": 0,
+      "description": "Number of zero-area or collinear degenerate faces.",
+      "minimum": 0,
+      "title": "Degenerate Face Count",
+      "type": "integer"
+    },
+    "euler_characteristic": {
+      "default": 2,
+      "description": "Euler characteristic (V - E + F).",
+      "title": "Euler Characteristic",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "is_watertight",
+    "is_manifold"
+  ],
+  "title": "MeshTopologyReport",
+  "type": "object",
+  "version": "1.0.0"
+}

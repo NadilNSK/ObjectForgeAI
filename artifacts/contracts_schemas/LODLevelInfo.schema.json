@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Metadata describing a specific Level of Detail (LOD) decimated mesh asset.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "lod_level": {
+      "description": "Level of detail index (0 = raw/master, 1 = high, 2 = medium, 3 = low, 4 = proxy).",
+      "minimum": 0,
+      "title": "Lod Level",
+      "type": "integer"
+    },
+    "target_ratio": {
+      "description": "Target polygon ratio relative to LOD0.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Target Ratio",
+      "type": "number"
+    },
+    "vertex_count": {
+      "description": "Vertex count of this LOD mesh.",
+      "minimum": 0,
+      "title": "Vertex Count",
+      "type": "integer"
+    },
+    "face_count": {
+      "description": "Face count of this LOD mesh.",
+      "minimum": 0,
+      "title": "Face Count",
+      "type": "integer"
+    },
+    "mesh_path": {
+      "description": "File path to the exported LOD mesh asset (.glb or .obj).",
+      "title": "Mesh Path",
+      "type": "string"
+    },
+    "geometric_error_chamfer": {
+      "default": 0.0,
+      "description": "One-sided Chamfer error relative to master LOD0 mesh.",
+      "minimum": 0.0,
+      "title": "Geometric Error Chamfer",
+      "type": "number"
+    }
+  },
+  "required": [
+    "lod_level",
+    "target_ratio",
+    "vertex_count",
+    "face_count",
+    "mesh_path"
+  ],
+  "title": "LODLevelInfo",
+  "type": "object",
+  "version": "1.0.0"
+}

@@ -1,0 +1,73 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Quantitative before-and-after geometry comparison metrics between photogrammetry and hybrid mesh.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "before_vertex_count": {
+      "description": "Vertex count of original photogrammetric mesh.",
+      "minimum": 0,
+      "title": "Before Vertex Count",
+      "type": "integer"
+    },
+    "after_vertex_count": {
+      "description": "Vertex count of completed hybrid mesh.",
+      "minimum": 0,
+      "title": "After Vertex Count",
+      "type": "integer"
+    },
+    "before_face_count": {
+      "description": "Face count of original photogrammetric mesh.",
+      "minimum": 0,
+      "title": "Before Face Count",
+      "type": "integer"
+    },
+    "after_face_count": {
+      "description": "Face count of completed hybrid mesh.",
+      "minimum": 0,
+      "title": "After Face Count",
+      "type": "integer"
+    },
+    "surface_area_increase_pct": {
+      "default": 0.0,
+      "description": "Percentage increase in surface area from completing unobserved regions.",
+      "minimum": 0.0,
+      "title": "Surface Area Increase Pct",
+      "type": "number"
+    },
+    "observed_surface_chamfer_error": {
+      "default": 0.0,
+      "description": "Chamfer distance on observed surface (must be ~0.0 preserving physical geometry).",
+      "minimum": 0.0,
+      "title": "Observed Surface Chamfer Error",
+      "type": "number"
+    },
+    "completed_surface_area": {
+      "default": 0.0,
+      "description": "Total surface area (m^2 or units^2) completed by neural generative prior.",
+      "minimum": 0.0,
+      "title": "Completed Surface Area",
+      "type": "number"
+    }
+  },
+  "required": [
+    "before_vertex_count",
+    "after_vertex_count",
+    "before_face_count",
+    "after_face_count"
+  ],
+  "title": "GeometryComparisonMetrics",
+  "type": "object",
+  "version": "1.0.0"
+}

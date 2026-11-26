@@ -70,6 +70,13 @@ CONTRACT_CLASSES = [
     models.VideoMetadata,
     models.KeyframeInfo,
     models.VideoReconstructionResult,
+    models.HybridAlignmentMetrics,
+    models.GeometryComparisonMetrics,
+    models.HybridReconstructionResult,
+    models.MeshTopologyReport,
+    models.LODLevelInfo,
+    models.PBRMaterialSet,
+    models.AssetOptimizationResult,
 ]
 
 

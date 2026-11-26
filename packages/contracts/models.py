@@ -996,6 +996,101 @@ class VideoReconstructionResult(BaseContract):
     actionable_guidance: List[str] = Field(default_factory=list, description="Prescriptive capture advice if video capture was deficient.")
 
 
+class HybridAlignmentMetrics(BaseContract):
+    """Spatial alignment metrics between photogrammetric mesh and neural generative prior."""
+    icp_residual_error: float = Field(default=0.0, ge=0.0, description="Root-mean-square residual error after ICP registration.")
+    scale_factor: float = Field(default=1.0, gt=0.0, description="Estimated isotropic scaling factor aligning prior to metric frame.")
+    rotation_matrix: List[List[float]] = Field(default_factory=lambda: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], description="3x3 rotation matrix.")
+    translation_vector: List[float] = Field(default_factory=lambda: [0.0, 0.0, 0.0], description="3D translation vector.")
+    is_compatible: bool = Field(default=True, description="Whether the neural prior shape is topologically compatible with observed evidence.")
+    compatibility_rejection_reason: Optional[str] = Field(default=None, description="Reason if generative prior was rejected.")
+
+
+class GeometryComparisonMetrics(BaseContract):
+    """Quantitative before-and-after geometry comparison metrics between photogrammetry and hybrid mesh."""
+    before_vertex_count: int = Field(..., ge=0, description="Vertex count of original photogrammetric mesh.")
+    after_vertex_count: int = Field(..., ge=0, description="Vertex count of completed hybrid mesh.")
+    before_face_count: int = Field(..., ge=0, description="Face count of original photogrammetric mesh.")
+    after_face_count: int = Field(..., ge=0, description="Face count of completed hybrid mesh.")
+    surface_area_increase_pct: float = Field(default=0.0, ge=0.0, description="Percentage increase in surface area from completing unobserved regions.")
+    observed_surface_chamfer_error: float = Field(default=0.0, ge=0.0, description="Chamfer distance on observed surface (must be ~0.0 preserving physical geometry).")
+    completed_surface_area: float = Field(default=0.0, ge=0.0, description="Total surface area (m^2 or units^2) completed by neural generative prior.")
+
+
+class HybridReconstructionResult(BaseContract):
+    """Consolidated results, assets, and provenance metrics from Hybrid AI Reconstruction (Phase 01E)."""
+    id: str = Field(..., description="Unique hybrid reconstruction job UUID.")
+    status: ProcessingStatus = Field(..., description="Execution status.")
+    generative_prior_engine: str = Field(default="triposr_v1", description="Neural prior engine identifier.")
+    user_consent_granted: bool = Field(default=True, description="Whether user explicitly consented to approximate AI geometry completion.")
+    alignment_metrics: Optional[HybridAlignmentMetrics] = Field(default=None, description="Spatial alignment and registration metrics.")
+    comparison_metrics: Optional[GeometryComparisonMetrics] = Field(default=None, description="Before-and-after geometry comparison metrics.")
+    provenance: Optional[ProvenanceBreakdown] = Field(default=None, description="Surface provenance breakdown distinguishing observed from AI-estimated.")
+    mesh_glb_path: Optional[str] = Field(default=None, description="Path to completed textured glTF/GLB asset.")
+    mesh_obj_path: Optional[str] = Field(default=None, description="Path to completed Wavefront OBJ asset.")
+    blend_path: Optional[str] = Field(default=None, description="Path to verified Blender .blend file.")
+    provenance_render_path: Optional[str] = Field(default=None, description="Path to color-coded surface provenance visualization render.")
+    preview_render_path: Optional[str] = Field(default=None, description="Path to Blender textured preview render.")
+    execution_duration_seconds: float = Field(default=0.0, ge=0.0, description="Total execution wall time in seconds.")
+    memory_peak_mb: float = Field(default=0.0, ge=0.0, description="Peak resident memory in MB.")
+    error_messages: List[str] = Field(default_factory=list, description="Diagnostic error messages.")
+    actionable_guidance: List[str] = Field(default_factory=list, description="Actionable recommendations for capture improvements.")
+
+
+class MeshTopologyReport(BaseContract):
+    """Diagnostic audit report for mesh topological health, manifoldness, and defects (Phase 01F)."""
+    is_watertight: bool = Field(..., description="Whether the surface is mathematically watertight (closed manifold).")
+    is_manifold: bool = Field(..., description="Whether every edge is shared by at most 2 faces and vertex fans are simple.")
+    non_manifold_edge_count: int = Field(default=0, ge=0, description="Number of edges shared by > 2 faces.")
+    non_manifold_vertex_count: int = Field(default=0, ge=0, description="Number of non-manifold vertices.")
+    boundary_edge_count: int = Field(default=0, ge=0, description="Number of boundary edges (edges with exactly 1 face).")
+    hole_count: int = Field(default=0, ge=0, description="Number of independent boundary loops / open holes.")
+    self_intersection_count: int = Field(default=0, ge=0, description="Number of intersecting face pairs.")
+    degenerate_face_count: int = Field(default=0, ge=0, description="Number of zero-area or collinear degenerate faces.")
+    euler_characteristic: int = Field(default=2, description="Euler characteristic (V - E + F).")
+
+
+class LODLevelInfo(BaseContract):
+    """Metadata describing a specific Level of Detail (LOD) decimated mesh asset."""
+    lod_level: int = Field(..., ge=0, description="Level of detail index (0 = raw/master, 1 = high, 2 = medium, 3 = low, 4 = proxy).")
+    target_ratio: float = Field(..., ge=0.0, le=1.0, description="Target polygon ratio relative to LOD0.")
+    vertex_count: int = Field(..., ge=0, description="Vertex count of this LOD mesh.")
+    face_count: int = Field(..., ge=0, description="Face count of this LOD mesh.")
+    mesh_path: str = Field(..., description="File path to the exported LOD mesh asset (.glb or .obj).")
+    geometric_error_chamfer: float = Field(default=0.0, ge=0.0, description="One-sided Chamfer error relative to master LOD0 mesh.")
+
+
+class PBRMaterialSet(BaseContract):
+    """Complete Physically Based Rendering (PBR) texture map set and evidentiary provenance."""
+    albedo_path: Optional[str] = Field(default=None, description="Path to base color / diffuse reflectance map.")
+    normal_path: Optional[str] = Field(default=None, description="Path to tangent-space normal map.")
+    roughness_path: Optional[str] = Field(default=None, description="Path to microfacet roughness map.")
+    metallic_path: Optional[str] = Field(default=None, description="Path to metalness map.")
+    ambient_occlusion_path: Optional[str] = Field(default=None, description="Path to baked ambient occlusion map.")
+    provenance_map_path: Optional[str] = Field(default=None, description="Path to evidentiary provenance mask map.")
+    observed_texture_coverage_pct: float = Field(default=0.0, ge=0.0, le=100.0, description="Percentage of surface covered by direct photographic evidence.")
+    estimated_texture_coverage_pct: float = Field(default=0.0, ge=0.0, le=100.0, description="Percentage of surface with AI-estimated or inpainted materials.")
+
+
+class AssetOptimizationResult(BaseContract):
+    """Consolidated result of mesh topology repair, multi-LOD decimation, and PBR material baking (Phase 01F)."""
+    id: str = Field(..., description="Unique asset optimization job UUID.")
+    status: ProcessingStatus = Field(..., description="Execution completion status.")
+    input_mesh_path: str = Field(..., description="Path to original input mesh asset.")
+    initial_topology: MeshTopologyReport = Field(..., description="Topological audit report prior to remediation.")
+    repaired_topology: MeshTopologyReport = Field(..., description="Topological audit report following manifold repair.")
+    lods: List[LODLevelInfo] = Field(default_factory=list, description="Generated multi-LOD hierarchy assets.")
+    pbr_materials: Optional[PBRMaterialSet] = Field(default=None, description="Baked PBR material maps and provenance.")
+    excessive_ai_completion_flagged: bool = Field(default=False, description="Flag indicating if the mesh contains excessive AI-synthesized geometry (>70%).")
+    blend_path: Optional[str] = Field(default=None, description="Path to verified native Blender .blend scene.")
+    preview_render_path: Optional[str] = Field(default=None, description="Path to Blender viewport render.")
+    execution_duration_seconds: float = Field(default=0.0, ge=0.0, description="Total optimization wall clock time.")
+    memory_peak_mb: float = Field(default=0.0, ge=0.0, description="Peak resident memory in MB.")
+    error_messages: List[str] = Field(default_factory=list, description="Error messages if execution failed.")
+    actionable_guidance: List[str] = Field(default_factory=list, description="Prescriptive guidance for asset quality improvement.")
+
+
+
 
 
 

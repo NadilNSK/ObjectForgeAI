@@ -1,0 +1,61 @@
+{
+  "contract_version": "1.0.0",
+  "id": "hyb_d5a23461",
+  "status": "completed",
+  "generative_prior_engine": "triposr_v1",
+  "user_consent_granted": true,
+  "alignment_metrics": {
+    "contract_version": "1.0.0",
+    "icp_residual_error": 0.3409,
+    "scale_factor": 2.2449,
+    "rotation_matrix": [
+      [
+        0.9921769639754001,
+        -0.06208151833111938,
+        -0.10830862033216955
+      ],
+      [
+        0.10931169943268675,
+        0.8510765151233924,
+        0.5135364814427088
+      ],
+      [
+        0.060297798663741395,
+        -0.5213584664001564,
+        0.8512047491580294
+      ]
+    ],
+    "translation_vector": [
+      0.8092,
+      -3.078,
+      1.6476
+    ],
+    "is_compatible": true,
+    "compatibility_rejection_reason": null
+  },
+  "comparison_metrics": {
+    "contract_version": "1.0.0",
+    "before_vertex_count": 1466,
+    "after_vertex_count": 10891,
+    "before_face_count": 2418,
+    "after_face_count": 20822,
+    "surface_area_increase_pct": 419.67,
+    "observed_surface_chamfer_error": 0.0,
+    "completed_surface_area": 14.0462
+  },
+  "provenance": {
+    "contract_version": "1.0.0",
+    "percentage_evidence_observed": 12.38,
+    "percentage_surface_interpolated": 1.08,
+    "percentage_ai_estimated": 86.54
+  },
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC05_incompatible_prior\\hybrid_mesh\\mesh_hybrid.glb",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC05_incompatible_prior\\hybrid_mesh\\mesh_hybrid.obj",
+  "blend_path": null,
+  "provenance_render_path": null,
+  "preview_render_path": null,
+  "execution_duration_seconds": 39.48,
+  "memory_peak_mb": 5855.95,
+  "error_messages": [],
+  "actionable_guidance": []
+}

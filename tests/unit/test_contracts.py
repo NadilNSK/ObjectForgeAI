@@ -46,6 +46,9 @@ from packages.contracts.models import (
     VideoMetadata,
     KeyframeInfo,
     VideoReconstructionResult,
+    HybridAlignmentMetrics,
+    GeometryComparisonMetrics,
+    HybridReconstructionResult,
 )
 from packages.contracts.interfaces import (
     BaseModularEngine,
@@ -266,7 +269,7 @@ def test_abstract_interfaces_cannot_be_instantiated():
 
 def test_schema_export_utility(tmp_path):
     schemas = export_all_schemas(tmp_path)
-    assert len(schemas) == 52
+    assert len(schemas) == 59
     assert "EvidenceItem" in schemas
     assert "ReconstructionResult" in schemas
     assert "VisionInferenceResult" in schemas
@@ -662,5 +665,155 @@ def test_phase01d_video_contracts():
     assert loaded.status == ProcessingStatus.COMPLETED
     assert len(loaded.source_videos) == 1
     assert loaded.selected_keyframes_count == 24
+
+
+def test_phase01e_hybrid_contracts():
+    """Verify validation and serialization of Phase 01E Hybrid Reconstruction contracts."""
+    align = HybridAlignmentMetrics(
+        icp_residual_error=0.0042,
+        scale_factor=1.85,
+        rotation_matrix=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        translation_vector=[0.1, -0.05, 0.8],
+        is_compatible=True,
+    )
+    assert align.icp_residual_error == 0.0042
+    assert align.is_compatible is True
+
+    comp = GeometryComparisonMetrics(
+        before_vertex_count=5000,
+        after_vertex_count=6500,
+        before_face_count=9800,
+        after_face_count=12800,
+        surface_area_increase_pct=24.5,
+        observed_surface_chamfer_error=0.0,
+        completed_surface_area=0.35,
+    )
+    assert comp.before_face_count == 9800
+    assert comp.after_face_count == 12800
+    assert comp.observed_surface_chamfer_error == 0.0
+
+    prov = ProvenanceBreakdown(
+        percentage_evidence_observed=78.5,
+        percentage_surface_interpolated=4.5,
+        percentage_ai_estimated=17.0,
+    )
+
+    hybrid = HybridReconstructionResult(
+        id="hyb_001",
+        status=ProcessingStatus.COMPLETED,
+        generative_prior_engine="triposr_v1",
+        user_consent_granted=True,
+        alignment_metrics=align,
+        comparison_metrics=comp,
+        provenance=prov,
+        mesh_glb_path="artifacts/hybrid/mesh_hybrid.glb",
+        mesh_obj_path="artifacts/hybrid/mesh_hybrid.obj",
+        blend_path="artifacts/hybrid/mesh_hybrid.blend",
+        provenance_render_path="artifacts/hybrid/provenance_render.png",
+        execution_duration_seconds=38.4,
+        memory_peak_mb=1250.0,
+    )
+    dumped = hybrid.model_dump_json()
+    loaded = HybridReconstructionResult.model_validate_json(dumped)
+    assert loaded.id == "hyb_001"
+    assert loaded.status == ProcessingStatus.COMPLETED
+    assert loaded.comparison_metrics.after_face_count == 12800
+    assert loaded.provenance.percentage_ai_estimated == 17.0
+
+
+def test_phase01f_geometry_and_material_contracts():
+    """Verify Phase 01F mesh topology, multi-LOD, and PBR material contracts."""
+    from packages.contracts.models import (
+        MeshTopologyReport,
+        LODLevelInfo,
+        PBRMaterialSet,
+        AssetOptimizationResult,
+    )
+
+    init_topo = MeshTopologyReport(
+        is_watertight=False,
+        is_manifold=False,
+        non_manifold_edge_count=4,
+        non_manifold_vertex_count=2,
+        boundary_edge_count=18,
+        hole_count=2,
+        self_intersection_count=1,
+        degenerate_face_count=3,
+        euler_characteristic=0,
+    )
+    assert init_topo.is_watertight is False
+    assert init_topo.hole_count == 2
+
+    repaired_topo = MeshTopologyReport(
+        is_watertight=True,
+        is_manifold=True,
+        non_manifold_edge_count=0,
+        non_manifold_vertex_count=0,
+        boundary_edge_count=0,
+        hole_count=0,
+        self_intersection_count=0,
+        degenerate_face_count=0,
+        euler_characteristic=2,
+    )
+    assert repaired_topo.is_watertight is True
+    assert repaired_topo.is_manifold is True
+
+    lods = [
+        LODLevelInfo(
+            lod_level=0,
+            target_ratio=1.0,
+            vertex_count=10000,
+            face_count=20000,
+            mesh_path="mesh_lod0.glb",
+            geometric_error_chamfer=0.0,
+        ),
+        LODLevelInfo(
+            lod_level=1,
+            target_ratio=0.5,
+            vertex_count=5000,
+            face_count=10000,
+            mesh_path="mesh_lod1.glb",
+            geometric_error_chamfer=0.002,
+        ),
+    ]
+    assert len(lods) == 2
+    assert lods[1].face_count == 10000
+
+    pbr = PBRMaterialSet(
+        albedo_path="texture_albedo.png",
+        normal_path="texture_normal.png",
+        roughness_path="texture_roughness.png",
+        metallic_path="texture_metallic.png",
+        ambient_occlusion_path="texture_ao.png",
+        provenance_map_path="provenance_mask.png",
+        observed_texture_coverage_pct=82.5,
+        estimated_texture_coverage_pct=17.5,
+    )
+    assert pbr.observed_texture_coverage_pct == 82.5
+    assert pbr.estimated_texture_coverage_pct == 17.5
+
+    result = AssetOptimizationResult(
+        id="opt_001",
+        status=ProcessingStatus.COMPLETED,
+        input_mesh_path="input_mesh.glb",
+        initial_topology=init_topo,
+        repaired_topology=repaired_topo,
+        lods=lods,
+        pbr_materials=pbr,
+        excessive_ai_completion_flagged=False,
+        blend_path="optimized.blend",
+        preview_render_path="preview.png",
+        execution_duration_seconds=12.4,
+        memory_peak_mb=850.0,
+    )
+    dumped = result.model_dump_json()
+    loaded = AssetOptimizationResult.model_validate_json(dumped)
+    assert loaded.id == "opt_001"
+    assert loaded.status == ProcessingStatus.COMPLETED
+    assert loaded.initial_topology.is_watertight is False
+    assert loaded.repaired_topology.is_watertight is True
+    assert len(loaded.lods) == 2
+    assert loaded.pbr_materials.observed_texture_coverage_pct == 82.5
+
 
 

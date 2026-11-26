@@ -1,0 +1,38 @@
+{
+  "engine": "triposr_v1",
+  "input_image": "D:\\My Projects\\ObjectForgeAI\\datasets\\multiview\\chair\\images\\view_000.png",
+  "profile": "BALANCED",
+  "requested_backend": "cpu",
+  "actual_backend": "cpu",
+  "chunk_size": 8192,
+  "mc_resolution": 256,
+  "threshold_used": 25.0,
+  "density_range": [
+    0.0,
+    430167.3438
+  ],
+  "raw_vertices": 66265,
+  "raw_faces": 132522,
+  "vertices": 10002,
+  "faces": 20000,
+  "appearance_type": "vertex_color",
+  "glb_size_bytes": 401020,
+  "artifacts": {
+    "primary_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC03_chair_hybrid\\triposr_prior\\model.glb",
+    "raw_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC03_chair_hybrid\\triposr_prior\\model_raw.glb",
+    "secondary_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC03_chair_hybrid\\triposr_prior\\model.obj",
+    "processed_input": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC03_chair_hybrid\\triposr_prior\\processed_input.png",
+    "mask_image": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01e\\benchmarks\\TC03_chair_hybrid\\triposr_prior\\foreground_mask.png"
+  },
+  "device_used": "cpu",
+  "metrics": {
+    "model_load_s": 3.85,
+    "preprocess_s": 0.24,
+    "inference_s": 11.76,
+    "mesh_extract_s": 23.09,
+    "export_s": 0.06,
+    "total_s": 39.85,
+    "peak_gpu_mb": 0.0,
+    "peak_ram_mb": 642.87
+  }
+}
