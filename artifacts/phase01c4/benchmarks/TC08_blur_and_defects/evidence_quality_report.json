@@ -1,0 +1,75 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "evidence_id": "ev_0001_clean_reference",
+    "is_valid_format": true,
+    "resolution_width": 256,
+    "resolution_height": 256,
+    "sharpness_score": 1.0,
+    "contrast_score": 0.6554,
+    "has_motion_blur": false,
+    "has_overexposure": false,
+    "has_underexposure": false,
+    "shadow_clipping_ratio": 0.0,
+    "highlight_clipping_ratio": 0.0056,
+    "foreground_occupancy_ratio": 0.4742,
+    "quality_rating": "EXCELLENT",
+    "is_duplicate": false,
+    "duplicate_of_id": null,
+    "reconstruction_feasibility": 0.9154,
+    "issues": [],
+    "actionable_remedies": []
+  },
+  {
+    "contract_version": "1.0.0",
+    "evidence_id": "ev_0002_severe_blur",
+    "is_valid_format": true,
+    "resolution_width": 256,
+    "resolution_height": 256,
+    "sharpness_score": 0.0555,
+    "contrast_score": 0.273,
+    "has_motion_blur": true,
+    "has_overexposure": false,
+    "has_underexposure": false,
+    "shadow_clipping_ratio": 0.0,
+    "highlight_clipping_ratio": 0.0,
+    "foreground_occupancy_ratio": 0.4172,
+    "quality_rating": "INSUFFICIENT_EVIDENCE",
+    "is_duplicate": false,
+    "duplicate_of_id": null,
+    "reconstruction_feasibility": 0.2552,
+    "issues": [
+      "Blur detected (Laplacian variance 1.9 < threshold 80.0)."
+    ],
+    "actionable_remedies": [
+      "Use a steady tripod, higher shutter speed (>= 1/120s), or increase illumination to eliminate motion blur."
+    ]
+  },
+  {
+    "contract_version": "1.0.0",
+    "evidence_id": "ev_0003_severe_underexposure",
+    "is_valid_format": true,
+    "resolution_width": 256,
+    "resolution_height": 256,
+    "sharpness_score": 0.0526,
+    "contrast_score": 0.0215,
+    "has_motion_blur": true,
+    "has_overexposure": false,
+    "has_underexposure": true,
+    "shadow_clipping_ratio": 0.5615,
+    "highlight_clipping_ratio": 0.0,
+    "foreground_occupancy_ratio": 0.4742,
+    "quality_rating": "INSUFFICIENT_EVIDENCE",
+    "is_duplicate": false,
+    "duplicate_of_id": null,
+    "reconstruction_feasibility": 0.0668,
+    "issues": [
+      "Blur detected (Laplacian variance 1.7 < threshold 80.0).",
+      "Underexposure detected (mean luminance 0.01, shadow clipping 56.1%)."
+    ],
+    "actionable_remedies": [
+      "Use a steady tripod, higher shutter speed (>= 1/120s), or increase illumination to eliminate motion blur.",
+      "Increase scene illumination or exposure time to avoid crushed shadow details."
+    ]
+  }
+]

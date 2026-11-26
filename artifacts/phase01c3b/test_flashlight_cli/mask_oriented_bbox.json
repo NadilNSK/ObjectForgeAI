@@ -1,0 +1,25 @@
+{
+  "oriented_bounding_box": [
+    [
+      24.0,
+      194.0
+    ],
+    [
+      -5.0,
+      136.0
+    ],
+    [
+      199.0,
+      31.0
+    ],
+    [
+      229.0,
+      89.0
+    ]
+  ],
+  "oriented_aspect_ratio": 3.547,
+  "axis_aligned_aspect_ratio": 1.477,
+  "foreground_pixel_aspect_ratio": 4.49,
+  "mask_derived": true,
+  "background_contamination_risk": "low"
+}

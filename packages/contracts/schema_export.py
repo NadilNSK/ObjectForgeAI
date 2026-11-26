@@ -6,8 +6,14 @@ Used to generate TypeScript type definitions for the Next.js frontend.
 """
 
 import json
+import sys
 from pathlib import Path
 from typing import Dict, Any
+
+# Ensure project root is in sys.path
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from packages.contracts import models
 
@@ -28,6 +34,8 @@ CONTRACT_CLASSES = [
     models.MaskQualityReport,
     models.ForegroundExtractionResult,
     models.SegmentationResult,
+    models.AdaptiveEngineSelection,
+    models.SegmentationSuitabilityReport,
     models.SegmentationRequest,
     models.SegmentationBatchResult,
     models.TrackingResult,
@@ -42,6 +50,16 @@ CONTRACT_CLASSES = [
     models.AssetQualityReport,
     models.ExportedAsset,
     models.VisionInferenceResult,
+    models.EvidenceIngestionItemReport,
+    models.EvidenceIngestionReport,
+    models.PairwiseMatch,
+    models.ConnectivityCluster,
+    models.ConnectivityGraphReport,
+    models.LightingConsistencyReport,
+    models.MultiImageAnalysisReport,
+    models.CaptureGuidanceReport,
+    models.ReconstructionReadinessReport,
+    models.UnifiedEvidenceReport,
 ]
 
 

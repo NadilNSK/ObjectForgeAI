@@ -1,0 +1,109 @@
+{
+  "$defs": {
+    "ConnectivityCluster": {
+      "description": "A connected component of covisible images in the evidence graph.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "cluster_id": {
+          "description": "Index of this connected component.",
+          "minimum": 0,
+          "title": "Cluster Id",
+          "type": "integer"
+        },
+        "image_ids": {
+          "description": "Evidence items in this cluster.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Image Ids",
+          "type": "array"
+        },
+        "is_largest_component": {
+          "default": false,
+          "description": "Whether this is the primary cluster for SfM.",
+          "title": "Is Largest Component",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "cluster_id"
+      ],
+      "title": "ConnectivityCluster",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Covisibility and feature connectivity graph across evidence collection.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "total_images": {
+      "default": 0,
+      "description": "Total image nodes.",
+      "minimum": 0,
+      "title": "Total Images",
+      "type": "integer"
+    },
+    "connected_pairs_count": {
+      "default": 0,
+      "description": "Total geometrically verified edges.",
+      "minimum": 0,
+      "title": "Connected Pairs Count",
+      "type": "integer"
+    },
+    "covisibility_density": {
+      "default": 0.0,
+      "description": "Graph edge density ratio.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Covisibility Density",
+      "type": "number"
+    },
+    "clusters": {
+      "description": "Identified connected subgraphs.",
+      "items": {
+        "$ref": "#/$defs/ConnectivityCluster"
+      },
+      "title": "Clusters",
+      "type": "array"
+    },
+    "largest_component_size": {
+      "default": 0,
+      "description": "Number of images in largest cluster.",
+      "minimum": 0,
+      "title": "Largest Component Size",
+      "type": "integer"
+    },
+    "isolated_image_ids": {
+      "description": "Orphaned images with 0 verified connections.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Isolated Image Ids",
+      "type": "array"
+    },
+    "has_multiple_clusters": {
+      "default": false,
+      "description": "True if evidence splits into disjoint groups.",
+      "title": "Has Multiple Clusters",
+      "type": "boolean"
+    }
+  },
+  "title": "ConnectivityGraphReport",
+  "type": "object",
+  "version": "1.0.0"
+}

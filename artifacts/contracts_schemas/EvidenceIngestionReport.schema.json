@@ -1,0 +1,178 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "EvidenceIngestionItemReport": {
+      "description": "Validation report for an ingested individual evidence file.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "evidence_id": {
+          "description": "Unique evidence item UUID.",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "file_path": {
+          "description": "Relative or absolute path to evidence file.",
+          "title": "File Path",
+          "type": "string"
+        },
+        "is_valid": {
+          "description": "Whether file exists, is non-empty, and decodes properly.",
+          "title": "Is Valid",
+          "type": "boolean"
+        },
+        "file_format": {
+          "description": "Detected file extension/format.",
+          "title": "File Format",
+          "type": "string"
+        },
+        "file_size_bytes": {
+          "default": 0,
+          "description": "Size on disk in bytes.",
+          "minimum": 0,
+          "title": "File Size Bytes",
+          "type": "integer"
+        },
+        "width": {
+          "default": 0,
+          "description": "Frame width in pixels.",
+          "minimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "default": 0,
+          "description": "Frame height in pixels.",
+          "minimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "channels": {
+          "default": 0,
+          "description": "Color channels count (e.g. 3 for RGB, 4 for RGBA).",
+          "minimum": 0,
+          "title": "Channels",
+          "type": "integer"
+        },
+        "orientation_exif": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "EXIF orientation tag if present.",
+          "title": "Orientation Exif"
+        },
+        "is_corrupted": {
+          "default": false,
+          "description": "Whether file failed integrity decode.",
+          "title": "Is Corrupted",
+          "type": "boolean"
+        },
+        "is_video": {
+          "default": false,
+          "description": "Whether file is a video stream.",
+          "title": "Is Video",
+          "type": "boolean"
+        },
+        "video_metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Video duration, fps, frame count, codec.",
+          "title": "Video Metadata"
+        },
+        "exceeds_limits": {
+          "default": false,
+          "description": "Whether file exceeds resolution or size limits.",
+          "title": "Exceeds Limits",
+          "type": "boolean"
+        },
+        "warnings": {
+          "description": "Format, decode, or dimension warnings.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "file_path",
+        "is_valid",
+        "file_format"
+      ],
+      "title": "EvidenceIngestionItemReport",
+      "type": "object",
+      "version": "1.0.0"
+    }
+  },
+  "description": "Batch ingestion audit report across an evidence dataset.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "total_files_inspected": {
+      "default": 0,
+      "description": "Total files examined.",
+      "minimum": 0,
+      "title": "Total Files Inspected",
+      "type": "integer"
+    },
+    "valid_files_count": {
+      "default": 0,
+      "description": "Successfully validated files.",
+      "minimum": 0,
+      "title": "Valid Files Count",
+      "type": "integer"
+    },
+    "corrupted_files_count": {
+      "default": 0,
+      "description": "Corrupted or unreadable files.",
+      "minimum": 0,
+      "title": "Corrupted Files Count",
+      "type": "integer"
+    },
+    "rejected_files_count": {
+      "default": 0,
+      "description": "Files rejected due to limits.",
+      "minimum": 0,
+      "title": "Rejected Files Count",
+      "type": "integer"
+    },
+    "items": {
+      "description": "Detailed per-item ingestion reports.",
+      "items": {
+        "$ref": "#/$defs/EvidenceIngestionItemReport"
+      },
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "title": "EvidenceIngestionReport",
+  "type": "object",
+  "version": "1.0.0"
+}

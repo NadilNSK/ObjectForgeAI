@@ -1,0 +1,45 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "A connected component of covisible images in the evidence graph.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "cluster_id": {
+      "description": "Index of this connected component.",
+      "minimum": 0,
+      "title": "Cluster Id",
+      "type": "integer"
+    },
+    "image_ids": {
+      "description": "Evidence items in this cluster.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Image Ids",
+      "type": "array"
+    },
+    "is_largest_component": {
+      "default": false,
+      "description": "Whether this is the primary cluster for SfM.",
+      "title": "Is Largest Component",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "cluster_id"
+  ],
+  "title": "ConnectivityCluster",
+  "type": "object",
+  "version": "1.0.0"
+}

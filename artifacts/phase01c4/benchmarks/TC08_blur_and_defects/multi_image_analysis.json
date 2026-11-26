@@ -1,0 +1,56 @@
+{
+  "contract_version": "1.0.0",
+  "total_images": 3,
+  "exact_duplicates_count": 0,
+  "exact_duplicate_groups": [],
+  "near_duplicates_count": 2,
+  "near_duplicate_pairs": [
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\defects\\clean_reference.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\defects\\severe_blur.png",
+      0.9688
+    ],
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\defects\\clean_reference.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\defects\\severe_underexposure.png",
+      0.9531
+    ]
+  ],
+  "lighting_consistency": {
+    "contract_version": "1.0.0",
+    "mean_luminance_variance": 3067.85,
+    "color_temp_variance": 0.0,
+    "is_consistent": false,
+    "outlier_image_ids": []
+  },
+  "connectivity_graph": {
+    "contract_version": "1.0.0",
+    "total_images": 3,
+    "connected_pairs_count": 1,
+    "covisibility_density": 0.3333,
+    "clusters": [
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 0,
+        "image_ids": [
+          "frame_001_clean_reference",
+          "frame_002_severe_blur"
+        ],
+        "is_largest_component": true
+      },
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 1,
+        "image_ids": [
+          "frame_003_severe_underexposure"
+        ],
+        "is_largest_component": false
+      }
+    ],
+    "largest_component_size": 2,
+    "isolated_image_ids": [
+      "frame_003_severe_underexposure"
+    ],
+    "has_multiple_clusters": true
+  }
+}

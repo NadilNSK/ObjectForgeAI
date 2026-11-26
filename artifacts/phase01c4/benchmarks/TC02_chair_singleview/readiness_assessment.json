@@ -1,0 +1,18 @@
+{
+  "contract_version": "1.0.0",
+  "readiness_status": "APPROXIMATE_GENERATION_ONLY",
+  "recommended_mode": "SINGLE_VIEW_NEURAL",
+  "is_single_view_feasible": true,
+  "is_photogrammetry_feasible": false,
+  "is_hybrid_feasible": false,
+  "readiness_reasons": [
+    "Single photographic viewpoint provided. Routing to single-view generative neural prior (TripoSR).",
+    "Image quality evaluated as ACCEPTABLE (feasibility: 0.34).",
+    "Multi-view photogrammetry is not feasible from a single image; requires >= 16 overlapping views."
+  ],
+  "blockers": [],
+  "actionable_user_steps": [
+    "For true physical reconstruction with verified 3D metric geometry, capture 24-36 overlapping photos in an orbital ring."
+  ],
+  "estimated_photogrammetry_registration_rate": 0.0
+}

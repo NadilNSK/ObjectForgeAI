@@ -57,7 +57,36 @@ ObjectForgeAI/
 - **Personalized Capture Guidance:** Dynamic photogrammetric capture checklists (`CaptureGuidanceGenerator`) with multi-elevation orbital rings and category-specific lighting/axial advice.
 - **Automated Test Expansion:** 54 automated unit and integration tests passing 100% in 22.11 s (`python -m pytest tests/ -v`).
 
-## 7. Quickstart & CLI Execution
+## 7. Phase 01C.3 & 01C.3B: Segmentation & Evidence-Based Accuracy Remediation
+- **State-of-the-Art Neural Segmentation:** Integrated Meta SAM 2.1 Hiera Tiny (`models/segmentation/sam2.1_t.pt`, 74.5 MB), lifting flashlight IoU to **0.8550** (0.8651 boundary F1; 1.000 precision; 0% background leakage).
+- **Multi-Engine Adaptive Planning:** `AdaptiveSegmentationPlanner` automatically selects between FastSAM-s, SAM 2.1 Tiny, and GrabCut based on capture profiles (`QUICK`, `STANDARD`, `PROFESSIONAL`).
+- **High-Resolution Cropping:** `HighResRefiner` executes sub-pixel context-padded bounding box cropping and full-canvas remapping.
+- **Topological Safeguards:** `ComponentPreserver` protects narrow features (straps, laces, chair legs) via Euclidean distance transforms; `MaskProcessor` preserves internal holes (mug handles, bracket bores).
+- **Diagnostic Failure & Suitability Engine:** `SegmentationEvaluator` diagnoses empty masks, fragmentation, and background spillover, generating `SegmentationSuitabilityReport` with prescriptive actions (`USE_ORIGINAL_IMAGE_AND_MASK`, `RETAIN_BACKGROUND_FOR_REGISTRATION`).
+- **Benchmark Suite:** Comprehensive evaluation across 13 test cases and 4 engines (`dev`, `val`, `eval_heldout` splits) with side-by-side error map visualizations.
+- **Automated Test Expansion:** 75 automated tests passing 100% (`python -m pytest`).
+
+## 8. Phase 01C.4: Intelligent Evidence Quality Analyzer & Capture Guidance
+- **Evidence Ingestion Validation:** Multimodal validation for raster images (JPEG, PNG, WebP, TIFF, BMP) and video streams (MP4, MOV, AVI, MKV) with strict read-only preservation of original evidence.
+- **Photometric & Sharpness Auditing:** Laplacian variance sharpness, motion blur detection, shadow/highlight clipping, RMS contrast, and foreground occupancy rating (`engines/evidence/quality_analyzer.py`).
+- **Exact & Near-Duplicate Detection:** SHA-256 byte hashing for identical file identification; 64-bit difference hash (dHash) with Hamming distance threshold $\le 4$ for perceptual near-duplicate discovery.
+- **RANSAC Geometric Verification:** Real SIFT/ORB keypoint matching with Lowe's ratio test ($0.75$) verified via RANSAC Fundamental Matrix ($FM\_RANSAC$, reprojection error $\le 3.0\text{px}$, confidence $0.99$).
+- **Preliminary Covisibility Graph:** Topology clustering (BFS connected components), covisibility density, isolated frame discovery, and circular layout graph visualization (`connectivity_graph.png`).
+- **Intelligent Capture Guidance:** Operational instructions for `QUICK`, `STANDARD`, and `PROFESSIONAL` profiles; object-aware advice for specular metals, transparent glass, dark rubber, thin structures, internal cavities, and video capture.
+- **Reconstruction Readiness Assessment:** Transparent routing between single-view neural prior, multi-view photogrammetry, and hybrid fusion without silent approximations.
+- **Automated Test Expansion:** **87 automated tests passing 100% in 55.21 s** (`python -m pytest`).
+
+## 9. Quickstart & CLI Execution
+Audit an evidence collection or single image with the Phase 01C.4 CLI:
+```bash
+python scripts/analyze_evidence.py --input datasets/custom/flashlight/ --profile STANDARD --output artifacts/phase01c4/audit/
+```
+
+Segment an object with SAM 2.1 Tiny and compare across models:
+```bash
+python scripts/segment_object.py --input "datasets/custom/flashlight/images (4).jpg" --output "artifacts/phase01c3b/flashlight" --bbox "0.16,0.0,0.84,1.0" --model "sam2.1-t" --compare-models
+```
+
 Analyze an object photograph for detection, understanding, components, and capture guidance:
 ```bash
 python scripts/analyze_object.py --input "datasets/test_suite_phase01c2/01_flashlight.jpg" --output "artifacts/phase01c2/01_flashlight" --device cpu --query "flashlight,lens,grip,strap"
@@ -68,12 +97,7 @@ Reconstruct any 2D image into an optimized 3D mesh with Blender validation and p
 python scripts/reconstruct.py --input datasets/custom/flashlight/"images (4).jpg" --output artifacts/phase01b/flashlight --profile FAST_LOW_VRAM --render-views --validate-blender
 ```
 
-Run independent visual quality evaluation:
-```bash
-python scripts/evaluate_quality.py --mesh artifacts/phase01b/flashlight/model.glb --input datasets/custom/flashlight/"images (4).jpg" --preprocessed artifacts/phase01b/flashlight/processed_input.png --output-dir artifacts/phase01b/flashlight/quality --run-id flashlight
-```
-
-Execute full automated test suite:
+Execute full automated test suite (75 tests):
 ```bash
 python -m pytest tests/ -v
 ```

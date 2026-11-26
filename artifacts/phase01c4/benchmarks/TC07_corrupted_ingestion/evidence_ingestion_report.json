@@ -1,0 +1,65 @@
+{
+  "contract_version": "1.0.0",
+  "total_files_inspected": 3,
+  "valid_files_count": 1,
+  "corrupted_files_count": 2,
+  "rejected_files_count": 0,
+  "items": [
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0001",
+      "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\corrupted_ingestion\\corrupted_header.jpg",
+      "is_valid": false,
+      "file_format": "jpg",
+      "file_size_bytes": 46,
+      "width": 0,
+      "height": 0,
+      "channels": 0,
+      "orientation_exif": null,
+      "is_corrupted": true,
+      "is_video": false,
+      "video_metadata": null,
+      "exceeds_limits": true,
+      "warnings": [
+        "Image verification failed: cannot identify image file 'D:\\\\My Projects\\\\ObjectForgeAI\\\\artifacts\\\\phase01c4\\\\fixtures\\\\corrupted_ingestion\\\\corrupted_header.jpg'",
+        "Resolution (0x0) is below minimum limit (32x32)."
+      ]
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0002",
+      "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\corrupted_ingestion\\empty_0bytes.png",
+      "is_valid": false,
+      "file_format": "png",
+      "file_size_bytes": 0,
+      "width": 0,
+      "height": 0,
+      "channels": 0,
+      "orientation_exif": null,
+      "is_corrupted": true,
+      "is_video": false,
+      "video_metadata": null,
+      "exceeds_limits": false,
+      "warnings": [
+        "File is empty (0 bytes)."
+      ]
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0003",
+      "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\corrupted_ingestion\\valid_image.png",
+      "is_valid": true,
+      "file_format": "png",
+      "file_size_bytes": 6095,
+      "width": 256,
+      "height": 256,
+      "channels": 3,
+      "orientation_exif": null,
+      "is_corrupted": false,
+      "is_video": false,
+      "video_metadata": null,
+      "exceeds_limits": false,
+      "warnings": []
+    }
+  ]
+}

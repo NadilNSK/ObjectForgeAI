@@ -1,0 +1,84 @@
+{
+  "contract_version": "1.0.0",
+  "total_images": 4,
+  "exact_duplicates_count": 2,
+  "exact_duplicate_groups": [
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\duplicates\\img_base.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\duplicates\\img_exact_copy.png"
+    ]
+  ],
+  "near_duplicates_count": 3,
+  "near_duplicate_pairs": [
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\duplicates\\img_base.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\duplicates\\img_exact_copy.png",
+      1.0
+    ],
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\duplicates\\img_base.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\duplicates\\img_near_copy.png",
+      1.0
+    ],
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\duplicates\\img_exact_copy.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\duplicates\\img_near_copy.png",
+      1.0
+    ]
+  ],
+  "lighting_consistency": {
+    "contract_version": "1.0.0",
+    "mean_luminance_variance": 36.35,
+    "color_temp_variance": 0.0023,
+    "is_consistent": true,
+    "outlier_image_ids": []
+  },
+  "connectivity_graph": {
+    "contract_version": "1.0.0",
+    "total_images": 4,
+    "connected_pairs_count": 0,
+    "covisibility_density": 0.0,
+    "clusters": [
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 0,
+        "image_ids": [
+          "frame_001_img_base"
+        ],
+        "is_largest_component": true
+      },
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 1,
+        "image_ids": [
+          "frame_002_img_distinct"
+        ],
+        "is_largest_component": false
+      },
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 2,
+        "image_ids": [
+          "frame_003_img_exact_copy"
+        ],
+        "is_largest_component": false
+      },
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 3,
+        "image_ids": [
+          "frame_004_img_near_copy"
+        ],
+        "is_largest_component": false
+      }
+    ],
+    "largest_component_size": 1,
+    "isolated_image_ids": [
+      "frame_001_img_base",
+      "frame_002_img_distinct",
+      "frame_003_img_exact_copy",
+      "frame_004_img_near_copy"
+    ],
+    "has_multiple_clusters": true
+  }
+}

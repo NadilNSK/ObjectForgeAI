@@ -1,0 +1,109 @@
+{
+  "contract_version": "1.0.0",
+  "dominant_colors_rgb": [
+    [
+      6,
+      81,
+      186
+    ],
+    [
+      5,
+      55,
+      153
+    ],
+    [
+      19,
+      120,
+      221
+    ]
+  ],
+  "dominant_colors_hex": [
+    "#0651BA",
+    "#053799",
+    "#1378DD"
+  ],
+  "brightness_mean": 0.719,
+  "saturation_mean": 0.954,
+  "edge_density": 0.143,
+  "aspect_ratio": 3.547,
+  "axis_aligned_bbox_aspect_ratio": 1.477,
+  "oriented_bbox_aspect_ratio": 3.547,
+  "foreground_pixel_aspect_ratio": 4.49,
+  "mask_derived": true,
+  "highlight_ratio": 0.008,
+  "background_contamination_risk": "low",
+  "itemized_properties": [
+    {
+      "contract_version": "1.0.0",
+      "property_name": "dominant_rgb_colors",
+      "value": [
+        [
+          6,
+          81,
+          186
+        ],
+        [
+          5,
+          55,
+          153
+        ],
+        [
+          19,
+          120,
+          221
+        ]
+      ],
+      "source_type": "directly_observed",
+      "confidence": 0.95,
+      "uncertainty_notes": "Derived from K-means pixel clustering strictly over masked foreground."
+    },
+    {
+      "contract_version": "1.0.0",
+      "property_name": "mean_luminance",
+      "value": 0.719,
+      "source_type": "directly_observed",
+      "confidence": 0.95,
+      "uncertainty_notes": "Average V-channel luminance [0.0, 1.0]."
+    },
+    {
+      "contract_version": "1.0.0",
+      "property_name": "apparent_edge_density",
+      "value": 0.143,
+      "source_type": "directly_observed",
+      "confidence": 0.85,
+      "uncertainty_notes": "Sobel edge gradient response. Affected by surface texture."
+    },
+    {
+      "contract_version": "1.0.0",
+      "property_name": "aspect_ratio",
+      "value": 3.547,
+      "source_type": "directly_observed",
+      "confidence": 0.98,
+      "uncertainty_notes": "Oriented minimum bounding box length-to-width ratio."
+    },
+    {
+      "contract_version": "1.0.0",
+      "property_name": "highlight_ratio",
+      "value": 0.008,
+      "source_type": "directly_observed",
+      "confidence": 0.9,
+      "uncertainty_notes": "Percentage of clipping highlights (>95% intensity)."
+    },
+    {
+      "contract_version": "1.0.0",
+      "property_name": "oriented_bbox_aspect_ratio",
+      "value": 3.547,
+      "source_type": "directly_observed",
+      "confidence": 0.98,
+      "uncertainty_notes": "Minimum area oriented bounding box ratio: true physical elongation in 2D."
+    },
+    {
+      "contract_version": "1.0.0",
+      "property_name": "foreground_pixel_aspect_ratio",
+      "value": 4.49,
+      "source_type": "directly_observed",
+      "confidence": 0.95,
+      "uncertainty_notes": "Derived from PCA eigenvalues of foreground pixel distribution."
+    }
+  ]
+}

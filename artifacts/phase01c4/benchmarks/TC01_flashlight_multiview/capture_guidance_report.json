@@ -1,0 +1,59 @@
+{
+  "contract_version": "1.0.0",
+  "profile": "standard",
+  "target_object_label": "Tactical Flashlight",
+  "detected_category": "unknown_open_vocabulary",
+  "recommended_min_photos": 32,
+  "recommended_max_photos": 48,
+  "recommended_elevation_rings": 2,
+  "material_advice": [
+    "Standard diffuse material: Maintain uniform, shadow-free illumination across all camera viewpoints."
+  ],
+  "thin_component_advice": [
+    "Maintain high depth of field so all foreground elements remain in sharp focus."
+  ],
+  "aperture_cavity_advice": [
+    "Ensure exterior convex boundaries have unobstructed camera line-of-sight."
+  ],
+  "video_capture_advice": [
+    "Video / turntable: Orbit at constant slow velocity (60-90s per complete 360-degree rotation).",
+    "Camera settings: Lock auto-exposure, lock auto-focus, lock white balance, and set shutter speed >= 1/120s to eliminate motion blur."
+  ],
+  "metric_scale_advice": "Place a millimeter ruler, calibrated scale bar, or ArUco/AprilTag fiducial marker adjacent to the object without occluding object boundaries to ensure exact metric dimensional scaling.",
+  "recommendations": [
+    {
+      "contract_version": "1.0.0",
+      "step_number": 1,
+      "title": "Lower Horizon Ring (15 deg)",
+      "instruction": "Capture 16 to 24 photographs in a complete 360-degree orbit at 15-degree elevation around Tactical Flashlight.",
+      "target_viewpoint": "orbit_15_deg",
+      "target_component": null,
+      "is_mandatory": true,
+      "example_good_uri": null,
+      "example_bad_uri": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "step_number": 2,
+      "title": "Upper Elevation Ring (45 deg)",
+      "instruction": "Capture 16 to 24 photographs in a complete 360-degree orbit at 45-degree elevation ensuring 70%+ overlap with the lower ring.",
+      "target_viewpoint": "orbit_45_deg",
+      "target_component": null,
+      "is_mandatory": true,
+      "example_good_uri": null,
+      "example_bad_uri": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "step_number": 3,
+      "title": "Overhead Nadir Coverage",
+      "instruction": "Capture 4 to 6 overhead photographs looking directly down onto Tactical Flashlight.",
+      "target_viewpoint": "nadir_overhead",
+      "target_component": null,
+      "is_mandatory": false,
+      "example_good_uri": null,
+      "example_bad_uri": null
+    }
+  ],
+  "coverage_guideline_disclaimer": "Recommended image counts and orbital ring patterns are operational capture guidelines and do not constitute guaranteed 3D reconstruction accuracy."
+}

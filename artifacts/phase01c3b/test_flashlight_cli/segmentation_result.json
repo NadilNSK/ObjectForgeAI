@@ -1,0 +1,185 @@
+{
+  "contract_version": "1.0.0",
+  "id": "seg_09010dba",
+  "evidence_id": "ev_6bf624a6",
+  "detection_id": null,
+  "mask_uri": "artifacts/phase01c3b/test_flashlight_cli/mask_binary.png",
+  "foreground_ratio": 0.2214,
+  "confidence": 0.96,
+  "model_name": "sam2.1-t",
+  "model_version": "2.1-Hiera-Tiny",
+  "device_used": "cpu",
+  "inference_duration_seconds": 4.0105,
+  "primary_prompt": {
+    "contract_version": "1.0.0",
+    "prompt_type": "bounding_box",
+    "bounding_box": [
+      0.16,
+      0.0,
+      0.84,
+      1.0
+    ],
+    "pixel_bounding_box": [
+      36,
+      0,
+      189,
+      225
+    ],
+    "points": null,
+    "point_labels": null,
+    "pixel_points": null,
+    "polygon_coordinates": null,
+    "brush_stroke_uri": null,
+    "text_query": null
+  },
+  "candidates": [
+    {
+      "contract_version": "1.0.0",
+      "id": "cand_f0f72403",
+      "candidate_index": 0,
+      "predicted_iou": 0.96,
+      "stability_score": null,
+      "mask_uri": "artifacts/phase01c3b/test_flashlight_cli/candidates/candidate_0.png",
+      "foreground_pixel_count": 11207,
+      "foreground_ratio": 0.2214,
+      "is_selected": true
+    }
+  ],
+  "selected_candidate_index": 0,
+  "mask_artifact": {
+    "contract_version": "1.0.0",
+    "id": "art_c30ec4f0",
+    "evidence_id": "ev_6bf624a6",
+    "binary_mask_uri": "artifacts/phase01c3b/test_flashlight_cli/mask_binary.png",
+    "transparent_foreground_uri": "artifacts/phase01c3b/test_flashlight_cli/foreground_rgba.png",
+    "contour_overlay_uri": "artifacts/phase01c3b/test_flashlight_cli/foreground_contour.png",
+    "alpha_matte_uri": null,
+    "width": 225,
+    "height": 225,
+    "foreground_pixel_count": 11207,
+    "foreground_ratio": 0.2214,
+    "bounding_box_pixel": [
+      37,
+      0,
+      188,
+      223
+    ],
+    "bounding_box_normalized": [
+      0.16444444444444445,
+      0.0,
+      0.8355555555555556,
+      0.9911111111111112
+    ],
+    "oriented_bounding_box": [
+      [
+        24.0,
+        194.0
+      ],
+      [
+        -5.0,
+        136.0
+      ],
+      [
+        199.0,
+        31.0
+      ],
+      [
+        229.0,
+        89.0
+      ]
+    ],
+    "oriented_aspect_ratio": 3.547
+  },
+  "quality_report": {
+    "contract_version": "1.0.0",
+    "is_empty": false,
+    "is_full_frame": false,
+    "foreground_pixel_count": 11207,
+    "foreground_ratio": 0.2214,
+    "boundary_complexity_score": 4.072,
+    "connected_components_count": 22,
+    "thin_structures_preserved": true,
+    "holes_count": 3,
+    "predicted_iou": 0.96,
+    "ground_truth_iou": 0.8647,
+    "dice_coefficient": 0.9274,
+    "boundary_f_score": 0.864,
+    "quality_rating": "GOOD",
+    "warnings": [
+      "High fragmentation: 22 disjoint components."
+    ]
+  },
+  "revisions": [
+    {
+      "contract_version": "1.0.0",
+      "revision_id": "rev_da58808346b2",
+      "parent_revision_id": null,
+      "operation": "initial_prediction",
+      "parameters": {},
+      "timestamp": "2026-11-26T12:41:51.452948",
+      "description": "Initial automated segmentation prediction",
+      "mask_uri": "artifacts/phase01c3b/test_flashlight_cli/revisions/rev_da58808346b2.png"
+    }
+  ],
+  "foreground_extraction": {
+    "contract_version": "1.0.0",
+    "id": "fg_710ff0df",
+    "evidence_id": "ev_6bf624a6",
+    "rgba_png_uri": "artifacts/phase01c3b/test_flashlight_cli/foreground_rgba.png",
+    "masked_preview_uri": "artifacts/phase01c3b/test_flashlight_cli/foreground_preview.png",
+    "alpha_matting_applied": false,
+    "dimensions": [
+      225,
+      225
+    ],
+    "exif_preserved": true
+  },
+  "status": "SUCCESS",
+  "suitability_report": {
+    "contract_version": "1.0.0",
+    "evidence_id": "ev_6bf624a6",
+    "target_id": null,
+    "selected_mask_uri": "artifacts/phase01c3b/test_flashlight_cli/mask_binary.png",
+    "segmentation_engine": "sam2.1-t",
+    "segmentation_status": "SUCCESS",
+    "prompt_provenance": "bounding_box",
+    "model_quality_score": 0.96,
+    "heuristic_diagnostics": {
+      "foreground_pixels": 11207,
+      "foreground_ratio": 0.2214,
+      "perimeter": 679.78,
+      "compactness": 0.3048,
+      "connected_components_count": 2,
+      "holes_count": 3,
+      "prompt_enclosure_ratio": 1.0,
+      "edge_alignment_score": 1.0
+    },
+    "measured_metrics": {
+      "iou": 0.8647,
+      "dice": 0.9274,
+      "boundary_f1": 0.864,
+      "precision": 1.0,
+      "recall": 0.8647
+    },
+    "potential_missing_components": [],
+    "potential_background_leakage": false,
+    "boundary_uncertainty_score": 0.409,
+    "user_review_status": "verified",
+    "recommended_downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK",
+    "actionable_user_recommendations": [
+      "Mask is topologically solid and tightly bound; proceed with standard photogrammetry and texture baking."
+    ],
+    "technical_notes": []
+  },
+  "adaptive_selection": {
+    "contract_version": "1.0.0",
+    "selected_engine_id": "segmentation_sam2.1-t",
+    "selected_model_name": "sam2.1-t",
+    "selection_reason": "User override requested 'sam2.1-t'.",
+    "estimated_vram_mb": 0,
+    "estimated_ram_mb": 2048,
+    "high_resolution_enabled": false,
+    "fallback_engine_id": null
+  },
+  "warnings": []
+}

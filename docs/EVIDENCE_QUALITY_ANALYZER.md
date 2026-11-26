@@ -1,16 +1,16 @@
-# ObjectForge AI — Evidence Quality Analyzer Specification
+# ObjectForge AI — Evidence Quality Analyzer Specification & Implementation
 ## Quantitative Validation Metrics, Algorithmic Detectors, and Photogrammetric Feasibility Gates
 
-**Document Version:** 1.0.0  
-**Phase:** Phase 01C.1  
+**Document Version:** 2.0.0  
+**Phase:** Phase 01C.4 (Completed)  
 **Date:** 2026-11-26  
-**Auditor:** Computer Vision & Quality Assurance Team  
+**Module:** `engines/evidence/quality_analyzer.py`, `engines/evidence/ingestion.py`, `engines/evidence/multi_image.py`  
 
 ---
 
 ## 1. Overview & Architectural Role
 
-The **Evidence Quality Analyzer** is an automated gatekeeper. It audits incoming image files and video frames before expensive Structure-from-Motion (SfM) or neural radiance field computation begins.
+The **Evidence Quality Analyzer** is an automated, real-time gatekeeper. It audits incoming image files, multi-view collections, and video frames before expensive Structure-from-Motion (SfM) bundle adjustment or neural reconstruction begins.
 
 By identifying motion blur, low overlap, exposure clipping, duplicate frames, and uncalibrated viewpoints upfront, the system avoids hours of wasted GPU compute and gives users instant, actionable feedback on how to improve their capture.
 
@@ -20,53 +20,82 @@ By identifying motion blur, low overlap, exposure clipping, duplicate frames, an
 
 ```mermaid
 flowchart TD
-    File["Incoming Evidence File (Image / Video)"] --> Dec["1. File Format & Integrity Decoder"]
-    Dec -->|Format Valid| Geom["2. Dimension & Aspect Ratio Validator"]
+    File["Incoming Evidence (Directory / Images / Video)"] --> Dec["1. File Format & Integrity Decoder (EvidenceIngestor)"]
+    Dec -->|Preserve Evidence| Geom["2. Dimension, EXIF & Video Metadata Validator"]
     Geom --> Sharp["3. Laplacian Variance Sharpness & Blur Detector"]
-    Sharp --> Exp["4. Histogram Luminance & Exposure Auditor"]
-    Exp --> Dup["5. Perceptual Hash (pHash) Duplicate Filter"]
-    Dup --> Feat["6. ORB / SIFT Feature Density Extractor"]
-    Feat --> Overlap["7. Pairwise Feature Matching & Overlap Estimator"]
-    Overlap --> Report["EvidenceQualityReport Contract Instance"]
+    Sharp --> Exp["4. Histogram Luminance & Shadow/Highlight Clipping Auditor"]
+    Exp --> Dup["5. SHA-256 Exact & dHash Near-Duplicate Detector"]
+    Dup --> Feat["6. SIFT / ORB Feature Extraction & Lowe's Matching"]
+    Feat --> Ransac["7. RANSAC Fundamental Matrix Geometric Verification"]
+    Ransac --> Graph["8. Covisibility Connectivity Graph & Cluster Analysis"]
+    Graph --> Light["9. Multi-View Photometric Consistency Audit"]
+    Light --> Readiness["10. Reconstruction Readiness Assessor & Mode Resolution"]
+    Readiness --> Report["UnifiedEvidenceReport Contract & Visual Graph Plot"]
 ```
 
-### 2.1 File Validation & Integrity Decoder
-- Validates magic bytes against claimed MIME types (JPEG: `\xFF\xD8\xFF`, PNG: `\x89\x50\x4E\x47`, MP4: `ftyp`).
-- Rejects corrupted bitstreams, truncated files, and decompression bombs.
+### 2.1 File Ingestion & Integrity Validation (`EvidenceIngestor`)
+- Validates file formats: JPEG, PNG, WebP, TIFF, BMP, MP4, MOV, AVI, MKV.
+- Safe decode using both PIL (`img.verify()`) and OpenCV (`cv2.imread()`).
+- Video stream inspection via OpenCV `cv2.VideoCapture` (FPS, frame count, duration, resolution, codec, and keyframe sample extraction).
+- Strict preservation of raw evidence without mutating, moving, or resizing original files on disk.
+- Resource limits enforced: Max 200 MB per file, min resolution $32 \times 32\text{px}$, max resolution $16384 \times 16384\text{px}$.
 
-### 2.2 Sharpness & Motion Blur Detection
+### 2.2 Sharpness & Motion Blur Detection (`EvidenceQualityAnalyzer`)
 - **Metric:** Variance of the Laplacian operator:
-  $$\text{Sharpness Score} = \text{Var}(\nabla^2 I) = \frac{1}{WH} \sum_{x,y} (L(x,y) - \bar{L})^2$$
-  where $L = I * \begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$.
+  $$\text{LapVar} = \text{var}(\nabla^2 I_{gray})$$
+- **Normalized Score:**
+  $$\text{Sharpness Score} = \min\left(1.0, \frac{\sqrt{\text{LapVar}}}{25.0}\right)$$
 - **Thresholds:**
-  - $\text{Score} \ge 100.0$: Sharp, high-contrast details (PASS).
-  - $50.0 \le \text{Score} < 100.0$: Marginal sharpness; soft edges (WARNING).
-  - $\text{Score} < 50.0$: Severe motion or defocus blur (FAIL / REJECT).
+  - $\text{LapVar} \ge 80.0$: Sharp, high-frequency details (`has_motion_blur = False`).
+  - $\text{LapVar} < 80.0$: Motion or defocus blur detected (`has_motion_blur = True`).
 
-### 2.3 Exposure & Dynamic Range Auditing
-- **Metric:** Luminance histogram clipping percentage:
-  $$\text{Under-Exposure} = \frac{\sum_{I < 10} 1}{WH}, \quad \text{Over-Exposure} = \frac{\sum_{I > 245} 1}{WH}$$
-- **Thresholds:** If either metric exceeds 15% of foreground pixels, an exposure warning is flagged.
+### 2.3 Exposure & Clipping Auditing
+- **Shadow Clipping Ratio:** Fraction of pixels with luminance $Y < 5$.
+- **Highlight Clipping Ratio:** Fraction of pixels with luminance $Y > 250$.
+- **RMS Contrast:** $\sigma(Y) / 255.0$.
+- **Defects Flagged:**
+  - Underexposure: mean luminance $< 0.20$ or shadow clipping $> 0.15$.
+  - Overexposure: mean luminance $> 0.85$ or highlight clipping $> 0.15$.
 
-### 2.4 Duplicate & Near-Duplicate Filtering
-- **Metric:** Perceptual Image Hashing (Difference Hash / pHash) and Euclidean distance on DINOv2 CLS tokens:
-  $$\text{Hamming Distance}(H_A, H_B) \le 5 \implies \text{DUPLICATE}$$
-- **Action:** Redundant burst shots that provide zero new camera parallax are flagged and skipped to reduce SfM compute overhead.
-
-### 2.5 Pairwise Overlap & Feature Matching
-- **Metric:** Ratio of mutual inlier feature matches using SIFT / ORB with RANSAC epipolar fundamental matrix filtering:
-  $$\text{Overlap Score}(A, B) = \frac{2 \cdot N_{\text{inliers}}}{N_A + N_B}$$
-- Pairs with overlap $< 0.20$ lack sufficient baseline connectivity for camera registration.
-
-### 2.6 Viewpoint Coverage & Gap Detection
-- Spherical Delaunay triangulation of estimated camera optical centers around the object centroid.
-- Angular sectors with voronoi gaps $> 60^\circ$ are explicitly identified as missing coverage (e.g. `missing_viewpoint_angles: ["underside_table_view", "rear_left_oblique"]`).
+### 2.4 Reconstruction Feasibility Formulation
+$$\text{Feasibility} = 0.35 \times S_{\text{sharp}} + 0.25 \times S_{\text{exp}} + 0.20 \times S_{\text{contrast}} + 0.20 \times S_{\text{occ}}$$
+- Score penalized if motion blur is present ($\times 0.5$ for severe blur) or clipping is excessive ($\times 0.6$).
+- Categorized into `QualityRating`:
+  - $\ge 0.80$: `EXCELLENT`
+  - $\ge 0.60$: `GOOD`
+  - $\ge 0.30$: `ACCEPTABLE`
+  - $< 0.30$: `INSUFFICIENT_EVIDENCE`
 
 ---
 
-## 3. Ground-Truth Rule on Quality Claims
+## 3. Multi-Image Relationships & Covisibility Graph (`MultiImageAnalyzer`)
 
-The Evidence Quality Analyzer strictly adheres to the following engineering axioms:
-1. **Never fabricate quality scores:** All sharpness, contrast, and overlap metrics must be the direct mathematical output of pixel operations.
-2. **Never claim missing viewpoints without geometric triangulation:** Gaps in coverage are only reported when verified against camera pose matrices or verified component absence.
-3. **Structured Outputs:** Results must be returned as typed [EvidenceQualityReport](file:///d:/My%20Projects/ObjectForgeAI/packages/contracts/models.py) instances with concrete remedies.
+### 3.1 Duplicate Detection
+- **Exact Duplicates:** SHA-256 byte hashing of file streams; identical hashes are grouped.
+- **Near Duplicates:** 64-bit difference hash (dHash) computed on $9 \times 8$ grayscale downsamples. Pairs with Hamming distance $\le 4$ are flagged as near-duplicates with fractional similarity.
+
+### 3.2 Keypoint Matching & RANSAC Geometric Verification
+- Real feature extraction using OpenCV SIFT ($1000$ features) with fallback to ORB.
+- Descriptor matching with `cv2.BFMatcher` and Lowe's ratio test ($0.75$).
+- Epipolar geometric verification via RANSAC Fundamental Matrix:
+  $$\mathbf{x}_2^T \mathbf{F} \mathbf{x}_1 = 0 \quad (\text{reprojection error} \le 3.0\text{px}, \text{confidence} = 0.99)$$
+- Pairwise edge connection condition:
+  $$\text{inlier\_matches\_count} \ge 15 \quad \text{and} \quad \text{inlier\_ratio} \ge 0.20$$
+
+### 3.3 Graph Topology & Cluster Analysis
+- **Nodes ($V$):** Valid evidence images.
+- **Edges ($E$):** Geometrically verified pairwise connections.
+- **Covisibility Density:** $D = \frac{2 \cdot |E|}{|V|(|V| - 1)}$.
+- **Clustering:** Discovers connected components via BFS traversal. Detects isolated (orphaned) images and disjoint clusters (e.g. front-side vs back-side sets).
+- **Visualization:** Deterministic circular layout plot rendered to `connectivity_graph.png` with cluster color coding, edge weighting, and diagnostics summary box.
+
+---
+
+## 4. Contract Conformance
+- Fully conforms to data contracts defined in `packages/contracts/models.py`:
+  - `EvidenceIngestionItemReport`, `EvidenceIngestionReport`
+  - `EvidenceQualityReport`
+  - `PairwiseMatch`, `ConnectivityCluster`, `ConnectivityGraphReport`
+  - `LightingConsistencyReport`, `MultiImageAnalysisReport`
+  - `ReconstructionReadinessReport`, `UnifiedEvidenceReport`
+- Implements abstract interface `packages.contracts.interfaces.EvidenceAnalyzer`.

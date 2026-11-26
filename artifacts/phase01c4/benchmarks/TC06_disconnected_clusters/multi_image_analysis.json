@@ -1,0 +1,105 @@
+{
+  "contract_version": "1.0.0",
+  "total_images": 8,
+  "exact_duplicates_count": 0,
+  "exact_duplicate_groups": [],
+  "near_duplicates_count": 6,
+  "near_duplicate_pairs": [
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_01.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_02.png",
+      0.9688
+    ],
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_02.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_03.png",
+      0.9531
+    ],
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_02.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_04.png",
+      0.9375
+    ],
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_03.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_04.png",
+      0.9844
+    ],
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_01.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_02.png",
+      0.9375
+    ],
+    [
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_03.png",
+      "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_04.png",
+      0.9844
+    ]
+  ],
+  "lighting_consistency": {
+    "contract_version": "1.0.0",
+    "mean_luminance_variance": 3012.96,
+    "color_temp_variance": 0.1152,
+    "is_consistent": false,
+    "outlier_image_ids": []
+  },
+  "connectivity_graph": {
+    "contract_version": "1.0.0",
+    "total_images": 8,
+    "connected_pairs_count": 6,
+    "covisibility_density": 0.2143,
+    "clusters": [
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 0,
+        "image_ids": [
+          "frame_001_clusterA_01",
+          "frame_003_clusterA_03",
+          "frame_002_clusterA_02",
+          "frame_004_clusterA_04"
+        ],
+        "is_largest_component": true
+      },
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 1,
+        "image_ids": [
+          "frame_005_clusterB_01"
+        ],
+        "is_largest_component": false
+      },
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 2,
+        "image_ids": [
+          "frame_006_clusterB_02"
+        ],
+        "is_largest_component": false
+      },
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 3,
+        "image_ids": [
+          "frame_007_clusterB_03"
+        ],
+        "is_largest_component": false
+      },
+      {
+        "contract_version": "1.0.0",
+        "cluster_id": 4,
+        "image_ids": [
+          "frame_008_clusterB_04"
+        ],
+        "is_largest_component": false
+      }
+    ],
+    "largest_component_size": 4,
+    "isolated_image_ids": [
+      "frame_005_clusterB_01",
+      "frame_006_clusterB_02",
+      "frame_007_clusterB_03",
+      "frame_008_clusterB_04"
+    ],
+    "has_multiple_clusters": true
+  }
+}

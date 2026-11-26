@@ -1,0 +1,81 @@
+{
+  "contract_version": "1.0.0",
+  "profile": "professional",
+  "target_object_label": "Mechanical Robot",
+  "detected_category": "unknown_open_vocabulary",
+  "recommended_min_photos": 60,
+  "recommended_max_photos": 100,
+  "recommended_elevation_rings": 3,
+  "material_advice": [
+    "Standard diffuse material: Maintain uniform, shadow-free illumination across all camera viewpoints."
+  ],
+  "thin_component_advice": [
+    "Maintain high depth of field so all foreground elements remain in sharp focus."
+  ],
+  "aperture_cavity_advice": [
+    "Ensure exterior convex boundaries have unobstructed camera line-of-sight."
+  ],
+  "video_capture_advice": [
+    "Video / turntable: Orbit at constant slow velocity (60-90s per complete 360-degree rotation).",
+    "Camera settings: Lock auto-exposure, lock auto-focus, lock white balance, and set shutter speed >= 1/120s to eliminate motion blur."
+  ],
+  "metric_scale_advice": "Place a millimeter ruler, calibrated scale bar, or ArUco/AprilTag fiducial marker adjacent to the object without occluding object boundaries to ensure exact metric dimensional scaling.",
+  "recommendations": [
+    {
+      "contract_version": "1.0.0",
+      "step_number": 1,
+      "title": "Lower Horizon Ring (10 deg)",
+      "instruction": "Capture 20 to 30 photographs in a complete 360-degree orbit at low elevation (10 degrees) to resolve base and undercut geometry.",
+      "target_viewpoint": "orbit_10_deg",
+      "target_component": null,
+      "is_mandatory": true,
+      "example_good_uri": null,
+      "example_bad_uri": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "step_number": 2,
+      "title": "Mid-Elevation Orbital Ring (35 deg)",
+      "instruction": "Capture 20 to 30 photographs in a complete 360-degree orbit at medium elevation (35 degrees) ensuring 70%+ overlap with lower ring.",
+      "target_viewpoint": "orbit_35_deg",
+      "target_component": null,
+      "is_mandatory": true,
+      "example_good_uri": null,
+      "example_bad_uri": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "step_number": 3,
+      "title": "High-Elevation Orbital Ring (60 deg)",
+      "instruction": "Capture 20 to 30 photographs in a complete 360-degree orbit at steep elevation (60 degrees) to cover top contours.",
+      "target_viewpoint": "orbit_60_deg",
+      "target_component": null,
+      "is_mandatory": true,
+      "example_good_uri": null,
+      "example_bad_uri": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "step_number": 4,
+      "title": "Top-Down Nadir Sequence",
+      "instruction": "Capture 6 to 10 directly overhead nadir photographs covering the entire top surface of Mechanical Robot.",
+      "target_viewpoint": "nadir_overhead",
+      "target_component": null,
+      "is_mandatory": true,
+      "example_good_uri": null,
+      "example_bad_uri": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "step_number": 5,
+      "title": "Macro Detail & Component Close-Ups",
+      "instruction": "Capture 10 to 15 close-up macro photographs of fine details, thin sections, and internal cavities with high overlap.",
+      "target_viewpoint": "macro_detail",
+      "target_component": null,
+      "is_mandatory": false,
+      "example_good_uri": null,
+      "example_bad_uri": null
+    }
+  ],
+  "coverage_guideline_disclaimer": "Recommended image counts and orbital ring patterns are operational capture guidelines and do not constitute guaranteed 3D reconstruction accuracy."
+}

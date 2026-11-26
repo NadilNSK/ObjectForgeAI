@@ -1,0 +1,222 @@
+{
+  "$defs": {
+    "CaptureQualityProfile": {
+      "enum": [
+        "quick",
+        "standard",
+        "professional"
+      ],
+      "title": "CaptureQualityProfile",
+      "type": "string"
+    },
+    "CaptureRecommendation": {
+      "description": "Interactive capture instruction tailored to the target object.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "step_number": {
+          "description": "Sequence step index.",
+          "minimum": 1,
+          "title": "Step Number",
+          "type": "integer"
+        },
+        "title": {
+          "description": "Short imperative action title.",
+          "title": "Title",
+          "type": "string"
+        },
+        "instruction": {
+          "description": "Detailed capture guideline.",
+          "title": "Instruction",
+          "type": "string"
+        },
+        "target_viewpoint": {
+          "description": "e.g. 'front_level', 'rear_level', 'top_45_deg', 'underside'.",
+          "title": "Target Viewpoint",
+          "type": "string"
+        },
+        "target_component": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Specific component to focus on.",
+          "title": "Target Component"
+        },
+        "is_mandatory": {
+          "default": false,
+          "description": "Whether this angle is critical for reconstruction.",
+          "title": "Is Mandatory",
+          "type": "boolean"
+        },
+        "example_good_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "URI of reference image showing good capture.",
+          "title": "Example Good Uri"
+        },
+        "example_bad_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "URI of reference image showing common mistake.",
+          "title": "Example Bad Uri"
+        }
+      },
+      "required": [
+        "step_number",
+        "title",
+        "instruction",
+        "target_viewpoint"
+      ],
+      "title": "CaptureRecommendation",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "ObjectCategory": {
+      "enum": [
+        "electronics",
+        "furniture",
+        "tools",
+        "vehicles",
+        "footwear",
+        "apparel",
+        "household",
+        "toys_collectibles",
+        "industrial_parts",
+        "organic_food",
+        "unknown_open_vocabulary"
+      ],
+      "title": "ObjectCategory",
+      "type": "string"
+    }
+  },
+  "description": "Comprehensive object-aware capture guidance for user instructions.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "profile": {
+      "$ref": "#/$defs/CaptureQualityProfile",
+      "default": "standard",
+      "description": "Target capture profile."
+    },
+    "target_object_label": {
+      "default": "object",
+      "description": "Identified or user-specified target object.",
+      "title": "Target Object Label",
+      "type": "string"
+    },
+    "detected_category": {
+      "$ref": "#/$defs/ObjectCategory",
+      "default": "unknown_open_vocabulary",
+      "description": "Semantic object classification."
+    },
+    "recommended_min_photos": {
+      "default": 16,
+      "description": "Minimum recommended photo count.",
+      "minimum": 1,
+      "title": "Recommended Min Photos",
+      "type": "integer"
+    },
+    "recommended_max_photos": {
+      "default": 48,
+      "description": "Maximum recommended photo count.",
+      "minimum": 1,
+      "title": "Recommended Max Photos",
+      "type": "integer"
+    },
+    "recommended_elevation_rings": {
+      "default": 2,
+      "description": "Recommended orbital elevation passes.",
+      "minimum": 1,
+      "title": "Recommended Elevation Rings",
+      "type": "integer"
+    },
+    "material_advice": {
+      "description": "Guidelines for specular, transparent, or dark materials.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Material Advice",
+      "type": "array"
+    },
+    "thin_component_advice": {
+      "description": "Guidelines for fine or slender structures.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Thin Component Advice",
+      "type": "array"
+    },
+    "aperture_cavity_advice": {
+      "description": "Guidelines for internal topological holes and bores.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Aperture Cavity Advice",
+      "type": "array"
+    },
+    "video_capture_advice": {
+      "description": "Guidelines for video or turntable capture.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Video Capture Advice",
+      "type": "array"
+    },
+    "metric_scale_advice": {
+      "default": "Include metric scale marker for dimensional accuracy.",
+      "description": "Scale marker recommendation.",
+      "title": "Metric Scale Advice",
+      "type": "string"
+    },
+    "recommendations": {
+      "description": "Sequential interactive steps.",
+      "items": {
+        "$ref": "#/$defs/CaptureRecommendation"
+      },
+      "title": "Recommendations",
+      "type": "array"
+    },
+    "coverage_guideline_disclaimer": {
+      "default": "Recommended image counts and ring patterns are capture guidelines and do not constitute guaranteed 3D accuracy.",
+      "description": "Explicit limitation caveat.",
+      "title": "Coverage Guideline Disclaimer",
+      "type": "string"
+    }
+  },
+  "title": "CaptureGuidanceReport",
+  "type": "object",
+  "version": "1.0.0"
+}

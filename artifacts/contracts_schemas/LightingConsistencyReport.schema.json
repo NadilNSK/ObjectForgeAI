@@ -1,0 +1,50 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Photometric audit across multi-view evidence.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "mean_luminance_variance": {
+      "default": 0.0,
+      "description": "Variance in mean luminance across views.",
+      "minimum": 0.0,
+      "title": "Mean Luminance Variance",
+      "type": "number"
+    },
+    "color_temp_variance": {
+      "default": 0.0,
+      "description": "Variance in RGB channel color temperature.",
+      "minimum": 0.0,
+      "title": "Color Temp Variance",
+      "type": "number"
+    },
+    "is_consistent": {
+      "default": true,
+      "description": "Whether illumination is sufficiently uniform for photogrammetry.",
+      "title": "Is Consistent",
+      "type": "boolean"
+    },
+    "outlier_image_ids": {
+      "description": "Images with extreme exposure discrepancies.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Outlier Image Ids",
+      "type": "array"
+    }
+  },
+  "title": "LightingConsistencyReport",
+  "type": "object",
+  "version": "1.0.0"
+}

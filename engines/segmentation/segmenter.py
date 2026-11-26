@@ -19,6 +19,8 @@ from packages.contracts.enums import (
     SegmentationPromptType,
     MaskOperationType,
     QualityRating,
+    SegmentationStatus,
+    ReconstructionDownstreamAction,
 )
 from packages.contracts.models import (
     EvidenceItem,
@@ -30,17 +32,23 @@ from packages.contracts.models import (
     MaskQualityReport,
     ForegroundExtractionResult,
     SegmentationResult,
+    AdaptiveEngineSelection,
+    SegmentationSuitabilityReport,
 )
 from packages.contracts.interfaces import SegmentationEngine
 
 from engines.segmentation.base import BaseSegmenter
 from engines.segmentation.adapters.sam_adapter import FastSAMAdapter
+from engines.segmentation.adapters.sam2_adapter import SAM2Adapter
 from engines.segmentation.adapters.classical_adapter import ClassicalGrabCutAdapter
 from engines.segmentation.mask_processor import MaskProcessor
 from engines.segmentation.mask_validator import MaskValidator
 from engines.segmentation.mask_editor import MaskEditor
 from engines.segmentation.foreground_extractor import ForegroundExtractor
 from engines.segmentation.prompt_manager import PromptManager
+from engines.segmentation.planner import AdaptiveSegmentationPlanner
+from engines.segmentation.high_res_refiner import HighResRefiner
+from engines.segmentation.evaluator import SegmentationEvaluator
 
 
 class UnifiedSegmenter(SegmentationEngine):
@@ -57,10 +65,17 @@ class UnifiedSegmenter(SegmentationEngine):
         if adapter is not None:
             self.adapter = adapter
         else:
-            try:
-                self.adapter = FastSAMAdapter(model_name=model_name, device=device)
-            except Exception:
-                self.adapter = ClassicalGrabCutAdapter()
+            clean_name = model_name.lower().strip()
+            if "sam2" in clean_name:
+                try:
+                    self.adapter = SAM2Adapter(model_name="sam2.1-t", device=device)
+                except Exception:
+                    self.adapter = ClassicalGrabCutAdapter()
+            else:
+                try:
+                    self.adapter = FastSAMAdapter(model_name=model_name, device=device)
+                except Exception:
+                    self.adapter = ClassicalGrabCutAdapter()
 
     @property
     def engine_id(self) -> str:
@@ -110,6 +125,9 @@ class UnifiedSegmenter(SegmentationEngine):
         candidate_index: int = 0,
         enable_alpha_matting: bool = False,
         ground_truth_mask_path: Optional[Path] = None,
+        auto_select_engine: bool = False,
+        high_resolution: Optional[bool] = None,
+        force_engine: Optional[str] = None,
     ) -> SegmentationResult:
         """
         Full promptable segmentation workflow generating all required artifacts.
@@ -129,10 +147,61 @@ class UnifiedSegmenter(SegmentationEngine):
 
         h, w = img_bgr.shape[:2]
 
+        # Resolve active adapter and planner selection
+        adaptive_selection: Optional[AdaptiveEngineSelection] = None
+        active_adapter = self.adapter
+
+        if auto_select_engine or force_engine or (high_resolution is not None):
+            planner = AdaptiveSegmentationPlanner()
+            adaptive_selection = planner.plan(
+                image_shape=img_bgr.shape,
+                prompt=prompt,
+                quality_profile=quality_profile,
+                device=self.adapter.device,
+                force_engine=force_engine,
+                force_high_resolution=high_resolution,
+            )
+            curr_model = self.adapter.model_info.model_name
+            if adaptive_selection.selected_model_name != curr_model:
+                from engines.segmentation.factory import SegmentationEngineFactory
+                temp_seg = SegmentationEngineFactory.create_segmenter(
+                    model_name=adaptive_selection.selected_model_name,
+                    device=self.adapter.device,
+                )
+                active_adapter = temp_seg.adapter
+
+        # Multi-strategy prompt refinement
+        effective_prompt = prompt
+        if auto_select_engine or quality_profile in (
+            CaptureQualityProfile.STANDARD,
+            CaptureQualityProfile.PROFESSIONAL,
+        ):
+            effective_prompt = PromptManager.derive_multi_strategy_prompt(
+                prompt=prompt,
+                image_width=w,
+                image_height=h,
+                add_center_positive=True,
+            )
+
+        # High-resolution context-padded crop or standard inference
+        use_high_res = False
+        if adaptive_selection is not None and adaptive_selection.high_resolution_enabled:
+            use_high_res = True
+        elif high_resolution is True:
+            use_high_res = True
+
         # 2. Predict candidate masks
-        candidates_raw = self.adapter.segment(img_bgr, prompt, quality_profile)
+        if use_high_res:
+            candidates_raw = HighResRefiner.refine_with_crop(
+                adapter=active_adapter,
+                image_bgr=img_bgr,
+                prompt=effective_prompt,
+                quality_profile=quality_profile,
+            )
+        else:
+            candidates_raw = active_adapter.segment(img_bgr, effective_prompt, quality_profile)
+
         if not candidates_raw:
-            # Fallback
             candidates_raw = [(np.zeros((h, w), dtype=np.uint8), 0.5)]
 
         # 3. Process candidate contracts
@@ -218,10 +287,24 @@ class UnifiedSegmenter(SegmentationEngine):
             predicted_iou=selected_pred_iou,
         )
 
-        # 8. Interactive editor baseline revision
+        # 8. Suitability and failure evaluation
+        suitability_report = SegmentationEvaluator.build_suitability_report(
+            evidence_id=evidence.id,
+            target_id=detection_id,
+            selected_mask_uri=str(primary_mask_path.as_posix()),
+            segmentation_engine=active_adapter.engine_id if hasattr(active_adapter, "engine_id") else active_adapter.model_info.model_name,
+            mask=selected_mask,
+            image_bgr=img_bgr,
+            prompt=prompt,
+            reference_mask=gt_mask,
+            model_quality_score=selected_pred_iou,
+        )
+        status = suitability_report.segmentation_status
+
+        # 9. Interactive editor baseline revision
         editor = MaskEditor(initial_mask=selected_mask, cache_dir=output_dir / "revisions")
 
-        # 9. Foreground extraction contract
+        # 10. Foreground extraction contract
         fg_contract = ForegroundExtractionResult(
             id=f"fg_{uuid.uuid4().hex[:8]}",
             evidence_id=evidence.id,
@@ -241,9 +324,9 @@ class UnifiedSegmenter(SegmentationEngine):
             mask_uri=str(primary_mask_path.as_posix()),
             foreground_ratio=round(fg_ratio, 4),
             confidence=selected_pred_iou,
-            model_name=self.adapter.model_info.model_name,
-            model_version=self.adapter.model_info.revision,
-            device_used=self.adapter.model_info.current_device,
+            model_name=active_adapter.model_info.model_name,
+            model_version=active_adapter.model_info.revision,
+            device_used=active_adapter.model_info.current_device,
             inference_duration_seconds=round(duration, 4),
             primary_prompt=prompt,
             candidates=candidate_contracts,
@@ -252,4 +335,8 @@ class UnifiedSegmenter(SegmentationEngine):
             quality_report=quality_report,
             revisions=editor.revisions,
             foreground_extraction=fg_contract,
+            status=status,
+            suitability_report=suitability_report,
+            adaptive_selection=adaptive_selection,
+            warnings=suitability_report.technical_notes,
         )

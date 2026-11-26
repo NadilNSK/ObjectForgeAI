@@ -1,0 +1,841 @@
+{
+  "benchmark_version": "1.0.0",
+  "timestamp": "2026-11-26 12:47:39 UTC",
+  "hardware": "CPU (System Python 3.14.0 / PyTorch 2.12.0+cpu)",
+  "cases_evaluated": 13,
+  "models": [
+    "FastSAM-s",
+    "SAM 2.1 Tiny",
+    "GrabCut",
+    "Adaptive Planner"
+  ],
+  "splits": {
+    "dev": [
+      "01_flashlight.jpg",
+      "03_chair.png",
+      "07_mechanical_component.png",
+      "08_reflective_metallic.png"
+    ],
+    "val": [
+      "04_teapot.png",
+      "05_robot.png",
+      "09_transparent_glass.png",
+      "10_low_contrast_dark.png"
+    ],
+    "eval_heldout": [
+      "02_real_multi_object.jpg",
+      "06_unusual_object.png",
+      "11_small_target.png",
+      "12_large_target.png",
+      "13_empty_frame.png"
+    ],
+    "synthetic_fixtures": []
+  },
+  "records": {
+    "TC01": {
+      "test_id": "TC01",
+      "name": "Tactical LED Flashlight",
+      "split": "dev",
+      "category": "known_common_clean_background",
+      "dimensions": "225x225",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.6026,
+          "boundary_f1": 0.5049,
+          "precision": 0.6068,
+          "recall": 0.9886,
+          "dice": 0.752,
+          "latency_ms": 5722.6,
+          "foreground_pixels": 21115,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.855,
+          "boundary_f1": 0.8651,
+          "precision": 1.0,
+          "recall": 0.855,
+          "dice": 0.9218,
+          "latency_ms": 1931.6,
+          "foreground_pixels": 11082,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 0.9772,
+          "boundary_f1": 0.9924,
+          "precision": 0.9998,
+          "recall": 0.9774,
+          "dice": 0.9885,
+          "latency_ms": 171.0,
+          "foreground_pixels": 12671,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.855,
+          "boundary_f1": 0.8651,
+          "precision": 1.0,
+          "recall": 0.855,
+          "dice": 0.9218,
+          "latency_ms": 1815.5,
+          "foreground_pixels": 11082,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC01_01_flashlight_comparison.png"
+    },
+    "TC02": {
+      "test_id": "TC02",
+      "name": "Flashlight in Real Cluttered Scene",
+      "split": "eval_heldout",
+      "category": "real_world_multi_object",
+      "dimensions": "225x225",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.0239,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.0239,
+          "dice": 0.0467,
+          "latency_ms": 709.4,
+          "foreground_pixels": 246,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.6053,
+          "boundary_f1": 0.1292,
+          "precision": 0.9452,
+          "recall": 0.6273,
+          "dice": 0.7541,
+          "latency_ms": 1497.8,
+          "foreground_pixels": 6830,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 0.5535,
+          "boundary_f1": 0.0986,
+          "precision": 0.9619,
+          "recall": 0.566,
+          "dice": 0.7126,
+          "latency_ms": 169.3,
+          "foreground_pixels": 6056,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.6035,
+          "boundary_f1": 0.1293,
+          "precision": 0.9395,
+          "recall": 0.6279,
+          "dice": 0.7527,
+          "latency_ms": 1641.1,
+          "foreground_pixels": 6878,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC02_02_real_multi_object_comparison.png"
+    },
+    "TC03": {
+      "test_id": "TC03",
+      "name": "Wooden Chair with Thin Legs",
+      "split": "dev",
+      "category": "thin_delicate_components",
+      "dimensions": "512x512",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.3199,
+          "boundary_f1": 0.2759,
+          "precision": 0.9875,
+          "recall": 0.3212,
+          "dice": 0.4847,
+          "latency_ms": 1080.1,
+          "foreground_pixels": 19773,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.9727,
+          "boundary_f1": 0.9934,
+          "precision": 0.9728,
+          "recall": 0.9999,
+          "dice": 0.9862,
+          "latency_ms": 1557.0,
+          "foreground_pixels": 62489,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 0.9671,
+          "boundary_f1": 0.999,
+          "precision": 0.9671,
+          "recall": 1.0,
+          "dice": 0.9833,
+          "latency_ms": 416.9,
+          "foreground_pixels": 62864,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.9727,
+          "boundary_f1": 0.9934,
+          "precision": 0.9728,
+          "recall": 0.9999,
+          "dice": 0.9862,
+          "latency_ms": 1603.2,
+          "foreground_pixels": 62489,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC03_03_chair_comparison.png"
+    },
+    "TC04": {
+      "test_id": "TC04",
+      "name": "Teapot with Open Loop Handle",
+      "split": "val",
+      "category": "topological_internal_hole",
+      "dimensions": "874x874",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.8039,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.8039,
+          "dice": 0.8913,
+          "latency_ms": 1680.6,
+          "foreground_pixels": 614097,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.2101,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.2101,
+          "dice": 0.3473,
+          "latency_ms": 1692.9,
+          "foreground_pixels": 160512,
+          "status": "NEEDS_USER_CORRECTION",
+          "downstream_action": "REQUEST_MASK_CORRECTION"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 0.2327,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.2327,
+          "dice": 0.3776,
+          "latency_ms": 1576.1,
+          "foreground_pixels": 177768,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.2101,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.2101,
+          "dice": 0.3473,
+          "latency_ms": 1675.4,
+          "foreground_pixels": 160512,
+          "status": "NEEDS_USER_CORRECTION",
+          "downstream_action": "REQUEST_MASK_CORRECTION"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC04_04_teapot_comparison.png"
+    },
+    "TC05": {
+      "test_id": "TC05",
+      "name": "Robot Toy with Disconnected Limbs",
+      "split": "val",
+      "category": "disconnected_multi_component",
+      "dimensions": "512x512",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.7615,
+          "boundary_f1": 0.5958,
+          "precision": 0.9624,
+          "recall": 0.7848,
+          "dice": 0.8646,
+          "latency_ms": 2041.6,
+          "foreground_pixels": 59119,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.7575,
+          "boundary_f1": 0.5048,
+          "precision": 0.9674,
+          "recall": 0.7774,
+          "dice": 0.862,
+          "latency_ms": 1593.8,
+          "foreground_pixels": 58259,
+          "status": "NEEDS_USER_CORRECTION",
+          "downstream_action": "REQUEST_MASK_CORRECTION"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 0.89,
+          "boundary_f1": 0.7614,
+          "precision": 0.9317,
+          "recall": 0.9522,
+          "dice": 0.9418,
+          "latency_ms": 621.8,
+          "foreground_pixels": 74095,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.7575,
+          "boundary_f1": 0.5048,
+          "precision": 0.9674,
+          "recall": 0.7774,
+          "dice": 0.862,
+          "latency_ms": 1541.1,
+          "foreground_pixels": 58259,
+          "status": "NEEDS_USER_CORRECTION",
+          "downstream_action": "REQUEST_MASK_CORRECTION"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC05_05_robot_comparison.png"
+    },
+    "TC06": {
+      "test_id": "TC06",
+      "name": "Non-Standard Asymmetric Sculpture",
+      "split": "eval_heldout",
+      "category": "unfamiliar_novel_geometry",
+      "dimensions": "640x640",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.0012,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.0012,
+          "dice": 0.0023,
+          "latency_ms": 712.9,
+          "foreground_pixels": 479,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.1784,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.1784,
+          "dice": 0.3028,
+          "latency_ms": 1599.4,
+          "foreground_pixels": 73067,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 0.1389,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.1389,
+          "dice": 0.2439,
+          "latency_ms": 816.6,
+          "foreground_pixels": 56877,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.1784,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.1784,
+          "dice": 0.3028,
+          "latency_ms": 1656.6,
+          "foreground_pixels": 73067,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC06_06_unusual_object_comparison.png"
+    },
+    "TC07": {
+      "test_id": "TC07",
+      "name": "Machined Bracket with Precision Holes",
+      "split": "dev",
+      "category": "industrial_part_with_holes",
+      "dimensions": "640x640",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.05,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.05,
+          "dice": 0.0952,
+          "latency_ms": 1773.3,
+          "foreground_pixels": 20475,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.2648,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.2648,
+          "dice": 0.4188,
+          "latency_ms": 1806.1,
+          "foreground_pixels": 108480,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 0.266,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.266,
+          "dice": 0.4202,
+          "latency_ms": 811.5,
+          "foreground_pixels": 108947,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.2648,
+          "boundary_f1": 0.0,
+          "precision": 1.0,
+          "recall": 0.2648,
+          "dice": 0.4188,
+          "latency_ms": 1581.2,
+          "foreground_pixels": 108480,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC07_07_mechanical_component_comparison.png"
+    },
+    "TC08": {
+      "test_id": "TC08",
+      "name": "Chrome Polished Cylinder",
+      "split": "dev",
+      "category": "reflective_metallic_surface",
+      "dimensions": "512x512",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.9927,
+          "boundary_f1": 0.9948,
+          "precision": 0.997,
+          "recall": 0.9956,
+          "dice": 0.9963,
+          "latency_ms": 451.5,
+          "foreground_pixels": 62487,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.9907,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 0.9907,
+          "dice": 0.9953,
+          "latency_ms": 1647.9,
+          "foreground_pixels": 61995,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 0.9992,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 0.9992,
+          "dice": 0.9996,
+          "latency_ms": 478.0,
+          "foreground_pixels": 62527,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.9935,
+          "boundary_f1": 1.0,
+          "precision": 0.9994,
+          "recall": 0.9941,
+          "dice": 0.9968,
+          "latency_ms": 1545.0,
+          "foreground_pixels": 62245,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC08_08_reflective_metallic_comparison.png"
+    },
+    "TC09": {
+      "test_id": "TC09",
+      "name": "Glass Flask on Patterned Background",
+      "split": "val",
+      "category": "transparent_translucent_optics",
+      "dimensions": "512x512",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.0005,
+          "boundary_f1": 0.0736,
+          "precision": 0.0945,
+          "recall": 0.0005,
+          "dice": 0.001,
+          "latency_ms": 8291.1,
+          "foreground_pixels": 254,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.992,
+          "boundary_f1": 0.9813,
+          "precision": 0.994,
+          "recall": 0.9979,
+          "dice": 0.996,
+          "latency_ms": 1758.9,
+          "foreground_pixels": 48437,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 0.9995,
+          "boundary_f1": 1.0,
+          "precision": 0.9995,
+          "recall": 1.0,
+          "dice": 0.9998,
+          "latency_ms": 550.9,
+          "foreground_pixels": 48273,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.992,
+          "boundary_f1": 0.9813,
+          "precision": 0.994,
+          "recall": 0.9979,
+          "dice": 0.996,
+          "latency_ms": 1663.6,
+          "foreground_pixels": 48437,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC09_09_transparent_glass_comparison.png"
+    },
+    "TC10": {
+      "test_id": "TC10",
+      "name": "Matte Charcoal Cube on Dark Surface",
+      "split": "val",
+      "category": "low_contrast_dark_background",
+      "dimensions": "512x512",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.9858,
+          "boundary_f1": 0.9994,
+          "precision": 1.0,
+          "recall": 0.9858,
+          "dice": 0.9928,
+          "latency_ms": 419.6,
+          "foreground_pixels": 43888,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.9971,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 0.9971,
+          "dice": 0.9985,
+          "latency_ms": 1726.7,
+          "foreground_pixels": 44390,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 1.0,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "dice": 1.0,
+          "latency_ms": 493.3,
+          "foreground_pixels": 44521,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.9955,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 0.9955,
+          "dice": 0.9977,
+          "latency_ms": 1721.9,
+          "foreground_pixels": 44319,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC10_10_low_contrast_dark_comparison.png"
+    },
+    "TC11": {
+      "test_id": "TC11",
+      "name": "Miniature Component (<1% frame)",
+      "split": "eval_heldout",
+      "category": "small_target_under_5_percent",
+      "dimensions": "640x640",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.9512,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 0.9512,
+          "dice": 0.975,
+          "latency_ms": 488.2,
+          "foreground_pixels": 1599,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.9982,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 0.9982,
+          "dice": 0.9991,
+          "latency_ms": 1762.1,
+          "foreground_pixels": 1678,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 1.0,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "dice": 1.0,
+          "latency_ms": 951.0,
+          "foreground_pixels": 1681,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.9685,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 0.9685,
+          "dice": 0.984,
+          "latency_ms": 1882.5,
+          "foreground_pixels": 1628,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC11_11_small_target_comparison.png"
+    },
+    "TC12": {
+      "test_id": "TC12",
+      "name": "Macro Close-Up Solid (>80% frame)",
+      "split": "eval_heldout",
+      "category": "large_target_over_80_percent",
+      "dimensions": "640x640",
+      "is_empty_frame": false,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.0,
+          "boundary_f1": 0.3257,
+          "precision": 0.0,
+          "recall": 0.0,
+          "dice": 0.0,
+          "latency_ms": 680.7,
+          "foreground_pixels": 15817,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.9904,
+          "boundary_f1": 0.9806,
+          "precision": 1.0,
+          "recall": 0.9904,
+          "dice": 0.9952,
+          "latency_ms": 1925.7,
+          "foreground_pixels": 334313,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 1.0,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "dice": 1.0,
+          "latency_ms": 877.1,
+          "foreground_pixels": 337561,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.9904,
+          "boundary_f1": 0.9806,
+          "precision": 1.0,
+          "recall": 0.9904,
+          "dice": 0.9952,
+          "latency_ms": 1922.4,
+          "foreground_pixels": 334313,
+          "status": "SUCCESS",
+          "downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC12_12_large_target_comparison.png"
+    },
+    "TC13": {
+      "test_id": "TC13",
+      "name": "Empty Background Texture",
+      "split": "eval_heldout",
+      "category": "empty_frame_no_object",
+      "dimensions": "512x512",
+      "is_empty_frame": true,
+      "models": {
+        "fastsam-s": {
+          "model_label": "FastSAM-s",
+          "iou": 0.0,
+          "boundary_f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "dice": 0.0,
+          "latency_ms": 330.2,
+          "foreground_pixels": 94864,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        },
+        "sam2.1-t": {
+          "model_label": "SAM 2.1 Tiny",
+          "iou": 0.0,
+          "boundary_f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "dice": 0.0,
+          "latency_ms": 1832.4,
+          "foreground_pixels": 94864,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        },
+        "grabcut_classic": {
+          "model_label": "GrabCut",
+          "iou": 1.0,
+          "boundary_f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "dice": 1.0,
+          "latency_ms": 598.7,
+          "foreground_pixels": 0,
+          "status": "TARGET_NOT_FOUND",
+          "downstream_action": "EXCLUDE_FROM_RECONSTRUCTION"
+        },
+        "auto_planner": {
+          "model_label": "Adaptive Planner",
+          "iou": 0.0,
+          "boundary_f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "dice": 0.0,
+          "latency_ms": 1847.4,
+          "foreground_pixels": 94864,
+          "status": "SUCCESS_WITH_WARNINGS",
+          "downstream_action": "RETAIN_BACKGROUND_FOR_REGISTRATION"
+        }
+      },
+      "visual_strip_path": "artifacts/phase01c3b/visual_comparisons/TC13_13_empty_frame_comparison.png"
+    }
+  },
+  "model_summaries": {
+    "fastsam-s": {
+      "model_name": "FastSAM-s",
+      "mean_iou_all_cases": 0.4226,
+      "mean_iou_foreground_only": 0.4578,
+      "mean_boundary_f1": 0.3669,
+      "mean_precision": 0.7422,
+      "mean_recall": 0.4544,
+      "mean_latency_ms": 1875.5
+    },
+    "sam2.1-t": {
+      "model_name": "SAM 2.1 Tiny",
+      "mean_iou_all_cases": 0.6779,
+      "mean_iou_foreground_only": 0.7343,
+      "mean_boundary_f1": 0.5734,
+      "mean_precision": 0.9138,
+      "mean_recall": 0.6836,
+      "mean_latency_ms": 1717.9
+    },
+    "grabcut_classic": {
+      "model_name": "GrabCut",
+      "mean_iou_all_cases": 0.7711,
+      "mean_iou_foreground_only": 0.752,
+      "mean_boundary_f1": 0.6809,
+      "mean_precision": 0.9892,
+      "mean_recall": 0.7794,
+      "mean_latency_ms": 656.3
+    },
+    "auto_planner": {
+      "model_name": "Adaptive Planner",
+      "mean_iou_all_cases": 0.6755,
+      "mean_iou_foreground_only": 0.7318,
+      "mean_boundary_f1": 0.5734,
+      "mean_precision": 0.9133,
+      "mean_recall": 0.6815,
+      "mean_latency_ms": 1699.8
+    }
+  }
+}

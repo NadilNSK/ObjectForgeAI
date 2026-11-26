@@ -30,15 +30,23 @@
   - 2D object detection via YOLOv11-seg (fast path) and Grounding DINO / Florence-2 (open-vocabulary).
   - Open-vocabulary unknown object handling; user confirmation and label editing.
   - Initial heuristic attribute and symmetry extraction.
-- **01C.3 — Object Segmentation & Target Selection:**
-  - Sub-pixel alpha matting via SAM 2 Lite / BiRefNet.
-  - Foreground mask generation, contour vectorization, and background separation.
-- **01C.4 — Evidence Quality Analysis & Capture Guidance:**
+- **01C.3 — Object Segmentation & Target Selection (COMPLETED):**
+  - Promptable zero-shot segmentation via FastSAM-s.
+  - Interactive mask editing, thin structure safeguarding, and alpha matting.
+  - 67 automated tests passing.
+- **01C.3B — Evidence-Based Segmentation Accuracy Remediation (COMPLETED):**
+  - Staged Meta SAM 2.1 Hiera Tiny (`sam2.1-t`), lifting flashlight IoU to **0.8550** (0.8651 boundary F1; 0% background leakage).
+  - Implemented `AdaptiveSegmentationPlanner` (Quick, Standard, Professional).
+  - High-resolution context-padded cropped refinement (`HighResRefiner`).
+  - Failure diagnosis & `SegmentationSuitabilityReport` with `ReconstructionDownstreamAction`.
+  - 75 automated tests passing 100%.
+- **01C.4 — Intelligent Evidence Quality Analyzer and Capture Guidance (NEXT APPROVED PHASE):**
   - Quantitative sharpness (Laplacian variance), blur detection, and exposure clipping audit.
-  - Dynamic component-based capture guidance generator (personalized checklists).
-- **01C.5 — Multi-View Camera Pose Estimation:**
-  - Structure-from-Motion (SfM) integration via COLMAP / sparse feature matching.
-  - Camera extrinsic matrices, focal lengths, and spherical coverage density reports.
+  - Dynamic component-based capture guidance generator (personalized checklists and coverage recommendations).
+- **01C.5 — Multi-View Consistency & Camera Pose Estimation Engine:**
+  - Structure-from-Motion (SfM) feature matching and epipolar geometry.
+  - Camera extrinsic matrices ($[R \mid t]$), focal length estimation, and bundle adjustment.
+  - Multi-view mask consistency and visual occlusion modeling.
 - **01C.6 — Dense Geometry Reconstruction:**
   - Multi-View Stereo (MVS) dense depth and point cloud generation (OpenMVS / Open3D).
   - Poisson surface reconstruction and manifold meshing.

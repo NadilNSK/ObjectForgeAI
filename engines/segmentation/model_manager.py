@@ -51,6 +51,19 @@ class SegmentationModelManager:
             "min_ram_mb": 2048,
             "min_vram_mb": 2048,
         },
+        "sam2.1-t": {
+            "family": "SAM2",
+            "filename": "sam2.1_t.pt",
+            "revision": "2.1-Hiera-Tiny",
+            "software_license": "AGPL-3.0 / Apache-2.0",
+            "weights_license": "Apache-2.0",
+            "supports_box_prompt": True,
+            "supports_point_prompt": True,
+            "supports_multimask": True,
+            "supports_text_prompt": False,
+            "min_ram_mb": 2048,
+            "min_vram_mb": 2048,
+        },
     }
 
     def __init__(
@@ -128,8 +141,12 @@ class SegmentationModelManager:
         self.logger.info(f"Loading {spec['family']} model '{model_key}' onto {target_device}...")
 
         try:
-            from ultralytics import FastSAM
-            model = FastSAM(str(weights_path))
+            if spec["family"] == "SAM2":
+                from ultralytics import SAM
+                model = SAM(str(weights_path))
+            else:
+                from ultralytics import FastSAM
+                model = FastSAM(str(weights_path))
             # Move to target device if needed
             if target_device == "cuda":
                 model.to("cuda")

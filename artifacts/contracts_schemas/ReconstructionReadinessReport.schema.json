@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "ReadinessStatus": {
+      "enum": [
+        "READY_FOR_RECONSTRUCTION",
+        "ATTEMPT_REGISTRATION",
+        "APPROXIMATE_GENERATION_ONLY",
+        "NEEDS_ADDITIONAL_EVIDENCE",
+        "NEEDS_USER_CURATION",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "title": "ReadinessStatus",
+      "type": "string"
+    },
+    "ReconstructionReadinessMode": {
+      "enum": [
+        "SINGLE_VIEW_NEURAL",
+        "MULTI_VIEW_PHOTOGRAMMETRY",
+        "HYBRID_NEURAL_FUSION",
+        "UNSUPPORTED"
+      ],
+      "title": "ReconstructionReadinessMode",
+      "type": "string"
+    }
+  },
+  "description": "Evaluation of evidence adequacy for various 3D reconstruction pipelines.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "readiness_status": {
+      "$ref": "#/$defs/ReadinessStatus",
+      "description": "Overall readiness state."
+    },
+    "recommended_mode": {
+      "$ref": "#/$defs/ReconstructionReadinessMode",
+      "description": "Recommended mode for downstream processing."
+    },
+    "is_single_view_feasible": {
+      "default": false,
+      "description": "Whether single-view neural estimation can run.",
+      "title": "Is Single View Feasible",
+      "type": "boolean"
+    },
+    "is_photogrammetry_feasible": {
+      "default": false,
+      "description": "Whether multi-view SfM/MVS is feasible.",
+      "title": "Is Photogrammetry Feasible",
+      "type": "boolean"
+    },
+    "is_hybrid_feasible": {
+      "default": false,
+      "description": "Whether hybrid neural fusion is feasible.",
+      "title": "Is Hybrid Feasible",
+      "type": "boolean"
+    },
+    "readiness_reasons": {
+      "description": "Diagnostic reasons supporting recommendation.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Readiness Reasons",
+      "type": "array"
+    },
+    "blockers": {
+      "description": "Hard obstacles preventing reconstruction.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Blockers",
+      "type": "array"
+    },
+    "actionable_user_steps": {
+      "description": "Corrective actions user should take.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Actionable User Steps",
+      "type": "array"
+    },
+    "estimated_photogrammetry_registration_rate": {
+      "default": 0.0,
+      "description": "Estimated fraction of images expected to register in SfM.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Estimated Photogrammetry Registration Rate",
+      "type": "number"
+    }
+  },
+  "required": [
+    "readiness_status",
+    "recommended_mode"
+  ],
+  "title": "ReconstructionReadinessReport",
+  "type": "object",
+  "version": "1.0.0"
+}

@@ -1,69 +1,80 @@
-# ObjectForge AI — Capture Guidance System Requirements
+# ObjectForge AI — Capture Guidance & Readiness Requirements
 ## Non-Expert User Guidance, Dynamic Object-Specific Directives, and Photogrammetric Best Practices
 
-**Document Version:** 1.0.0  
-**Phase:** Phase 01C.1  
+**Document Version:** 2.0.0  
+**Phase:** Phase 01C.4 (Completed)  
 **Date:** 2026-11-26  
-**Auditor:** Photogrammetry Systems & UI/UX Experience Team  
+**Module:** `engines/evidence/guidance_engine.py`, `engines/evidence/readiness_assessor.py`  
 
 ---
 
 ## 1. Objective: Democratizing Photogrammetry for Ordinary Users
 
-Standard photogrammetry fails primarily due to poor capture technique (insufficient overlap, motion blur, direct flash, featureless backgrounds, missing viewpoints). Ordinary smartphone users do not understand baseline parallax or epipolar geometry.
+Standard photogrammetry fails primarily due to poor capture technique (insufficient overlap, motion blur, direct flash, featureless backgrounds, missing viewpoints). Ordinary users do not understand baseline parallax or epipolar geometry.
 
-The **Capture Guidance System** bridges this knowledge gap by translating complex multi-view requirements into intuitive, gamified, step-by-step photographic instructions tailored directly to the specific object identified by the recognition system.
-
----
-
-## 2. Core Functional Requirements
-
-### 2.1 Photographic & Video Ingestion Benchmarks
-- **REQ-CG-01 (Photo Counts):**
-  - *Quick AI Profile:* 1–5 photographs or a 5–10 second video clip.
-  - *Standard Scan Profile:* 20–40 overlapping photographs or a 30–60 second slow 360° video.
-  - *Professional Profile:* 60–150 photographs including close-up component passes.
-- **REQ-CG-02 (Recommended Image Specs):** Minimum 1920 × 1080 pixels (Full HD); 4K (3840 × 2160) recommended. JPEG, PNG, WEBP, or RAW/DNG.
-- **REQ-CG-03 (Recommended Video Specs):** 1080p @ 30/60 fps or 4K @ 30/60 fps in MP4, MOV, or WEBM format. Duration: 30–90 seconds with slow, continuous circular motion.
-
-### 2.2 Spatial Viewpoint Geometry & Overlap
-- **REQ-CG-04 (60% Overlap Rule):** Instruct users that adjacent photographs must share at least 60% visual overlap so feature matching algorithms (SIFT / DINO) can triangulate 3D tie points.
-- **REQ-CG-05 (Multi-Height Elevation Rings):** Direct users to capture at least three distinct elevation heights:
-  1. *Eye-Level Ring:* 0° horizontal baseline around the object.
-  2. *Elevated Oblique Ring:* 45° downward angle looking into top surfaces and recesses.
-  3. *Ground / Upward Angle:* Low angle looking upward at undersides and cantilevers.
-- **REQ-CG-06 (Move the Camera, Not the Object):** Explicitly warn users **never to turn or rotate the object on a table** during capture, as rotating the object relative to background shadows violates the static scene assumption of Structure-from-Motion.
-
-### 2.3 Environmental Conditions & Lighting Guidance
-- **REQ-CG-07 (Diffuse Lighting):** Instruct users to shoot in uniform, indirect, diffuse lighting (e.g. overcast daylight or diffused studio light). Forbid harsh direct sunlight or single-point flash, which cast hard moving shadows.
-- **REQ-CG-08 (Matte, High-Contrast Backgrounds):** Recommend placing the object on a non-reflective, textured surface (e.g. wood grain, textured cloth, newspaper) rather than plain white or mirror surfaces.
-- **REQ-CG-09 (Challenging Materials Handling):**
-  - *Reflective Metals:* Suggest spraying removable chalk/talcum powder or shooting in heavily diffused shade.
-  - *Transparent Glass:* Warn that clear glass cannot be photogrammetrically triangulated without surface dust or temporary dulling spray.
-
-### 2.4 Physical Scale Calibration
-- **REQ-CG-10:** Recommend placing a standard reference coin, ruler, or credit card beside the object for physical scale anchoring.
+The **Intelligent Capture Guidance Engine** translates complex multi-view requirements into intuitive, actionable, step-by-step photographic instructions tailored directly to the specific physical object identified by the vision recognition system.
 
 ---
 
-## 3. Dynamic Object-Specific Guidance Architecture
+## 2. Capture Quality Profiles
 
-Once the target object is confirmed and its components are analyzed, the system dynamically compiles an **Object-Specific Capture Checklist**:
+| Parameter | QUICK | STANDARD | PROFESSIONAL |
+| :--- | :--- | :--- | :--- |
+| **Recommended Photo Count** | 16 – 24 photos | 32 – 48 photos | 60 – 100+ photos |
+| **Orbital Elevation Rings** | 1 ring ($15^\circ - 20^\circ$) | 2 rings ($15^\circ$ and $45^\circ$) | 3 rings ($10^\circ, 35^\circ, 60^\circ$) |
+| **Overhead Nadir** | Optional | Recommended (4-6 shots) | Mandatory (8-12 shots) |
+| **Macro / Component Passes** | None | Optional | Mandatory for thin & cavity features |
+| **Target Reconstruction Mode** | Single-View / Fast SfM | Balanced Multi-View SfM | Production Photogrammetry |
+
+---
+
+## 3. Object-Aware Physical Directives
+
+### 3.1 Difficult Material Directives
+- **Specular & Metallic Surfaces (`METALLIC_POLISHED`, `METALLIC_BRUSHED`):**
+  - Direct flash creates harsh moving highlights that violate photogrammetric Lambertian assumptions.
+  - *Directive:* Use a circular polarizer (CPL) filter, diffused softbox / light tent illumination, or temporary sublimating 3D scanning spray (cyclododecane / AESUB) to eliminate specular highlights.
+- **Transparent & Glass Surfaces (`GLASS_TRANSPARENT`, `GLASS_FROSTED`):**
+  - Optical rays refract through transparent volumes, creating false parallax.
+  - *Directive:* Apply removable chalk spray, dry shampoo, or washable matte scanning spray before capture.
+- **Dark & Absorptive Materials (`RUBBER`, Dark Plastics):**
+  - Low signal-to-noise ratio in shadows.
+  - *Directive:* Increase camera exposure by $+1.0$ to $+1.5\text{ EV}$, utilize high-CRI diffused fill lighting, and place high-contrast textured background underneath.
+
+### 3.2 Complex Geometry Directives
+- **Thin Components (Pins, Straps, Brackets, Loops):**
+  - Small depth of field causes thin silhouettes to blur into background.
+  - *Directive:* Set aperture between $f/8$ and $f/11$. Capture dedicated oblique close-ups perpendicular and at $45^\circ$ to thin component edges.
+- **Internal Holes, Bores & Cavities:**
+  - Recessed geometries receive inadequate ambient light and suffer from self-shadowing.
+  - *Directive:* Direct angled fill light into internal apertures. Take steep oblique look-in views.
+
+### 3.3 Metric Scale & Video Directives
+- **Metric Scale Marker:** Place a calibrated scale bar, millimeter ruler, or ArUco/AprilTag marker adjacent to the object without occluding silhouettes.
+- **Video / Turntable Capture:** Rotate turntable or orbit camera at constant slow velocity ($60-90\text{s}$ per revolution). Lock auto-exposure, auto-focus, and auto-white-balance. Maintain shutter speed $\ge 1/120\text{s}$ to prevent motion blur.
+
+---
+
+## 4. Coverage Guideline Disclaimer
+> [!IMPORTANT]
+> Recommended image counts and orbital ring patterns are operational capture guidelines and do not constitute guaranteed 3D reconstruction accuracy.
+
+---
+
+## 5. Reconstruction Readiness Decision Matrix
+
+The `ReadinessAssessor` evaluates evidence against downstream reconstruction engines:
 
 ```mermaid
 flowchart TD
-    Target["Target Object Identified: E.g. Tactical Flashlight"] --> Parser["Component & Symmetry Parser"]
-    Parser --> C1["Front Optical Lens"]
-    Parser --> C2["Knurled Cylindrical Barrel"]
-    Parser --> C3["Push Button Switch"]
-    Parser --> C4["Tail Cap & Lanyard Hole"]
-    
-    C1 --> G1["Directive 1: Shoot straight down optical axis to capture lens bezel"]
-    C2 --> G2["Directive 2: Walk a 360 circle at table height to capture knurled grip"]
-    C3 --> G3["Directive 3: Capture close-up oblique angle of the power switch"]
-    C4 --> G4["Directive 4: Incline camera to capture tail cap switch and lanyard hole"]
-    
-    G1 & G2 & G3 & G4 --> Checklist["Personalized Capture Guide Checklist"]
+    In["Evidence Audit Output"] --> CheckValid{"Valid Usable Frames?"}
+    CheckValid -->|0 Valid Frames| Unusable["Readiness: INSUFFICIENT_EVIDENCE<br/>Mode: UNSUPPORTED"]
+    CheckValid -->|1 Valid Frame| Single{"Feasibility >= 0.20?"}
+    Single -->|No| RejectSingle["Readiness: INSUFFICIENT_EVIDENCE<br/>Mode: UNSUPPORTED"]
+    Single -->|Yes| RouteSingle["Readiness: APPROXIMATE_GENERATION_ONLY<br/>Mode: SINGLE_VIEW_NEURAL"]
+    CheckValid -->|>= 2 Frames| Multi{"Cluster Coverage & Density"}
+    Multi -->|>= 16 frames, >= 70% cluster, >= 20 edges| FullSfM["Readiness: READY_FOR_RECONSTRUCTION<br/>Mode: MULTI_VIEW_PHOTOGRAMMETRY"]
+    Multi -->|>= 6 frames, >= 45% cluster, >= 8 edges| Borderline["Readiness: ATTEMPT_REGISTRATION<br/>Mode: MULTI_VIEW_PHOTOGRAMMETRY"]
+    Multi -->|< 6 frames| SmallMulti["Readiness: APPROXIMATE_GENERATION_ONLY<br/>Mode: SINGLE_VIEW_NEURAL"]
+    Multi -->|Disjoint clusters, < 45% coverage| Fragmented["Readiness: NEEDS_ADDITIONAL_EVIDENCE<br/>Mode: UNSUPPORTED"]
 ```
-
-The system never assumes all objects within a category share identical components; each checklist is generated dynamically from the specific `ObjectAnalysis` output.

@@ -6,6 +6,19 @@
       ],
       "title": "ContractVersion",
       "type": "string"
+    },
+    "QualityRating": {
+      "enum": [
+        "EXCELLENT",
+        "GOOD",
+        "ACCEPTABLE",
+        "DEFECTIVE_UNDERDENSE",
+        "DEFECTIVE_OVERDENSE",
+        "POOR_ALIGNMENT",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "title": "QualityRating",
+      "type": "string"
     }
   },
   "description": "Technical quality validation for an evidence item.",
@@ -60,6 +73,48 @@
       "description": "Whether clipping/blown highlights are excessive.",
       "title": "Has Overexposure",
       "type": "boolean"
+    },
+    "has_underexposure": {
+      "default": false,
+      "description": "Whether crushed shadows / underexposure are excessive.",
+      "title": "Has Underexposure",
+      "type": "boolean"
+    },
+    "shadow_clipping_ratio": {
+      "default": 0.0,
+      "description": "Fraction of crushed dark pixels.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Shadow Clipping Ratio",
+      "type": "number"
+    },
+    "highlight_clipping_ratio": {
+      "default": 0.0,
+      "description": "Fraction of blown highlight pixels.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Highlight Clipping Ratio",
+      "type": "number"
+    },
+    "foreground_occupancy_ratio": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Fraction of frame occupied by target object.",
+      "title": "Foreground Occupancy Ratio"
+    },
+    "quality_rating": {
+      "$ref": "#/$defs/QualityRating",
+      "default": "GOOD",
+      "description": "Overall categorized quality tier."
     },
     "is_duplicate": {
       "default": false,

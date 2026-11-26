@@ -1,0 +1,70 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Pairwise feature matching result with geometric RANSAC verification.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "image_a_id": {
+      "description": "First image identifier.",
+      "title": "Image A Id",
+      "type": "string"
+    },
+    "image_b_id": {
+      "description": "Second image identifier.",
+      "title": "Image B Id",
+      "type": "string"
+    },
+    "raw_matches_count": {
+      "default": 0,
+      "description": "Number of putative descriptor matches.",
+      "minimum": 0,
+      "title": "Raw Matches Count",
+      "type": "integer"
+    },
+    "inlier_matches_count": {
+      "default": 0,
+      "description": "RANSAC-verified inlier keypoints count.",
+      "minimum": 0,
+      "title": "Inlier Matches Count",
+      "type": "integer"
+    },
+    "inlier_ratio": {
+      "default": 0.0,
+      "description": "Inlier matches divided by raw matches.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Inlier Ratio",
+      "type": "number"
+    },
+    "is_connected": {
+      "default": false,
+      "description": "Whether pair passes geometric connectivity threshold.",
+      "title": "Is Connected",
+      "type": "boolean"
+    },
+    "geometric_verification_model": {
+      "default": "fundamental_matrix_ransac",
+      "description": "Geometric model verified.",
+      "title": "Geometric Verification Model",
+      "type": "string"
+    }
+  },
+  "required": [
+    "image_a_id",
+    "image_b_id"
+  ],
+  "title": "PairwiseMatch",
+  "type": "object",
+  "version": "1.0.0"
+}

@@ -76,8 +76,32 @@ def parse_args():
         "--model",
         type=str,
         default="fastsam-s",
-        choices=["fastsam-s", "fastsam-x", "grabcut_classic"],
+        choices=["fastsam-s", "fastsam-x", "sam2.1-t", "grabcut_classic"],
         help="Segmentation model checkpoint. Default: fastsam-s.",
+    )
+    parser.add_argument(
+        "--auto-select-engine",
+        action="store_true",
+        default=False,
+        help="Use AdaptiveSegmentationPlanner to automatically select optimal engine and parameters.",
+    )
+    parser.add_argument(
+        "--high-resolution",
+        action="store_true",
+        default=False,
+        help="Enable context-padded crop refinement for high boundary fidelity.",
+    )
+    parser.add_argument(
+        "--compare-models",
+        action="store_true",
+        default=False,
+        help="Execute comparative evaluation across FastSAM, SAM 2.1 Tiny, and GrabCut, generating side-by-side artifacts.",
+    )
+    parser.add_argument(
+        "--reference-mask",
+        type=str,
+        default=None,
+        help="Path to reference ground truth mask for objective IoU/Dice benchmarking (alias to --ground-truth).",
     )
     parser.add_argument(
         "--query",
@@ -266,7 +290,7 @@ def run_segmentation(args) -> SegmentationResult:
 
     logger.info(f"Executing segmentation using engine '{segmenter.engine_id}' on device '{args.device}'...")
 
-    gt_path = Path(args.ground_truth) if args.ground_truth else None
+    gt_path = Path(args.reference_mask or args.ground_truth) if (args.reference_mask or args.ground_truth) else None
 
     # Run inference
     result = segmenter.segment_prompt(
@@ -277,6 +301,9 @@ def run_segmentation(args) -> SegmentationResult:
         candidate_index=args.candidate_id,
         enable_alpha_matting=args.alpha_matting,
         ground_truth_mask_path=gt_path,
+        auto_select_engine=args.auto_select_engine,
+        high_resolution=args.high_resolution if args.high_resolution else None,
+        force_engine=args.model if not args.auto_select_engine else None,
     )
 
     # 4. Handle Interactive Edits if requested
@@ -378,6 +405,79 @@ def run_segmentation(args) -> SegmentationResult:
                     md += f"- {w_item}\n"
             f.write(md)
 
+    # Save segmentation_suitability_report.json & .md
+    if result.suitability_report:
+        srep_json_path = output_dir / "segmentation_suitability_report.json"
+        with open(srep_json_path, "w", encoding="utf-8") as f:
+            f.write(result.suitability_report.model_dump_json(indent=2))
+
+        srep_md_path = output_dir / "segmentation_suitability_report.md"
+        with open(srep_md_path, "w", encoding="utf-8") as f:
+            sr = result.suitability_report
+            md_s = f"# Segmentation Suitability Report\n\n"
+            md_s += f"- **Status**: `{sr.segmentation_status.value}`\n"
+            md_s += f"- **Recommended Downstream Action**: `{sr.recommended_downstream_action.value}`\n"
+            md_s += f"- **Engine**: `{sr.segmentation_engine}`\n"
+            md_s += f"- **Model Quality Score**: `{sr.model_quality_score}`\n"
+            md_s += f"- **Potential Background Leakage**: `{sr.potential_background_leakage}`\n"
+            md_s += f"- **Boundary Uncertainty**: `{sr.boundary_uncertainty_score}`\n\n"
+            if sr.actionable_user_recommendations:
+                md_s += "### Actionable Recommendations\n"
+                for rec in sr.actionable_user_recommendations:
+                    md_s += f"- {rec}\n"
+            if sr.technical_notes:
+                md_s += "\n### Technical Notes\n"
+                for note in sr.technical_notes:
+                    md_s += f"- {note}\n"
+            f.write(md_s)
+
+    # Multi-model comparative evaluation
+    if getattr(args, "compare_models", False):
+        logger.info("Executing comparative model evaluation (FastSAM-s vs SAM 2.1-t vs GrabCut)...")
+        models_to_test = ["fastsam-s", "sam2.1-t", "grabcut_classic"]
+        comp_dir = output_dir / "model_comparison"
+        comp_dir.mkdir(parents=True, exist_ok=True)
+        comparison_masks = {}
+
+        for m_name in models_to_test:
+            try:
+                sub_seg = SegmentationEngineFactory.create_segmenter(model_name=m_name, device=args.device)
+                sub_dir = comp_dir / m_name
+                sub_res = sub_seg.segment_prompt(
+                    evidence=evidence,
+                    prompt=prompt,
+                    output_dir=sub_dir,
+                    quality_profile=quality_profile,
+                    ground_truth_mask_path=gt_path,
+                )
+                m_arr = cv2.imread(sub_res.mask_uri, cv2.IMREAD_GRAYSCALE)
+                comparison_masks[m_name] = m_arr
+            except Exception as e:
+                logger.warning(f"Comparison run for {m_name} failed: {e}")
+
+        # Build side-by-side composite
+        if len(comparison_masks) > 0:
+            vis_h, vis_w = 256, 256
+            orig_small = cv2.resize(img_bgr, (vis_w, vis_h))
+            panels = [orig_small]
+            panel_titles = ["Original"]
+
+            for m_name in models_to_test:
+                if m_name in comparison_masks:
+                    mask_small = cv2.resize(comparison_masks[m_name], (vis_w, vis_h))
+                    mask_rgb = cv2.cvtColor(mask_small, cv2.COLOR_GRAY2BGR)
+                    panels.append(mask_rgb)
+                    panel_titles.append(m_name)
+
+            if gt_path and gt_path.exists():
+                gt_small = cv2.resize(cv2.imread(str(gt_path), cv2.IMREAD_GRAYSCALE), (vis_w, vis_h))
+                panels.append(cv2.cvtColor(gt_small, cv2.COLOR_GRAY2BGR))
+                panel_titles.append("Ground Truth")
+
+            composite = np.hstack(panels)
+            cv2.imwrite(str(comp_dir / "comparison_strip.png"), composite)
+            logger.info(f"Model comparison composite saved to: {comp_dir / 'comparison_strip.png'}")
+
     logger.info(f"Segmentation completed in {result.inference_duration_seconds:.3f}s. Artifacts saved to: {output_dir}")
     return result
 
@@ -397,6 +497,9 @@ def main():
         print(f" Output Dir: {args.output}")
         print(f" Model Used: {res.model_name} ({res.model_version}) on {res.device_used}")
         print(f" Duration: {res.inference_duration_seconds:.3f}s")
+        print(f" Status: {res.status.value if res.status else 'SUCCESS'}")
+        if res.suitability_report:
+            print(f" Downstream Action: {res.suitability_report.recommended_downstream_action.value}")
         print(f" Candidates Generated: {len(res.candidates)}")
         print(f" Active Mask: {res.mask_uri}")
         if res.quality_report:
@@ -404,6 +507,9 @@ def main():
             if res.quality_report.ground_truth_iou is not None:
                 print(f" Measured GT IoU: {res.quality_report.ground_truth_iou:.4f}")
             print(f" Predicted IoU: {res.quality_report.predicted_iou}")
+        print(f" Foreground Cutout: {res.foreground_extraction.rgba_png_uri if res.foreground_extraction else 'N/A'}")
+        print(f" Revisions in Audit Stack: {len(res.revisions)}")
+        print(f"=======================================================\n")
         print(f" Foreground Cutout: {res.foreground_extraction.rgba_png_uri if res.foreground_extraction else 'N/A'}")
         print(f" Revisions in Audit Stack: {len(res.revisions)}")
         print(f"=======================================================\n")

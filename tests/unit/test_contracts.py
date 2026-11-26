@@ -263,7 +263,7 @@ def test_abstract_interfaces_cannot_be_instantiated():
 
 def test_schema_export_utility(tmp_path):
     schemas = export_all_schemas(tmp_path)
-    assert len(schemas) == 30
+    assert len(schemas) == 42
     assert "EvidenceItem" in schemas
     assert "ReconstructionResult" in schemas
     assert "VisionInferenceResult" in schemas
@@ -275,6 +275,18 @@ def test_schema_export_utility(tmp_path):
     assert "MaskRevision" in schemas
     assert "MaskQualityReport" in schemas
     assert "ForegroundExtractionResult" in schemas
+    assert "AdaptiveEngineSelection" in schemas
+    assert "SegmentationSuitabilityReport" in schemas
+    assert "EvidenceIngestionItemReport" in schemas
+    assert "EvidenceIngestionReport" in schemas
+    assert "PairwiseMatch" in schemas
+    assert "ConnectivityCluster" in schemas
+    assert "ConnectivityGraphReport" in schemas
+    assert "LightingConsistencyReport" in schemas
+    assert "MultiImageAnalysisReport" in schemas
+    assert "CaptureGuidanceReport" in schemas
+    assert "ReconstructionReadinessReport" in schemas
+    assert "UnifiedEvidenceReport" in schemas
     assert (tmp_path / "contracts_manifest.json").exists()
 
 
@@ -444,3 +456,152 @@ def test_phase01c2_vision_contracts():
     loaded = VisionInferenceResult.model_validate_json(dumped)
     assert loaded.id == "vis_001"
     assert loaded.device_used == "cpu"
+
+
+def test_phase01c4_evidence_contracts():
+    from packages.contracts.enums import (
+        ReadinessStatus,
+        ReconstructionReadinessMode,
+        DefectSeverity,
+        CaptureQualityProfile,
+        ObjectCategory,
+    )
+    from packages.contracts.models import (
+        EvidenceIngestionItemReport,
+        EvidenceIngestionReport,
+        PairwiseMatch,
+        ConnectivityCluster,
+        ConnectivityGraphReport,
+        LightingConsistencyReport,
+        MultiImageAnalysisReport,
+        CaptureGuidanceReport,
+        ReconstructionReadinessReport,
+        UnifiedEvidenceReport,
+        CaptureRecommendation,
+    )
+
+    # Ingestion report
+    item_report = EvidenceIngestionItemReport(
+        evidence_id="ev_001",
+        file_path="datasets/custom/flashlight/images (4).jpg",
+        is_valid=True,
+        file_format="jpg",
+        file_size_bytes=4718,
+        width=225,
+        height=225,
+        channels=3,
+        orientation_exif=1,
+        is_corrupted=False,
+        is_video=False,
+    )
+    assert item_report.is_valid is True
+
+    ingestion_report = EvidenceIngestionReport(
+        total_files_inspected=1,
+        valid_files_count=1,
+        corrupted_files_count=0,
+        rejected_files_count=0,
+        items=[item_report],
+    )
+    assert ingestion_report.total_files_inspected == 1
+
+    # Pairwise match and connectivity graph
+    pair = PairwiseMatch(
+        image_a_id="img_1",
+        image_b_id="img_2",
+        raw_matches_count=120,
+        inlier_matches_count=75,
+        inlier_ratio=0.625,
+        is_connected=True,
+        geometric_verification_model="fundamental_matrix_ransac",
+    )
+    assert pair.is_connected is True
+
+    cluster = ConnectivityCluster(
+        cluster_id=0,
+        image_ids=["img_1", "img_2"],
+        is_largest_component=True,
+    )
+    assert cluster.cluster_id == 0
+
+    graph_report = ConnectivityGraphReport(
+        total_images=2,
+        connected_pairs_count=1,
+        covisibility_density=1.0,
+        clusters=[cluster],
+        largest_component_size=2,
+        isolated_image_ids=[],
+        has_multiple_clusters=False,
+    )
+    assert graph_report.connected_pairs_count == 1
+
+    lighting = LightingConsistencyReport(
+        mean_luminance_variance=12.5,
+        color_temp_variance=5.0,
+        is_consistent=True,
+        outlier_image_ids=[],
+    )
+    assert lighting.is_consistent is True
+
+    multi_img = MultiImageAnalysisReport(
+        total_images=2,
+        exact_duplicates_count=0,
+        exact_duplicate_groups=[],
+        near_duplicates_count=0,
+        near_duplicate_pairs=[],
+        lighting_consistency=lighting,
+        connectivity_graph=graph_report,
+    )
+    assert multi_img.total_images == 2
+
+    guidance = CaptureGuidanceReport(
+        profile=CaptureQualityProfile.STANDARD,
+        target_object_label="Tactical Flashlight",
+        detected_category=ObjectCategory.TOOLS,
+        recommended_min_photos=24,
+        recommended_max_photos=48,
+        recommended_elevation_rings=2,
+        material_advice=["Polarizer or matte spray recommended for specular surface."],
+        thin_component_advice=["Ensure lanyard loop has close-up oblique coverage."],
+        aperture_cavity_advice=["Light interior lens reflector with diffuse fill."],
+        video_capture_advice=["Slow continuous orbit, 60fps."],
+        metric_scale_advice="Include millimeter calibration target.",
+        recommendations=[
+            CaptureRecommendation(
+                step_number=1,
+                title="Horizontal Ring 15 deg",
+                instruction="Capture 360-degree orbital sequence at 15-degree elevation.",
+                target_viewpoint="orbit_15_deg",
+                is_mandatory=True,
+            )
+        ],
+    )
+    assert guidance.recommended_min_photos == 24
+
+    readiness = ReconstructionReadinessReport(
+        readiness_status=ReadinessStatus.READY_FOR_RECONSTRUCTION,
+        recommended_mode=ReconstructionReadinessMode.MULTI_VIEW_PHOTOGRAMMETRY,
+        is_single_view_feasible=True,
+        is_photogrammetry_feasible=True,
+        is_hybrid_feasible=True,
+        readiness_reasons=["Dense covisibility graph with >70% inlier ratio."],
+        blockers=[],
+        actionable_user_steps=[],
+        estimated_photogrammetry_registration_rate=0.95,
+    )
+    assert readiness.readiness_status == ReadinessStatus.READY_FOR_RECONSTRUCTION
+
+    unified = UnifiedEvidenceReport(
+        id="unif_001",
+        project_id="proj_test",
+        ingestion=ingestion_report,
+        quality_reports=[],
+        multi_image=multi_img,
+        guidance=guidance,
+        readiness=readiness,
+    )
+    dumped = unified.model_dump_json()
+    loaded = UnifiedEvidenceReport.model_validate_json(dumped)
+    assert loaded.id == "unif_001"
+    assert loaded.readiness.recommended_mode == ReconstructionReadinessMode.MULTI_VIEW_PHOTOGRAMMETRY
+

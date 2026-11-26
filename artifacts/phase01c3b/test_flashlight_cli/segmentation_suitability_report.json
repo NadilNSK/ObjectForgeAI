@@ -1,0 +1,36 @@
+{
+  "contract_version": "1.0.0",
+  "evidence_id": "ev_6bf624a6",
+  "target_id": null,
+  "selected_mask_uri": "artifacts/phase01c3b/test_flashlight_cli/mask_binary.png",
+  "segmentation_engine": "sam2.1-t",
+  "segmentation_status": "SUCCESS",
+  "prompt_provenance": "bounding_box",
+  "model_quality_score": 0.96,
+  "heuristic_diagnostics": {
+    "foreground_pixels": 11207,
+    "foreground_ratio": 0.2214,
+    "perimeter": 679.78,
+    "compactness": 0.3048,
+    "connected_components_count": 2,
+    "holes_count": 3,
+    "prompt_enclosure_ratio": 1.0,
+    "edge_alignment_score": 1.0
+  },
+  "measured_metrics": {
+    "iou": 0.8647,
+    "dice": 0.9274,
+    "boundary_f1": 0.864,
+    "precision": 1.0,
+    "recall": 0.8647
+  },
+  "potential_missing_components": [],
+  "potential_background_leakage": false,
+  "boundary_uncertainty_score": 0.409,
+  "user_review_status": "verified",
+  "recommended_downstream_action": "USE_ORIGINAL_IMAGE_AND_MASK",
+  "actionable_user_recommendations": [
+    "Mask is topologically solid and tightly bound; proceed with standard photogrammetry and texture baking."
+  ],
+  "technical_notes": []
+}

@@ -159,3 +159,80 @@
 - **Model Checkpoints Operational:** FastSAM-s (22.7 MB, Apache-2.0 weights), YOLOv8n (6.5 MB), YOLO-World v2 (25.9 MB).
 - **Benchmark Coverage:** 13 diverse categories evaluated against ground-truth masks.
 - **Ground Truth Rules:** 100% strictly adhered to. No fabricated masks, metrics, or IoU scores.
+
+---
+
+## Phase 01C.3B — Evidence-Based Segmentation Accuracy Remediation and Adaptive Foreground Extraction
+
+| Task ID | Task Description | Status | Deliverables / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | Baseline integrity audit & 67-test inventory verification | **COMPLETED** | Fresh TripoSR reconstruction passed (10k V, 20k F); 67/67 baseline tests verified passing. |
+| **02** | Correct unsupported production claims & licensing audit | **COMPLETED** | `docs/SEGMENTATION_LICENSING_AUDIT.md` (Ultralytics AGPL-3.0 vs weights Apache-2.0, SAM 2.1 Apache-2.0). |
+| **03** | Ground-truth annotation audit & independent reference masks | **COMPLETED** | `artifacts/phase01c3b/annotation_audit.json`, `docs/SEGMENTATION_GROUND_TRUTH_AUDIT.md`. |
+| **04** | Expanded validation dataset & split organization | **COMPLETED** | `datasets/test_suite_phase01c3b/` with `dev`, `val`, `eval_heldout` splits, and `manifest.json`. |
+| **05** | Pretrained segmentation model evaluation | **COMPLETED** | Staged official Meta SAM 2.1 Hiera Tiny checkpoint (`models/segmentation/sam2.1_t.pt`, 74.5 MB). |
+| **06** | Runtime environment configuration verification | **COMPLETED** | `docs/PHASE_01C3B_BASELINE_AUDIT.md` (Verified System Python 3.14 CPU tensor inference). |
+| **07** | Real SAM 2.1 Hiera Tiny adapter implementation | **COMPLETED** | `engines/segmentation/adapters/sam2_adapter.py`, integrated into factory and model manager. |
+| **08** | Adaptive segmentation engine selection | **COMPLETED** | `engines/segmentation/planner.py` (`AdaptiveSegmentationPlanner` for Quick, Standard, Professional). |
+| **09** | High-resolution cropped segmentation & remapping | **COMPLETED** | `engines/segmentation/high_res_refiner.py` (`HighResRefiner` with context padding & canvas remapping). |
+| **10** | Multi-strategy prompt refinement | **COMPLETED** | `engines/segmentation/prompt_manager.py` (Hybrid centroid anchors + negative margin points). |
+| **11** | Conservative thin-component safeguarding | **COMPLETED** | `engines/segmentation/component_preserver.py` (Euclidean distance transform + CCA preservation). |
+| **12** | Topological internal hole preservation | **COMPLETED** | `engines/segmentation/mask_processor.py` (Contour hierarchy hole preservation for handles and bores). |
+| **13** | Multi-metric candidate evaluation & ranking | **COMPLETED** | `engines/segmentation/evaluator.py` (`SegmentationEvaluator` geometric, compactness, and edge alignment). |
+| **14** | Explicit failure status detection | **COMPLETED** | `packages/contracts/enums.py` (`SegmentationStatus` detects empty, small, fragmented, leaky masks). |
+| **15** | Reconstruction suitability recommendations | **COMPLETED** | `packages/contracts/models.py` (`SegmentationSuitabilityReport`, `ReconstructionDownstreamAction`). |
+| **16** | Flashlight benchmark remediation | **COMPLETED** | Remediated IoU from 0.6026 to **0.8550**; Boundary F1 from 0.5049 to **0.8651** (0% background leakage). |
+| **17** | Held-out evaluation dataset benchmark | **COMPLETED** | Evaluated 13 test cases across Dev, Val, Eval_Heldout; empty frame isolated from FG average. |
+| **18** | Side-by-side visual comparison artifacts | **COMPLETED** | `artifacts/phase01c3b/visual_comparisons/` (13 multi-panel strips with TP/FP/FN error maps). |
+| **19** | Manual correction workflow verification | **COMPLETED** | Verified interactive MaskEditor history, undo/redo, brush, and noise filtering. |
+| **20** | Unified CLI integration & comparison support | **COMPLETED** | `scripts/segment_object.py` with `--model sam2.1-t`, `--auto-select-engine`, `--compare-models`. |
+| **21** | Automated test suite expansion (75 tests) | **COMPLETED** | `tests/unit/test_segmentation_remediation.py`, `tests/integration/test_sam2_pipeline.py` (75/75 passed 100%). |
+| **22** | Comprehensive documentation & Phase 01C.4 handover | **COMPLETED** | `docs/PHASE_01C3B_PLAN.md`, `docs/PHASE_01C3B_ACCEPTANCE_REPORT.md`, `docs/PHASE_01C4_HANDOVER.md`. |
+
+---
+
+## Phase 01C.3B Completion Summary
+- **Total Phase 01C.3B Tasks:** 22
+- **Completed Tasks:** 22
+- **Pass Rate:** 100%
+- **Flashlight IoU Remediation:** Lifted from `0.6026` to **`0.8550`** (+41.9%); Boundary F1 from `0.5049` to **`0.8651`** (+71.3%).
+- **Foreground Precision:** 1.0000 (0% background leakage).
+- **Mean Foreground IoU:** Lifted from `0.4578` (FastSAM) to **`0.7343`** (SAM 2.1).
+- **Automated Tests Passing:** **75 / 75 (100% pass rate in 64.48s)**.
+- **Contract Schemas:** 32 versioned Pydantic v2 schemas exported.
+- **Ground Truth Rules:** Strictly maintained; verified independent reference masks.
+- **Next Stage:** Phase 01C.4 — Intelligent Evidence Quality Analyzer & Capture Guidance.
+
+---
+
+## Phase 01C.4 — Intelligent Evidence Quality Analyzer and Capture Guidance
+
+| Task ID | Task Description | Status | Deliverables / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | Evidence Ingestion & Format Validation | **COMPLETED** | `engines/evidence/ingestion.py` (`EvidenceIngestor`, images + videos, read-only preservation, limit checks) |
+| **02** | Photometric & Sharpness Quality Analysis | **COMPLETED** | `engines/evidence/quality_analyzer.py` (Laplacian variance, motion blur, shadow/highlight clipping, RMS contrast, occupancy) |
+| **03** | Exact & Near-Duplicate Detection | **COMPLETED** | `engines/evidence/multi_image.py` (SHA-256 byte hashing, 64-bit dHash perceptual hashing with Hamming distance $\le 4$) |
+| **04** | RANSAC Geometric Verification & Matching | **COMPLETED** | `engines/evidence/multi_image.py` (SIFT/ORB + BFMatcher + Lowe's ratio test 0.75 + RANSAC Fundamental Matrix) |
+| **05** | Covisibility Graph & Cluster Analysis | **COMPLETED** | `engines/evidence/multi_image.py` (BFS connected components, density, isolated node detection, `connectivity_graph.png`) |
+| **06** | Multi-View Photometric Consistency Audit | **COMPLETED** | `engines/evidence/multi_image.py` (Luminance variance, RGB channel color balance, exposure outlier identification) |
+| **07** | Object-Aware Intelligent Capture Guidance | **COMPLETED** | `engines/evidence/guidance_engine.py` (QUICK, STANDARD, PROFESSIONAL profiles, specular/glass/dark/thin/cavity advice) |
+| **08** | Reconstruction Readiness Assessment | **COMPLETED** | `engines/evidence/readiness_assessor.py` (5 readiness states, 4 modes, blockers, actionable remedies, registration rate estimation) |
+| **09** | Unified Master Coordinator Pipeline | **COMPLETED** | `engines/evidence/engine.py` (`UnifiedEvidenceEngine`, master coordinator exporting 6 JSON contracts + graph plot) |
+| **10** | Production CLI Tool | **COMPLETED** | `scripts/analyze_evidence.py` (full CLI with rich diagnostic summary and artifact generation) |
+| **11** | Contract Extensions & Schema Export | **COMPLETED** | `packages/contracts/models.py`, `enums.py`, `schema_export.py` (42 versioned JSON schemas exported) |
+| **12** | Automated Unit & Integration Testing Suite | **COMPLETED** | `tests/unit/test_evidence_analysis.py`, `tests/integration/test_evidence_pipeline.py` (87/87 passed 100%, 0 regressions) |
+| **13** | Quantitative Benchmark Suite & Artifacts | **COMPLETED** | `scripts/run_benchmarks_phase01c4.py`, `artifacts/phase01c4/benchmarks/` (8 diverse test cases in 1.39s) |
+| **14** | Acceptance Report & Documentation | **COMPLETED** | `docs/PHASE_01C4_PLAN.md`, `docs/EVIDENCE_QUALITY_ANALYZER.md`, `docs/CAPTURE_GUIDANCE_REQUIREMENTS.md`, `docs/PHASE_01C4_ACCEPTANCE_REPORT.md`, `docs/PHASE_01C5_HANDOVER.md` |
+
+---
+
+## Phase 01C.4 Completion Summary
+- **Total Phase 01C.4 Tasks:** 14
+- **Completed Tasks:** 14
+- **Pass Rate:** 100%
+- **Automated Tests Passing:** **87 / 87 (100% pass rate in 55.21s)**.
+- **Contract Schemas:** 42 versioned Pydantic v2 schemas exported.
+- **Benchmark Coverage:** 8 diverse test cases evaluated across multi-view, single-view, duplicates, clusters, and defects in 1.39s.
+- **Next Stage:** Phase 01C.5 — Multi-View Camera Pose Estimation and Sparse Point Cloud Generation.
+
+

@@ -1,0 +1,27 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "evidence_id": "ev_0001_teapot",
+    "is_valid_format": true,
+    "resolution_width": 874,
+    "resolution_height": 874,
+    "sharpness_score": 0.2587,
+    "contrast_score": 0.2395,
+    "has_motion_blur": true,
+    "has_overexposure": false,
+    "has_underexposure": false,
+    "shadow_clipping_ratio": 0.0,
+    "highlight_clipping_ratio": 0.0,
+    "foreground_occupancy_ratio": 0.1575,
+    "quality_rating": "ACCEPTABLE",
+    "is_duplicate": false,
+    "duplicate_of_id": null,
+    "reconstruction_feasibility": 0.4502,
+    "issues": [
+      "Blur detected (Laplacian variance 41.8 < threshold 80.0)."
+    ],
+    "actionable_remedies": [
+      "Use a steady tripod, higher shutter speed (>= 1/120s), or increase illumination to eliminate motion blur."
+    ]
+  }
+]

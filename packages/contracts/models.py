@@ -30,6 +30,11 @@ from packages.contracts.enums import (
     ProvenanceLabelSource,
     SegmentationPromptType,
     MaskOperationType,
+    SegmentationStatus,
+    ReconstructionDownstreamAction,
+    ReadinessStatus,
+    ReconstructionReadinessMode,
+    DefectSeverity,
 )
 
 
@@ -429,7 +434,56 @@ class SegmentationResult(BaseContract):
     quality_report: Optional[MaskQualityReport] = Field(default=None, description="Detailed mask quality metrics.")
     revisions: List[MaskRevision] = Field(default_factory=list, description="Revision history of edits.")
     foreground_extraction: Optional[ForegroundExtractionResult] = Field(default=None, description="Cutout extraction.")
+    status: SegmentationStatus = Field(
+        default=SegmentationStatus.SUCCESS,
+        description="Explicit segmentation outcome status."
+    )
+    suitability_report: Optional["SegmentationSuitabilityReport"] = Field(
+        default=None,
+        description="Reconstruction suitability evaluation and downstream action prescription."
+    )
+    adaptive_selection: Optional["AdaptiveEngineSelection"] = Field(
+        default=None,
+        description="Adaptive engine selection justification and memory estimate."
+    )
     warnings: List[str] = Field(default_factory=list, description="Diagnostic warnings.")
+
+
+class AdaptiveEngineSelection(BaseContract):
+    """Metadata regarding adaptive segmentation model selection."""
+    selected_engine_id: str = Field(..., description="Chosen segmentation engine identifier.")
+    selected_model_name: str = Field(..., description="Resolved model checkpoint.")
+    selection_reason: str = Field(..., description="Justification based on hardware, resolution, or scene complexity.")
+    estimated_vram_mb: int = Field(default=0, ge=0, description="Estimated VRAM allocation in MB.")
+    estimated_ram_mb: int = Field(default=1024, ge=0, description="Estimated system RAM allocation in MB.")
+    high_resolution_enabled: bool = Field(default=False, description="Whether padded crops or multi-scale tiling are active.")
+    fallback_engine_id: Optional[str] = Field(default="grabcut_classic", description="Fallback engine if neural prior fails.")
+
+
+class SegmentationSuitabilityReport(BaseContract):
+    """Structured segmentation assessment for downstream 3D reconstruction."""
+    evidence_id: str = Field(..., description="Evidence item identifier.")
+    target_id: Optional[str] = Field(default=None, description="Target object identifier.")
+    selected_mask_uri: str = Field(..., description="URI to active mask PNG.")
+    segmentation_engine: str = Field(..., description="Engine used to generate mask.")
+    segmentation_status: SegmentationStatus = Field(
+        default=SegmentationStatus.SUCCESS,
+        description="Explicit outcome status."
+    )
+    prompt_provenance: str = Field(default="bounding_box", description="Provenance of prompt utilized.")
+    model_quality_score: float = Field(default=0.8, ge=0.0, le=1.0, description="Model-internal quality score.")
+    heuristic_diagnostics: Dict[str, Any] = Field(default_factory=dict, description="Heuristic indicators.")
+    measured_metrics: Optional[Dict[str, float]] = Field(default=None, description="Measured metrics if reference mask exists.")
+    potential_missing_components: List[str] = Field(default_factory=list, description="Suspected missing parts.")
+    potential_background_leakage: bool = Field(default=False, description="Flag indicating background spillover risk.")
+    boundary_uncertainty_score: float = Field(default=0.1, ge=0.0, le=1.0, description="Estimated edge uncertainty [0, 1].")
+    user_review_status: str = Field(default="pending", description="Status of human verification.")
+    recommended_downstream_action: ReconstructionDownstreamAction = Field(
+        default=ReconstructionDownstreamAction.USE_ORIGINAL_IMAGE_AND_MASK,
+        description="Prescriptive action for 3D reconstruction stages."
+    )
+    actionable_user_recommendations: List[str] = Field(default_factory=list, description="Remedies if correction needed.")
+    technical_notes: List[str] = Field(default_factory=list, description="Diagnostic caveats.")
 
 
 class SegmentationRequest(BaseContract):
@@ -478,6 +532,11 @@ class EvidenceQualityReport(BaseContract):
     contrast_score: float = Field(..., ge=0.0, description="RMS contrast value.")
     has_motion_blur: bool = Field(default=False, description="Whether motion blur exceeds safe threshold.")
     has_overexposure: bool = Field(default=False, description="Whether clipping/blown highlights are excessive.")
+    has_underexposure: bool = Field(default=False, description="Whether crushed shadows / underexposure are excessive.")
+    shadow_clipping_ratio: float = Field(default=0.0, ge=0.0, le=1.0, description="Fraction of crushed dark pixels.")
+    highlight_clipping_ratio: float = Field(default=0.0, ge=0.0, le=1.0, description="Fraction of blown highlight pixels.")
+    foreground_occupancy_ratio: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Fraction of frame occupied by target object.")
+    quality_rating: QualityRating = Field(default=QualityRating.GOOD, description="Overall categorized quality tier.")
     is_duplicate: bool = Field(default=False, description="Whether frame is duplicate of another item.")
     duplicate_of_id: Optional[str] = Field(default=None, description="UUID of original item if duplicate.")
     reconstruction_feasibility: float = Field(
@@ -667,3 +726,127 @@ class VisionInferenceResult(BaseContract):
     processing_duration_seconds: float = Field(..., ge=0.0, description="Total execution duration in seconds.")
     warnings: List[str] = Field(default_factory=list, description="Warnings encountered during vision processing.")
     errors: List[str] = Field(default_factory=list, description="Errors encountered during vision processing.")
+
+
+class EvidenceIngestionItemReport(BaseContract):
+    """Validation report for an ingested individual evidence file."""
+    evidence_id: str = Field(..., description="Unique evidence item UUID.")
+    file_path: str = Field(..., description="Relative or absolute path to evidence file.")
+    is_valid: bool = Field(..., description="Whether file exists, is non-empty, and decodes properly.")
+    file_format: str = Field(..., description="Detected file extension/format.")
+    file_size_bytes: int = Field(default=0, ge=0, description="Size on disk in bytes.")
+    width: int = Field(default=0, ge=0, description="Frame width in pixels.")
+    height: int = Field(default=0, ge=0, description="Frame height in pixels.")
+    channels: int = Field(default=0, ge=0, description="Color channels count (e.g. 3 for RGB, 4 for RGBA).")
+    orientation_exif: Optional[int] = Field(default=None, description="EXIF orientation tag if present.")
+    is_corrupted: bool = Field(default=False, description="Whether file failed integrity decode.")
+    is_video: bool = Field(default=False, description="Whether file is a video stream.")
+    video_metadata: Optional[Dict[str, Any]] = Field(default=None, description="Video duration, fps, frame count, codec.")
+    exceeds_limits: bool = Field(default=False, description="Whether file exceeds resolution or size limits.")
+    warnings: List[str] = Field(default_factory=list, description="Format, decode, or dimension warnings.")
+
+
+class EvidenceIngestionReport(BaseContract):
+    """Batch ingestion audit report across an evidence dataset."""
+    total_files_inspected: int = Field(default=0, ge=0, description="Total files examined.")
+    valid_files_count: int = Field(default=0, ge=0, description="Successfully validated files.")
+    corrupted_files_count: int = Field(default=0, ge=0, description="Corrupted or unreadable files.")
+    rejected_files_count: int = Field(default=0, ge=0, description="Files rejected due to limits.")
+    items: List[EvidenceIngestionItemReport] = Field(default_factory=list, description="Detailed per-item ingestion reports.")
+
+
+class PairwiseMatch(BaseContract):
+    """Pairwise feature matching result with geometric RANSAC verification."""
+    image_a_id: str = Field(..., description="First image identifier.")
+    image_b_id: str = Field(..., description="Second image identifier.")
+    raw_matches_count: int = Field(default=0, ge=0, description="Number of putative descriptor matches.")
+    inlier_matches_count: int = Field(default=0, ge=0, description="RANSAC-verified inlier keypoints count.")
+    inlier_ratio: float = Field(default=0.0, ge=0.0, le=1.0, description="Inlier matches divided by raw matches.")
+    is_connected: bool = Field(default=False, description="Whether pair passes geometric connectivity threshold.")
+    geometric_verification_model: str = Field(default="fundamental_matrix_ransac", description="Geometric model verified.")
+
+
+class ConnectivityCluster(BaseContract):
+    """A connected component of covisible images in the evidence graph."""
+    cluster_id: int = Field(..., ge=0, description="Index of this connected component.")
+    image_ids: List[str] = Field(default_factory=list, description="Evidence items in this cluster.")
+    is_largest_component: bool = Field(default=False, description="Whether this is the primary cluster for SfM.")
+
+
+class ConnectivityGraphReport(BaseContract):
+    """Covisibility and feature connectivity graph across evidence collection."""
+    total_images: int = Field(default=0, ge=0, description="Total image nodes.")
+    connected_pairs_count: int = Field(default=0, ge=0, description="Total geometrically verified edges.")
+    covisibility_density: float = Field(default=0.0, ge=0.0, le=1.0, description="Graph edge density ratio.")
+    clusters: List[ConnectivityCluster] = Field(default_factory=list, description="Identified connected subgraphs.")
+    largest_component_size: int = Field(default=0, ge=0, description="Number of images in largest cluster.")
+    isolated_image_ids: List[str] = Field(default_factory=list, description="Orphaned images with 0 verified connections.")
+    has_multiple_clusters: bool = Field(default=False, description="True if evidence splits into disjoint groups.")
+
+
+class LightingConsistencyReport(BaseContract):
+    """Photometric audit across multi-view evidence."""
+    mean_luminance_variance: float = Field(default=0.0, ge=0.0, description="Variance in mean luminance across views.")
+    color_temp_variance: float = Field(default=0.0, ge=0.0, description="Variance in RGB channel color temperature.")
+    is_consistent: bool = Field(default=True, description="Whether illumination is sufficiently uniform for photogrammetry.")
+    outlier_image_ids: List[str] = Field(default_factory=list, description="Images with extreme exposure discrepancies.")
+
+
+class MultiImageAnalysisReport(BaseContract):
+    """Composite multi-image relationship analysis report."""
+    total_images: int = Field(default=0, ge=0, description="Number of images analyzed.")
+    exact_duplicates_count: int = Field(default=0, ge=0, description="Identical SHA-256 collisions.")
+    exact_duplicate_groups: List[List[str]] = Field(default_factory=list, description="Groups of identical file paths.")
+    near_duplicates_count: int = Field(default=0, ge=0, description="Perceptual hash near-duplicate pairs.")
+    near_duplicate_pairs: List[Tuple[str, str, float]] = Field(default_factory=list, description="Pairs with Hamming distance <= threshold.")
+    lighting_consistency: LightingConsistencyReport = Field(default_factory=LightingConsistencyReport, description="Lighting uniformity.")
+    connectivity_graph: ConnectivityGraphReport = Field(default_factory=ConnectivityGraphReport, description="Feature connectivity.")
+
+
+class CaptureGuidanceReport(BaseContract):
+    """Comprehensive object-aware capture guidance for user instructions."""
+    profile: CaptureQualityProfile = Field(default=CaptureQualityProfile.STANDARD, description="Target capture profile.")
+    target_object_label: str = Field(default="object", description="Identified or user-specified target object.")
+    detected_category: ObjectCategory = Field(default=ObjectCategory.UNKNOWN, description="Semantic object classification.")
+    recommended_min_photos: int = Field(default=16, ge=1, description="Minimum recommended photo count.")
+    recommended_max_photos: int = Field(default=48, ge=1, description="Maximum recommended photo count.")
+    recommended_elevation_rings: int = Field(default=2, ge=1, description="Recommended orbital elevation passes.")
+    material_advice: List[str] = Field(default_factory=list, description="Guidelines for specular, transparent, or dark materials.")
+    thin_component_advice: List[str] = Field(default_factory=list, description="Guidelines for fine or slender structures.")
+    aperture_cavity_advice: List[str] = Field(default_factory=list, description="Guidelines for internal topological holes and bores.")
+    video_capture_advice: List[str] = Field(default_factory=list, description="Guidelines for video or turntable capture.")
+    metric_scale_advice: str = Field(default="Include metric scale marker for dimensional accuracy.", description="Scale marker recommendation.")
+    recommendations: List[CaptureRecommendation] = Field(default_factory=list, description="Sequential interactive steps.")
+    coverage_guideline_disclaimer: str = Field(
+        default="Recommended image counts and ring patterns are capture guidelines and do not constitute guaranteed 3D accuracy.",
+        description="Explicit limitation caveat."
+    )
+
+
+class ReconstructionReadinessReport(BaseContract):
+    """Evaluation of evidence adequacy for various 3D reconstruction pipelines."""
+    readiness_status: ReadinessStatus = Field(..., description="Overall readiness state.")
+    recommended_mode: ReconstructionReadinessMode = Field(..., description="Recommended mode for downstream processing.")
+    is_single_view_feasible: bool = Field(default=False, description="Whether single-view neural estimation can run.")
+    is_photogrammetry_feasible: bool = Field(default=False, description="Whether multi-view SfM/MVS is feasible.")
+    is_hybrid_feasible: bool = Field(default=False, description="Whether hybrid neural fusion is feasible.")
+    readiness_reasons: List[str] = Field(default_factory=list, description="Diagnostic reasons supporting recommendation.")
+    blockers: List[str] = Field(default_factory=list, description="Hard obstacles preventing reconstruction.")
+    actionable_user_steps: List[str] = Field(default_factory=list, description="Corrective actions user should take.")
+    estimated_photogrammetry_registration_rate: float = Field(
+        default=0.0, ge=0.0, le=1.0,
+        description="Estimated fraction of images expected to register in SfM."
+    )
+
+
+class UnifiedEvidenceReport(BaseContract):
+    """Master aggregated evidence analysis and guidance report for Phase 01C.4."""
+    id: str = Field(..., description="Unique report UUID.")
+    project_id: Optional[str] = Field(default=None, description="Project identifier.")
+    created_at: datetime = Field(default_factory=datetime.utcnow, description="Creation timestamp.")
+    ingestion: EvidenceIngestionReport = Field(..., description="Ingestion audit.")
+    quality_reports: List[EvidenceQualityReport] = Field(default_factory=list, description="Per-frame quality audits.")
+    multi_image: Optional[MultiImageAnalysisReport] = Field(default=None, description="Multi-image analysis.")
+    guidance: CaptureGuidanceReport = Field(..., description="Object-aware capture guidance.")
+    readiness: ReconstructionReadinessReport = Field(..., description="Reconstruction readiness assessment.")
+

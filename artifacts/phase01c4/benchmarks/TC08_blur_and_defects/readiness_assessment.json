@@ -1,0 +1,19 @@
+{
+  "contract_version": "1.0.0",
+  "readiness_status": "APPROXIMATE_GENERATION_ONLY",
+  "recommended_mode": "SINGLE_VIEW_NEURAL",
+  "is_single_view_feasible": true,
+  "is_photogrammetry_feasible": false,
+  "is_hybrid_feasible": false,
+  "readiness_reasons": [
+    "High blur frequency: 2/3 images have significant motion or optical blur.",
+    "Collection contains 3 images, which is below the minimum threshold for reliable photogrammetry (>= 16 recommended, >= 6 minimum).",
+    "Routing to single-view neural generation using best-quality primary reference frame."
+  ],
+  "blockers": [],
+  "actionable_user_steps": [
+    "Reshoot blurry images using a steady mount and higher shutter speed (>= 1/120s).",
+    "Capture full 360-degree orbital sequence (>= 24 images) for physical photogrammetric reconstruction."
+  ],
+  "estimated_photogrammetry_registration_rate": 0.0
+}

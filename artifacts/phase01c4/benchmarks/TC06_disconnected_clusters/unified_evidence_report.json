@@ -1,0 +1,526 @@
+{
+  "contract_version": "1.0.0",
+  "id": "unif_ev_c882d14e",
+  "project_id": "ObjectForgeAI",
+  "created_at": "2026-11-26T13:45:51.296744Z",
+  "ingestion": {
+    "contract_version": "1.0.0",
+    "total_files_inspected": 8,
+    "valid_files_count": 8,
+    "corrupted_files_count": 0,
+    "rejected_files_count": 0,
+    "items": [
+      {
+        "contract_version": "1.0.0",
+        "evidence_id": "ev_0001",
+        "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_01.png",
+        "is_valid": true,
+        "file_format": "png",
+        "file_size_bytes": 6095,
+        "width": 256,
+        "height": 256,
+        "channels": 3,
+        "orientation_exif": null,
+        "is_corrupted": false,
+        "is_video": false,
+        "video_metadata": null,
+        "exceeds_limits": false,
+        "warnings": []
+      },
+      {
+        "contract_version": "1.0.0",
+        "evidence_id": "ev_0002",
+        "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_02.png",
+        "is_valid": true,
+        "file_format": "png",
+        "file_size_bytes": 6076,
+        "width": 256,
+        "height": 256,
+        "channels": 3,
+        "orientation_exif": null,
+        "is_corrupted": false,
+        "is_video": false,
+        "video_metadata": null,
+        "exceeds_limits": false,
+        "warnings": []
+      },
+      {
+        "contract_version": "1.0.0",
+        "evidence_id": "ev_0003",
+        "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_03.png",
+        "is_valid": true,
+        "file_format": "png",
+        "file_size_bytes": 6171,
+        "width": 256,
+        "height": 256,
+        "channels": 3,
+        "orientation_exif": null,
+        "is_corrupted": false,
+        "is_video": false,
+        "video_metadata": null,
+        "exceeds_limits": false,
+        "warnings": []
+      },
+      {
+        "contract_version": "1.0.0",
+        "evidence_id": "ev_0004",
+        "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_04.png",
+        "is_valid": true,
+        "file_format": "png",
+        "file_size_bytes": 6254,
+        "width": 256,
+        "height": 256,
+        "channels": 3,
+        "orientation_exif": null,
+        "is_corrupted": false,
+        "is_video": false,
+        "video_metadata": null,
+        "exceeds_limits": false,
+        "warnings": []
+      },
+      {
+        "contract_version": "1.0.0",
+        "evidence_id": "ev_0005",
+        "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_01.png",
+        "is_valid": true,
+        "file_format": "png",
+        "file_size_bytes": 1969,
+        "width": 256,
+        "height": 256,
+        "channels": 3,
+        "orientation_exif": null,
+        "is_corrupted": false,
+        "is_video": false,
+        "video_metadata": null,
+        "exceeds_limits": false,
+        "warnings": []
+      },
+      {
+        "contract_version": "1.0.0",
+        "evidence_id": "ev_0006",
+        "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_02.png",
+        "is_valid": true,
+        "file_format": "png",
+        "file_size_bytes": 1882,
+        "width": 256,
+        "height": 256,
+        "channels": 3,
+        "orientation_exif": null,
+        "is_corrupted": false,
+        "is_video": false,
+        "video_metadata": null,
+        "exceeds_limits": false,
+        "warnings": []
+      },
+      {
+        "contract_version": "1.0.0",
+        "evidence_id": "ev_0007",
+        "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_03.png",
+        "is_valid": true,
+        "file_format": "png",
+        "file_size_bytes": 1801,
+        "width": 256,
+        "height": 256,
+        "channels": 3,
+        "orientation_exif": null,
+        "is_corrupted": false,
+        "is_video": false,
+        "video_metadata": null,
+        "exceeds_limits": false,
+        "warnings": []
+      },
+      {
+        "contract_version": "1.0.0",
+        "evidence_id": "ev_0008",
+        "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_04.png",
+        "is_valid": true,
+        "file_format": "png",
+        "file_size_bytes": 1732,
+        "width": 256,
+        "height": 256,
+        "channels": 3,
+        "orientation_exif": null,
+        "is_corrupted": false,
+        "is_video": false,
+        "video_metadata": null,
+        "exceeds_limits": false,
+        "warnings": []
+      }
+    ]
+  },
+  "quality_reports": [
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0001_clusterA_01",
+      "is_valid_format": true,
+      "resolution_width": 256,
+      "resolution_height": 256,
+      "sharpness_score": 1.0,
+      "contrast_score": 0.6554,
+      "has_motion_blur": false,
+      "has_overexposure": false,
+      "has_underexposure": false,
+      "shadow_clipping_ratio": 0.0,
+      "highlight_clipping_ratio": 0.0056,
+      "foreground_occupancy_ratio": 0.4742,
+      "quality_rating": "EXCELLENT",
+      "is_duplicate": false,
+      "duplicate_of_id": null,
+      "reconstruction_feasibility": 0.9154,
+      "issues": [],
+      "actionable_remedies": []
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0002_clusterA_02",
+      "is_valid_format": true,
+      "resolution_width": 256,
+      "resolution_height": 256,
+      "sharpness_score": 1.0,
+      "contrast_score": 0.6554,
+      "has_motion_blur": false,
+      "has_overexposure": false,
+      "has_underexposure": false,
+      "shadow_clipping_ratio": 0.0,
+      "highlight_clipping_ratio": 0.0056,
+      "foreground_occupancy_ratio": 0.4727,
+      "quality_rating": "EXCELLENT",
+      "is_duplicate": false,
+      "duplicate_of_id": null,
+      "reconstruction_feasibility": 0.9158,
+      "issues": [],
+      "actionable_remedies": []
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0003_clusterA_03",
+      "is_valid_format": true,
+      "resolution_width": 256,
+      "resolution_height": 256,
+      "sharpness_score": 1.0,
+      "contrast_score": 0.6553,
+      "has_motion_blur": false,
+      "has_overexposure": false,
+      "has_underexposure": false,
+      "shadow_clipping_ratio": 0.0,
+      "highlight_clipping_ratio": 0.0056,
+      "foreground_occupancy_ratio": 0.4705,
+      "quality_rating": "EXCELLENT",
+      "is_duplicate": false,
+      "duplicate_of_id": null,
+      "reconstruction_feasibility": 0.9163,
+      "issues": [],
+      "actionable_remedies": []
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0004_clusterA_04",
+      "is_valid_format": true,
+      "resolution_width": 256,
+      "resolution_height": 256,
+      "sharpness_score": 1.0,
+      "contrast_score": 0.6552,
+      "has_motion_blur": false,
+      "has_overexposure": false,
+      "has_underexposure": false,
+      "shadow_clipping_ratio": 0.0,
+      "highlight_clipping_ratio": 0.0056,
+      "foreground_occupancy_ratio": 0.4681,
+      "quality_rating": "EXCELLENT",
+      "is_duplicate": false,
+      "duplicate_of_id": null,
+      "reconstruction_feasibility": 0.9168,
+      "issues": [],
+      "actionable_remedies": []
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0005_clusterB_01",
+      "is_valid_format": true,
+      "resolution_width": 256,
+      "resolution_height": 256,
+      "sharpness_score": 1.0,
+      "contrast_score": 0.4814,
+      "has_motion_blur": false,
+      "has_overexposure": false,
+      "has_underexposure": true,
+      "shadow_clipping_ratio": 0.9277,
+      "highlight_clipping_ratio": 0.0,
+      "foreground_occupancy_ratio": 0.1,
+      "quality_rating": "INSUFFICIENT_EVIDENCE",
+      "is_duplicate": false,
+      "duplicate_of_id": null,
+      "reconstruction_feasibility": 0.2978,
+      "issues": [
+        "Underexposure detected (mean luminance 0.04, shadow clipping 92.8%).",
+        "Object occupies only 10.0% of frame area (low resolution utilization)."
+      ],
+      "actionable_remedies": [
+        "Increase scene illumination or exposure time to avoid crushed shadow details.",
+        "Move camera closer to the object so it fills 40% to 75% of the frame."
+      ]
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0006_clusterB_02",
+      "is_valid_format": true,
+      "resolution_width": 256,
+      "resolution_height": 256,
+      "sharpness_score": 1.0,
+      "contrast_score": 0.4832,
+      "has_motion_blur": false,
+      "has_overexposure": false,
+      "has_underexposure": true,
+      "shadow_clipping_ratio": 0.9274,
+      "highlight_clipping_ratio": 0.0,
+      "foreground_occupancy_ratio": 0.1,
+      "quality_rating": "INSUFFICIENT_EVIDENCE",
+      "is_duplicate": false,
+      "duplicate_of_id": null,
+      "reconstruction_feasibility": 0.298,
+      "issues": [
+        "Underexposure detected (mean luminance 0.04, shadow clipping 92.7%).",
+        "Object occupies only 10.0% of frame area (low resolution utilization)."
+      ],
+      "actionable_remedies": [
+        "Increase scene illumination or exposure time to avoid crushed shadow details.",
+        "Move camera closer to the object so it fills 40% to 75% of the frame."
+      ]
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0007_clusterB_03",
+      "is_valid_format": true,
+      "resolution_width": 256,
+      "resolution_height": 256,
+      "sharpness_score": 1.0,
+      "contrast_score": 0.4796,
+      "has_motion_blur": false,
+      "has_overexposure": false,
+      "has_underexposure": true,
+      "shadow_clipping_ratio": 0.928,
+      "highlight_clipping_ratio": 0.0,
+      "foreground_occupancy_ratio": 0.1,
+      "quality_rating": "INSUFFICIENT_EVIDENCE",
+      "is_duplicate": false,
+      "duplicate_of_id": null,
+      "reconstruction_feasibility": 0.2975,
+      "issues": [
+        "Underexposure detected (mean luminance 0.04, shadow clipping 92.8%).",
+        "Object occupies only 10.0% of frame area (low resolution utilization)."
+      ],
+      "actionable_remedies": [
+        "Increase scene illumination or exposure time to avoid crushed shadow details.",
+        "Move camera closer to the object so it fills 40% to 75% of the frame."
+      ]
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0008_clusterB_04",
+      "is_valid_format": true,
+      "resolution_width": 256,
+      "resolution_height": 256,
+      "sharpness_score": 1.0,
+      "contrast_score": 0.4759,
+      "has_motion_blur": false,
+      "has_overexposure": false,
+      "has_underexposure": true,
+      "shadow_clipping_ratio": 0.9286,
+      "highlight_clipping_ratio": 0.0,
+      "foreground_occupancy_ratio": 0.1,
+      "quality_rating": "INSUFFICIENT_EVIDENCE",
+      "is_duplicate": false,
+      "duplicate_of_id": null,
+      "reconstruction_feasibility": 0.2971,
+      "issues": [
+        "Underexposure detected (mean luminance 0.04, shadow clipping 92.9%).",
+        "Object occupies only 10.0% of frame area (low resolution utilization)."
+      ],
+      "actionable_remedies": [
+        "Increase scene illumination or exposure time to avoid crushed shadow details.",
+        "Move camera closer to the object so it fills 40% to 75% of the frame."
+      ]
+    }
+  ],
+  "multi_image": {
+    "contract_version": "1.0.0",
+    "total_images": 8,
+    "exact_duplicates_count": 0,
+    "exact_duplicate_groups": [],
+    "near_duplicates_count": 6,
+    "near_duplicate_pairs": [
+      [
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_01.png",
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_02.png",
+        0.9688
+      ],
+      [
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_02.png",
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_03.png",
+        0.9531
+      ],
+      [
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_02.png",
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_04.png",
+        0.9375
+      ],
+      [
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_03.png",
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterA_04.png",
+        0.9844
+      ],
+      [
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_01.png",
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_02.png",
+        0.9375
+      ],
+      [
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_03.png",
+        "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters\\clusterB_04.png",
+        0.9844
+      ]
+    ],
+    "lighting_consistency": {
+      "contract_version": "1.0.0",
+      "mean_luminance_variance": 3012.96,
+      "color_temp_variance": 0.1152,
+      "is_consistent": false,
+      "outlier_image_ids": []
+    },
+    "connectivity_graph": {
+      "contract_version": "1.0.0",
+      "total_images": 8,
+      "connected_pairs_count": 6,
+      "covisibility_density": 0.2143,
+      "clusters": [
+        {
+          "contract_version": "1.0.0",
+          "cluster_id": 0,
+          "image_ids": [
+            "frame_001_clusterA_01",
+            "frame_003_clusterA_03",
+            "frame_002_clusterA_02",
+            "frame_004_clusterA_04"
+          ],
+          "is_largest_component": true
+        },
+        {
+          "contract_version": "1.0.0",
+          "cluster_id": 1,
+          "image_ids": [
+            "frame_005_clusterB_01"
+          ],
+          "is_largest_component": false
+        },
+        {
+          "contract_version": "1.0.0",
+          "cluster_id": 2,
+          "image_ids": [
+            "frame_006_clusterB_02"
+          ],
+          "is_largest_component": false
+        },
+        {
+          "contract_version": "1.0.0",
+          "cluster_id": 3,
+          "image_ids": [
+            "frame_007_clusterB_03"
+          ],
+          "is_largest_component": false
+        },
+        {
+          "contract_version": "1.0.0",
+          "cluster_id": 4,
+          "image_ids": [
+            "frame_008_clusterB_04"
+          ],
+          "is_largest_component": false
+        }
+      ],
+      "largest_component_size": 4,
+      "isolated_image_ids": [
+        "frame_005_clusterB_01",
+        "frame_006_clusterB_02",
+        "frame_007_clusterB_03",
+        "frame_008_clusterB_04"
+      ],
+      "has_multiple_clusters": true
+    }
+  },
+  "guidance": {
+    "contract_version": "1.0.0",
+    "profile": "standard",
+    "target_object_label": "Fragmented Pattern Collection",
+    "detected_category": "unknown_open_vocabulary",
+    "recommended_min_photos": 32,
+    "recommended_max_photos": 48,
+    "recommended_elevation_rings": 2,
+    "material_advice": [
+      "Standard diffuse material: Maintain uniform, shadow-free illumination across all camera viewpoints."
+    ],
+    "thin_component_advice": [
+      "Maintain high depth of field so all foreground elements remain in sharp focus."
+    ],
+    "aperture_cavity_advice": [
+      "Ensure exterior convex boundaries have unobstructed camera line-of-sight."
+    ],
+    "video_capture_advice": [
+      "Video / turntable: Orbit at constant slow velocity (60-90s per complete 360-degree rotation).",
+      "Camera settings: Lock auto-exposure, lock auto-focus, lock white balance, and set shutter speed >= 1/120s to eliminate motion blur."
+    ],
+    "metric_scale_advice": "Place a millimeter ruler, calibrated scale bar, or ArUco/AprilTag fiducial marker adjacent to the object without occluding object boundaries to ensure exact metric dimensional scaling.",
+    "recommendations": [
+      {
+        "contract_version": "1.0.0",
+        "step_number": 1,
+        "title": "Lower Horizon Ring (15 deg)",
+        "instruction": "Capture 16 to 24 photographs in a complete 360-degree orbit at 15-degree elevation around Fragmented Pattern Collection.",
+        "target_viewpoint": "orbit_15_deg",
+        "target_component": null,
+        "is_mandatory": true,
+        "example_good_uri": null,
+        "example_bad_uri": null
+      },
+      {
+        "contract_version": "1.0.0",
+        "step_number": 2,
+        "title": "Upper Elevation Ring (45 deg)",
+        "instruction": "Capture 16 to 24 photographs in a complete 360-degree orbit at 45-degree elevation ensuring 70%+ overlap with the lower ring.",
+        "target_viewpoint": "orbit_45_deg",
+        "target_component": null,
+        "is_mandatory": true,
+        "example_good_uri": null,
+        "example_bad_uri": null
+      },
+      {
+        "contract_version": "1.0.0",
+        "step_number": 3,
+        "title": "Overhead Nadir Coverage",
+        "instruction": "Capture 4 to 6 overhead photographs looking directly down onto Fragmented Pattern Collection.",
+        "target_viewpoint": "nadir_overhead",
+        "target_component": null,
+        "is_mandatory": false,
+        "example_good_uri": null,
+        "example_bad_uri": null
+      }
+    ],
+    "coverage_guideline_disclaimer": "Recommended image counts and orbital ring patterns are operational capture guidelines and do not constitute guaranteed 3D reconstruction accuracy."
+  },
+  "readiness": {
+    "contract_version": "1.0.0",
+    "readiness_status": "NEEDS_ADDITIONAL_EVIDENCE",
+    "recommended_mode": "UNSUPPORTED",
+    "is_single_view_feasible": true,
+    "is_photogrammetry_feasible": false,
+    "is_hybrid_feasible": false,
+    "readiness_reasons": [],
+    "blockers": [
+      "Severe covisibility fragmentation: evidence splits into 5 disjoint clusters with largest cluster containing only 4/8 images (50.0%)."
+    ],
+    "actionable_user_steps": [
+      "Capture transitional bridging photographs between disjoint camera viewpoint clusters.",
+      "Ensure each photograph shares at least 60-70% visual area with adjacent photographs."
+    ],
+    "estimated_photogrammetry_registration_rate": 0.471
+  }
+}

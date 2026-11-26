@@ -1,0 +1,29 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "evidence_id": "ev_0001_chair",
+    "is_valid_format": true,
+    "resolution_width": 512,
+    "resolution_height": 512,
+    "sharpness_score": 1.0,
+    "contrast_score": 0.7341,
+    "has_motion_blur": false,
+    "has_overexposure": false,
+    "has_underexposure": true,
+    "shadow_clipping_ratio": 0.7602,
+    "highlight_clipping_ratio": 0.0004,
+    "foreground_occupancy_ratio": 0.1473,
+    "quality_rating": "ACCEPTABLE",
+    "is_duplicate": false,
+    "duplicate_of_id": null,
+    "reconstruction_feasibility": 0.3423,
+    "issues": [
+      "Underexposure detected (mean luminance 0.13, shadow clipping 76.0%).",
+      "Object occupies only 14.7% of frame area (low resolution utilization)."
+    ],
+    "actionable_remedies": [
+      "Increase scene illumination or exposure time to avoid crushed shadow details.",
+      "Move camera closer to the object so it fills 40% to 75% of the frame."
+    ]
+  }
+]

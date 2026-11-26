@@ -1,0 +1,100 @@
+[
+  {
+    "contract_version": "1.0.0",
+    "evidence_id": "ev_0001_WFL2403-Dimension_9504d74f-6a37-4f3c-ab87-4932d8f5ab4c",
+    "is_valid_format": true,
+    "resolution_width": 1024,
+    "resolution_height": 1024,
+    "sharpness_score": 0.61,
+    "contrast_score": 0.941,
+    "has_motion_blur": false,
+    "has_overexposure": true,
+    "has_underexposure": false,
+    "shadow_clipping_ratio": 0.001,
+    "highlight_clipping_ratio": 0.7206,
+    "foreground_occupancy_ratio": 0.2664,
+    "quality_rating": "ACCEPTABLE",
+    "is_duplicate": false,
+    "duplicate_of_id": null,
+    "reconstruction_feasibility": 0.3209,
+    "issues": [
+      "Overexposure detected (mean luminance 0.80, highlight clipping 72.1%)."
+    ],
+    "actionable_remedies": [
+      "Diffuse direct lighting or reduce camera exposure to avoid blown specular highlights."
+    ]
+  },
+  {
+    "contract_version": "1.0.0",
+    "evidence_id": "ev_0002_images (3)",
+    "is_valid_format": true,
+    "resolution_width": 225,
+    "resolution_height": 225,
+    "sharpness_score": 0.9394,
+    "contrast_score": 0.6084,
+    "has_motion_blur": false,
+    "has_overexposure": false,
+    "has_underexposure": false,
+    "shadow_clipping_ratio": 0.0004,
+    "highlight_clipping_ratio": 0.0021,
+    "foreground_occupancy_ratio": 0.4383,
+    "quality_rating": "EXCELLENT",
+    "is_duplicate": false,
+    "duplicate_of_id": null,
+    "reconstruction_feasibility": 0.877,
+    "issues": [],
+    "actionable_remedies": []
+  },
+  {
+    "contract_version": "1.0.0",
+    "evidence_id": "ev_0003_images (4)",
+    "is_valid_format": true,
+    "resolution_width": 225,
+    "resolution_height": 225,
+    "sharpness_score": 1.0,
+    "contrast_score": 0.897,
+    "has_motion_blur": false,
+    "has_overexposure": true,
+    "has_underexposure": false,
+    "shadow_clipping_ratio": 0.0003,
+    "highlight_clipping_ratio": 0.724,
+    "foreground_occupancy_ratio": 0.245,
+    "quality_rating": "ACCEPTABLE",
+    "is_duplicate": false,
+    "duplicate_of_id": null,
+    "reconstruction_feasibility": 0.3911,
+    "issues": [
+      "Overexposure detected (mean luminance 0.82, highlight clipping 72.4%)."
+    ],
+    "actionable_remedies": [
+      "Diffuse direct lighting or reduce camera exposure to avoid blown specular highlights."
+    ]
+  },
+  {
+    "contract_version": "1.0.0",
+    "evidence_id": "ev_0004_images",
+    "is_valid_format": true,
+    "resolution_width": 225,
+    "resolution_height": 225,
+    "sharpness_score": 1.0,
+    "contrast_score": 0.5901,
+    "has_motion_blur": false,
+    "has_overexposure": true,
+    "has_underexposure": false,
+    "shadow_clipping_ratio": 0.0003,
+    "highlight_clipping_ratio": 0.0023,
+    "foreground_occupancy_ratio": 0.1,
+    "quality_rating": "ACCEPTABLE",
+    "is_duplicate": false,
+    "duplicate_of_id": null,
+    "reconstruction_feasibility": 0.5727,
+    "issues": [
+      "Overexposure detected (mean luminance 0.89, highlight clipping 0.2%).",
+      "Object occupies only 10.0% of frame area (low resolution utilization)."
+    ],
+    "actionable_remedies": [
+      "Diffuse direct lighting or reduce camera exposure to avoid blown specular highlights.",
+      "Move camera closer to the object so it fills 40% to 75% of the frame."
+    ]
+  }
+]

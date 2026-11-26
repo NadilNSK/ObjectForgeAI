@@ -1,0 +1,17 @@
+{
+  "contract_version": "1.0.0",
+  "readiness_status": "NEEDS_ADDITIONAL_EVIDENCE",
+  "recommended_mode": "UNSUPPORTED",
+  "is_single_view_feasible": true,
+  "is_photogrammetry_feasible": false,
+  "is_hybrid_feasible": false,
+  "readiness_reasons": [],
+  "blockers": [
+    "Severe covisibility fragmentation: evidence splits into 5 disjoint clusters with largest cluster containing only 4/8 images (50.0%)."
+  ],
+  "actionable_user_steps": [
+    "Capture transitional bridging photographs between disjoint camera viewpoint clusters.",
+    "Ensure each photograph shares at least 60-70% visual area with adjacent photographs."
+  ],
+  "estimated_photogrammetry_registration_rate": 0.471
+}

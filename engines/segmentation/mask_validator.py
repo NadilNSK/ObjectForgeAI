@@ -143,6 +143,37 @@ class MaskValidator:
 
         return round(iou, 4), round(dice, 4), round(boundary_f, 4)
 
+    @classmethod
+    def evaluate_all_metrics(cls, pred_binary: np.ndarray, gt_binary: np.ndarray) -> Dict[str, float]:
+        """
+        Computes comprehensive metrics: IoU, Dice, Boundary F1, Precision, and Recall.
+        """
+        pred_bin = MaskProcessor.ensure_binary(pred_binary)
+        gt_bin = MaskProcessor.ensure_binary(gt_binary)
+        if gt_bin.shape[:2] != pred_bin.shape[:2]:
+            gt_bin = cv2.resize(gt_bin, (pred_bin.shape[1], pred_bin.shape[0]), interpolation=cv2.INTER_NEAREST)
+
+        iou, dice, boundary_f = cls.compute_overlap_metrics(pred_bin, gt_bin)
+        pred_fg = pred_bin > 0
+        gt_fg = gt_bin > 0
+        tp = int(np.count_nonzero(np.logical_and(pred_fg, gt_fg)))
+        pred_cnt = int(np.count_nonzero(pred_fg))
+        gt_cnt = int(np.count_nonzero(gt_fg))
+
+        if pred_cnt == 0 and gt_cnt == 0:
+            precision, recall = 1.0, 1.0
+        else:
+            precision = float(tp / max(1, pred_cnt)) if pred_cnt > 0 else 0.0
+            recall = float(tp / max(1, gt_cnt)) if gt_cnt > 0 else 0.0
+
+        return {
+            "iou": round(iou, 4),
+            "dice": round(dice, 4),
+            "boundary_f1": round(boundary_f, 4),
+            "precision": round(precision, 4),
+            "recall": round(recall, 4),
+        }
+
     @staticmethod
     def _compute_boundary_f_score(pred_mask: np.ndarray, gt_mask: np.ndarray, tolerance_px: int = 2) -> float:
         """

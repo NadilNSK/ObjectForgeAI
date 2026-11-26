@@ -1,0 +1,60 @@
+{
+  "contract_version": "1.0.0",
+  "total_files_inspected": 3,
+  "valid_files_count": 3,
+  "corrupted_files_count": 0,
+  "rejected_files_count": 0,
+  "items": [
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0001",
+      "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\defects\\clean_reference.png",
+      "is_valid": true,
+      "file_format": "png",
+      "file_size_bytes": 6095,
+      "width": 256,
+      "height": 256,
+      "channels": 3,
+      "orientation_exif": null,
+      "is_corrupted": false,
+      "is_video": false,
+      "video_metadata": null,
+      "exceeds_limits": false,
+      "warnings": []
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0002",
+      "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\defects\\severe_blur.png",
+      "is_valid": true,
+      "file_format": "png",
+      "file_size_bytes": 51652,
+      "width": 256,
+      "height": 256,
+      "channels": 3,
+      "orientation_exif": null,
+      "is_corrupted": false,
+      "is_video": false,
+      "video_metadata": null,
+      "exceeds_limits": false,
+      "warnings": []
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "ev_0003",
+      "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\defects\\severe_underexposure.png",
+      "is_valid": true,
+      "file_format": "png",
+      "file_size_bytes": 5371,
+      "width": 256,
+      "height": 256,
+      "channels": 3,
+      "orientation_exif": null,
+      "is_corrupted": false,
+      "is_video": false,
+      "video_metadata": null,
+      "exceeds_limits": false,
+      "warnings": []
+    }
+  ]
+}

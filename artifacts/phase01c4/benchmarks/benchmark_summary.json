@@ -1,0 +1,424 @@
+{
+  "timestamp": "2026-11-26T13:45:51.551988+00:00",
+  "total_cases": 8,
+  "suite_elapsed_seconds": 1.39,
+  "device": "cpu",
+  "results": [
+    {
+      "case_id": "TC01_flashlight_multiview",
+      "title": "Tactical Flashlight Multi-View",
+      "input_path": "D:\\My Projects\\ObjectForgeAI\\datasets\\custom\\flashlight",
+      "target_label": "Tactical Flashlight",
+      "profile": "standard",
+      "latency_ms": 454.3,
+      "ingestion": {
+        "total_inspected": 4,
+        "valid_usable": 4,
+        "corrupted": 0,
+        "rejected_limits": 0
+      },
+      "quality": {
+        "audited_frames": 4,
+        "avg_sharpness": 0.8873,
+        "avg_contrast": 0.7591,
+        "avg_feasibility": 0.5404,
+        "blur_frames": 0,
+        "underexposure_frames": 0,
+        "overexposure_frames": 3
+      },
+      "multi_image": {
+        "exact_duplicates": 0,
+        "near_duplicates": 0,
+        "verified_edges": 1,
+        "covisibility_density": 0.1667,
+        "clusters_count": 3,
+        "largest_cluster_size": 2,
+        "has_graph_visualization": true
+      },
+      "guidance": {
+        "recommended_min_photos": 32,
+        "recommended_max_photos": 48,
+        "recommended_rings": 2,
+        "material_advice_count": 1,
+        "thin_advice_count": 1,
+        "cavity_advice_count": 1,
+        "sequential_steps_count": 3
+      },
+      "readiness": {
+        "status": "APPROXIMATE_GENERATION_ONLY",
+        "recommended_mode": "SINGLE_VIEW_NEURAL",
+        "is_single_view_feasible": true,
+        "is_photogrammetry_feasible": false,
+        "is_hybrid_feasible": false,
+        "est_registration_rate": 0.0,
+        "blockers_count": 0,
+        "actionable_steps_count": 1
+      },
+      "artifacts_dir": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\benchmarks\\TC01_flashlight_multiview"
+    },
+    {
+      "case_id": "TC02_chair_singleview",
+      "title": "Studio Chair Single-View",
+      "input_path": "D:\\My Projects\\ObjectForgeAI\\datasets\\sample_inputs\\chair.png",
+      "target_label": "Armchair",
+      "profile": "quick",
+      "latency_ms": 18.7,
+      "ingestion": {
+        "total_inspected": 1,
+        "valid_usable": 1,
+        "corrupted": 0,
+        "rejected_limits": 0
+      },
+      "quality": {
+        "audited_frames": 1,
+        "avg_sharpness": 1.0,
+        "avg_contrast": 0.7341,
+        "avg_feasibility": 0.3423,
+        "blur_frames": 0,
+        "underexposure_frames": 1,
+        "overexposure_frames": 0
+      },
+      "multi_image": {
+        "exact_duplicates": 0,
+        "near_duplicates": 0,
+        "verified_edges": 0,
+        "covisibility_density": 0.0,
+        "clusters_count": 1,
+        "largest_cluster_size": 1,
+        "has_graph_visualization": false
+      },
+      "guidance": {
+        "recommended_min_photos": 16,
+        "recommended_max_photos": 24,
+        "recommended_rings": 1,
+        "material_advice_count": 1,
+        "thin_advice_count": 1,
+        "cavity_advice_count": 1,
+        "sequential_steps_count": 2
+      },
+      "readiness": {
+        "status": "APPROXIMATE_GENERATION_ONLY",
+        "recommended_mode": "SINGLE_VIEW_NEURAL",
+        "is_single_view_feasible": true,
+        "is_photogrammetry_feasible": false,
+        "is_hybrid_feasible": false,
+        "est_registration_rate": 0.0,
+        "blockers_count": 0,
+        "actionable_steps_count": 1
+      },
+      "artifacts_dir": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\benchmarks\\TC02_chair_singleview"
+    },
+    {
+      "case_id": "TC03_teapot_singleview",
+      "title": "Ceramic Teapot Single-View",
+      "input_path": "D:\\My Projects\\ObjectForgeAI\\datasets\\sample_inputs\\teapot.png",
+      "target_label": "Ceramic Teapot",
+      "profile": "quick",
+      "latency_ms": 52.87,
+      "ingestion": {
+        "total_inspected": 1,
+        "valid_usable": 1,
+        "corrupted": 0,
+        "rejected_limits": 0
+      },
+      "quality": {
+        "audited_frames": 1,
+        "avg_sharpness": 0.2587,
+        "avg_contrast": 0.2395,
+        "avg_feasibility": 0.4502,
+        "blur_frames": 1,
+        "underexposure_frames": 0,
+        "overexposure_frames": 0
+      },
+      "multi_image": {
+        "exact_duplicates": 0,
+        "near_duplicates": 0,
+        "verified_edges": 0,
+        "covisibility_density": 0.0,
+        "clusters_count": 1,
+        "largest_cluster_size": 1,
+        "has_graph_visualization": false
+      },
+      "guidance": {
+        "recommended_min_photos": 16,
+        "recommended_max_photos": 24,
+        "recommended_rings": 1,
+        "material_advice_count": 1,
+        "thin_advice_count": 1,
+        "cavity_advice_count": 1,
+        "sequential_steps_count": 2
+      },
+      "readiness": {
+        "status": "APPROXIMATE_GENERATION_ONLY",
+        "recommended_mode": "SINGLE_VIEW_NEURAL",
+        "is_single_view_feasible": true,
+        "is_photogrammetry_feasible": false,
+        "is_hybrid_feasible": false,
+        "est_registration_rate": 0.0,
+        "blockers_count": 0,
+        "actionable_steps_count": 1
+      },
+      "artifacts_dir": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\benchmarks\\TC03_teapot_singleview"
+    },
+    {
+      "case_id": "TC04_robot_singleview",
+      "title": "Mechanical Robot Single-View",
+      "input_path": "D:\\My Projects\\ObjectForgeAI\\datasets\\sample_inputs\\robot.png",
+      "target_label": "Mechanical Robot",
+      "profile": "professional",
+      "latency_ms": 24.39,
+      "ingestion": {
+        "total_inspected": 1,
+        "valid_usable": 1,
+        "corrupted": 0,
+        "rejected_limits": 0
+      },
+      "quality": {
+        "audited_frames": 1,
+        "avg_sharpness": 1.0,
+        "avg_contrast": 1.0,
+        "avg_feasibility": 0.4087,
+        "blur_frames": 0,
+        "underexposure_frames": 1,
+        "overexposure_frames": 0
+      },
+      "multi_image": {
+        "exact_duplicates": 0,
+        "near_duplicates": 0,
+        "verified_edges": 0,
+        "covisibility_density": 0.0,
+        "clusters_count": 1,
+        "largest_cluster_size": 1,
+        "has_graph_visualization": false
+      },
+      "guidance": {
+        "recommended_min_photos": 60,
+        "recommended_max_photos": 100,
+        "recommended_rings": 3,
+        "material_advice_count": 1,
+        "thin_advice_count": 1,
+        "cavity_advice_count": 1,
+        "sequential_steps_count": 5
+      },
+      "readiness": {
+        "status": "APPROXIMATE_GENERATION_ONLY",
+        "recommended_mode": "SINGLE_VIEW_NEURAL",
+        "is_single_view_feasible": true,
+        "is_photogrammetry_feasible": false,
+        "is_hybrid_feasible": false,
+        "est_registration_rate": 0.0,
+        "blockers_count": 0,
+        "actionable_steps_count": 1
+      },
+      "artifacts_dir": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\benchmarks\\TC04_robot_singleview"
+    },
+    {
+      "case_id": "TC05_duplicates_detection",
+      "title": "Exact & Near Duplicates Detection",
+      "input_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\duplicates",
+      "target_label": "Geometric Pattern",
+      "profile": "standard",
+      "latency_ms": 211.88,
+      "ingestion": {
+        "total_inspected": 4,
+        "valid_usable": 4,
+        "corrupted": 0,
+        "rejected_limits": 0
+      },
+      "quality": {
+        "audited_frames": 4,
+        "avg_sharpness": 1.0,
+        "avg_contrast": 0.6554,
+        "avg_feasibility": 0.9154,
+        "blur_frames": 0,
+        "underexposure_frames": 0,
+        "overexposure_frames": 0
+      },
+      "multi_image": {
+        "exact_duplicates": 2,
+        "near_duplicates": 3,
+        "verified_edges": 0,
+        "covisibility_density": 0.0,
+        "clusters_count": 4,
+        "largest_cluster_size": 1,
+        "has_graph_visualization": true
+      },
+      "guidance": {
+        "recommended_min_photos": 32,
+        "recommended_max_photos": 48,
+        "recommended_rings": 2,
+        "material_advice_count": 1,
+        "thin_advice_count": 1,
+        "cavity_advice_count": 1,
+        "sequential_steps_count": 3
+      },
+      "readiness": {
+        "status": "APPROXIMATE_GENERATION_ONLY",
+        "recommended_mode": "SINGLE_VIEW_NEURAL",
+        "is_single_view_feasible": true,
+        "is_photogrammetry_feasible": false,
+        "is_hybrid_feasible": false,
+        "est_registration_rate": 0.0,
+        "blockers_count": 0,
+        "actionable_steps_count": 1
+      },
+      "artifacts_dir": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\benchmarks\\TC05_duplicates_detection"
+    },
+    {
+      "case_id": "TC06_disconnected_clusters",
+      "title": "Disconnected Covisibility Subgraphs",
+      "input_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\disconnected_clusters",
+      "target_label": "Fragmented Pattern Collection",
+      "profile": "standard",
+      "latency_ms": 374.02,
+      "ingestion": {
+        "total_inspected": 8,
+        "valid_usable": 8,
+        "corrupted": 0,
+        "rejected_limits": 0
+      },
+      "quality": {
+        "audited_frames": 8,
+        "avg_sharpness": 1.0,
+        "avg_contrast": 0.5677,
+        "avg_feasibility": 0.6068,
+        "blur_frames": 0,
+        "underexposure_frames": 4,
+        "overexposure_frames": 0
+      },
+      "multi_image": {
+        "exact_duplicates": 0,
+        "near_duplicates": 6,
+        "verified_edges": 6,
+        "covisibility_density": 0.2143,
+        "clusters_count": 5,
+        "largest_cluster_size": 4,
+        "has_graph_visualization": true
+      },
+      "guidance": {
+        "recommended_min_photos": 32,
+        "recommended_max_photos": 48,
+        "recommended_rings": 2,
+        "material_advice_count": 1,
+        "thin_advice_count": 1,
+        "cavity_advice_count": 1,
+        "sequential_steps_count": 3
+      },
+      "readiness": {
+        "status": "NEEDS_ADDITIONAL_EVIDENCE",
+        "recommended_mode": "UNSUPPORTED",
+        "is_single_view_feasible": true,
+        "is_photogrammetry_feasible": false,
+        "is_hybrid_feasible": false,
+        "est_registration_rate": 0.471,
+        "blockers_count": 1,
+        "actionable_steps_count": 2
+      },
+      "artifacts_dir": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\benchmarks\\TC06_disconnected_clusters"
+    },
+    {
+      "case_id": "TC07_corrupted_ingestion",
+      "title": "Corrupted & Invalid Format Ingestion",
+      "input_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\corrupted_ingestion",
+      "target_label": "Corrupted Stream Test",
+      "profile": "quick",
+      "latency_ms": 63.53,
+      "ingestion": {
+        "total_inspected": 3,
+        "valid_usable": 1,
+        "corrupted": 2,
+        "rejected_limits": 0
+      },
+      "quality": {
+        "audited_frames": 1,
+        "avg_sharpness": 1.0,
+        "avg_contrast": 0.6554,
+        "avg_feasibility": 0.9154,
+        "blur_frames": 0,
+        "underexposure_frames": 0,
+        "overexposure_frames": 0
+      },
+      "multi_image": {
+        "exact_duplicates": 0,
+        "near_duplicates": 0,
+        "verified_edges": 0,
+        "covisibility_density": 0.0,
+        "clusters_count": 1,
+        "largest_cluster_size": 1,
+        "has_graph_visualization": false
+      },
+      "guidance": {
+        "recommended_min_photos": 16,
+        "recommended_max_photos": 24,
+        "recommended_rings": 1,
+        "material_advice_count": 1,
+        "thin_advice_count": 1,
+        "cavity_advice_count": 1,
+        "sequential_steps_count": 2
+      },
+      "readiness": {
+        "status": "APPROXIMATE_GENERATION_ONLY",
+        "recommended_mode": "SINGLE_VIEW_NEURAL",
+        "is_single_view_feasible": true,
+        "is_photogrammetry_feasible": false,
+        "is_hybrid_feasible": false,
+        "est_registration_rate": 0.0,
+        "blockers_count": 0,
+        "actionable_steps_count": 1
+      },
+      "artifacts_dir": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\benchmarks\\TC07_corrupted_ingestion"
+    },
+    {
+      "case_id": "TC08_blur_and_defects",
+      "title": "Motion Blur & Exposure Clipping Defects",
+      "input_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\fixtures\\defects",
+      "target_label": "Defective Test Set",
+      "profile": "standard",
+      "latency_ms": 187.43,
+      "ingestion": {
+        "total_inspected": 3,
+        "valid_usable": 3,
+        "corrupted": 0,
+        "rejected_limits": 0
+      },
+      "quality": {
+        "audited_frames": 3,
+        "avg_sharpness": 0.3694,
+        "avg_contrast": 0.3166,
+        "avg_feasibility": 0.4125,
+        "blur_frames": 2,
+        "underexposure_frames": 1,
+        "overexposure_frames": 0
+      },
+      "multi_image": {
+        "exact_duplicates": 0,
+        "near_duplicates": 2,
+        "verified_edges": 1,
+        "covisibility_density": 0.3333,
+        "clusters_count": 2,
+        "largest_cluster_size": 2,
+        "has_graph_visualization": true
+      },
+      "guidance": {
+        "recommended_min_photos": 32,
+        "recommended_max_photos": 48,
+        "recommended_rings": 2,
+        "material_advice_count": 1,
+        "thin_advice_count": 1,
+        "cavity_advice_count": 1,
+        "sequential_steps_count": 3
+      },
+      "readiness": {
+        "status": "APPROXIMATE_GENERATION_ONLY",
+        "recommended_mode": "SINGLE_VIEW_NEURAL",
+        "is_single_view_feasible": true,
+        "is_photogrammetry_feasible": false,
+        "is_hybrid_feasible": false,
+        "est_registration_rate": 0.0,
+        "blockers_count": 0,
+        "actionable_steps_count": 2
+      },
+      "artifacts_dir": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c4\\benchmarks\\TC08_blur_and_defects"
+    }
+  ]
+}
