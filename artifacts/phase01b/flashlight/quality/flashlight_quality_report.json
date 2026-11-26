@@ -1,0 +1,35 @@
+{
+  "run_id": "flashlight",
+  "mesh_path": "artifacts\\phase01b\\flashlight\\model.glb",
+  "original_image_path": "datasets\\custom\\flashlight\\images (4).jpg",
+  "preprocessed_image_path": "artifacts\\phase01b\\flashlight\\processed_input.png",
+  "structural_metrics": {
+    "vertex_count": 7670,
+    "face_count": 15340,
+    "is_watertight": true,
+    "euler_number": 0,
+    "bounding_box_extents": [
+      0.6704329252243042,
+      0.9262110888957977,
+      0.3860889673233032
+    ],
+    "surface_area": 1.0036981179458495,
+    "volume": 0.053764043343809,
+    "component_count": 1,
+    "bbox_volume": 0.2397
+  },
+  "quality_metrics": {
+    "main_component_face_ratio": 1.0,
+    "disconnected_island_count": 0,
+    "silhouette_iou": 1.0,
+    "silhouette_precision": 1.0,
+    "silhouette_recall": 1.0
+  },
+  "quality_rating": "EXCELLENT",
+  "artifacts": {
+    "comparison_sheet": "artifacts\\phase01b\\flashlight\\quality\\flashlight_comparison_sheet.png"
+  },
+  "assessment_notes": [
+    "Strong silhouette correspondence and plausible geometry."
+  ]
+}

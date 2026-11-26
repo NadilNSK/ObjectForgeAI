@@ -1,0 +1,38 @@
+{
+  "engine": "triposr_v1",
+  "input_image": "D:\\My Projects\\ObjectForgeAI\\datasets\\custom\\flashlight\\images (4).jpg",
+  "profile": "FAST_LOW_VRAM",
+  "requested_backend": "auto",
+  "actual_backend": "cpu",
+  "chunk_size": 4096,
+  "mc_resolution": 128,
+  "threshold_used": 25.0,
+  "density_range": [
+    0.0,
+    22997.1191
+  ],
+  "raw_vertices": 7736,
+  "raw_faces": 15444,
+  "vertices": 7670,
+  "faces": 15340,
+  "appearance_type": "vertex_color",
+  "glb_size_bytes": 307784,
+  "artifacts": {
+    "primary_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\flashlight\\model.glb",
+    "raw_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\flashlight\\model_raw.glb",
+    "secondary_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\flashlight\\model.obj",
+    "processed_input": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\flashlight\\processed_input.png",
+    "mask_image": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\flashlight\\foreground_mask.png"
+  },
+  "device_used": "cpu",
+  "metrics": {
+    "model_load_s": 8.74,
+    "preprocess_s": 0.03,
+    "inference_s": 13.07,
+    "mesh_extract_s": 6.12,
+    "export_s": 0.06,
+    "total_s": 28.13,
+    "peak_gpu_mb": 0.0,
+    "peak_ram_mb": 2694.32
+  }
+}

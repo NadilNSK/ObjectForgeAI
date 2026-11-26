@@ -1,0 +1,38 @@
+{
+  "engine": "triposr_v1",
+  "input_image": "D:\\My Projects\\ObjectForgeAI\\datasets\\sample_inputs\\teapot.png",
+  "profile": "BALANCED",
+  "requested_backend": "auto",
+  "actual_backend": "cpu",
+  "chunk_size": 8192,
+  "mc_resolution": 256,
+  "threshold_used": 25.0,
+  "density_range": [
+    0.0,
+    7967.1626
+  ],
+  "raw_vertices": 39124,
+  "raw_faces": 78244,
+  "vertices": 9999,
+  "faces": 19998,
+  "appearance_type": "vertex_color",
+  "glb_size_bytes": 400944,
+  "artifacts": {
+    "primary_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\teapot_remediated\\model.glb",
+    "raw_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\teapot_remediated\\model_raw.glb",
+    "secondary_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\teapot_remediated\\model.obj",
+    "processed_input": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\teapot_remediated\\processed_input.png",
+    "mask_image": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\teapot_remediated\\foreground_mask.png"
+  },
+  "device_used": "cpu",
+  "metrics": {
+    "model_load_s": 9.27,
+    "preprocess_s": 0.19,
+    "inference_s": 12.66,
+    "mesh_extract_s": 38.46,
+    "export_s": 0.07,
+    "total_s": 61.3,
+    "peak_gpu_mb": 0.0,
+    "peak_ram_mb": 4033.62
+  }
+}

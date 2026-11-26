@@ -1,0 +1,173 @@
+"""
+scripts/evaluate_quality.py
+
+Reconstruction Quality Evaluator for ObjectForge AI.
+Evaluates 2D-3D silhouette consistency, silhouette IoU, shape completeness,
+geometric plausibility, and surface artifact density.
+Separates structural topology integrity from semantic reconstruction fidelity.
+"""
+
+import sys
+import json
+import argparse
+from pathlib import Path
+from typing import Dict, Optional, Tuple, Any
+
+import numpy as np
+import trimesh
+from PIL import Image
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+try:
+    from scripts.render_views import render_mesh_view, create_comparison_sheet
+except ImportError:
+    from render_views import render_mesh_view, create_comparison_sheet
+
+
+def evaluate_reconstruction_quality(
+    mesh_path: Path,
+    original_image_path: Path,
+    preprocessed_image_path: Optional[Path],
+    output_dir: Path,
+    run_id: str = "run"
+) -> Dict[str, Any]:
+    """
+    Performs visual and silhouette reconstruction quality assessment.
+    """
+    output_dir.mkdir(parents=True, exist_ok=True)
+    mesh = trimesh.load(str(mesh_path), force="mesh")
+
+    report: Dict[str, Any] = {
+        "run_id": run_id,
+        "mesh_path": str(mesh_path),
+        "original_image_path": str(original_image_path),
+        "preprocessed_image_path": str(preprocessed_image_path) if preprocessed_image_path else None,
+        "structural_metrics": {
+            "vertex_count": len(mesh.vertices),
+            "face_count": len(mesh.faces),
+            "is_watertight": bool(mesh.is_watertight),
+            "euler_number": int(mesh.euler_number),
+            "bounding_box_extents": [float(x) for x in mesh.extents],
+            "surface_area": float(mesh.area),
+            "volume": float(mesh.volume) if mesh.is_watertight else -1.0,
+        },
+        "quality_metrics": {},
+        "quality_rating": "UNKNOWN",
+        "artifacts": {},
+        "assessment_notes": []
+    }
+
+    # 1. Component fragmentation analysis
+    if len(mesh.vertices) < 250000:
+        components = mesh.split(only_watertight=False)
+        report["structural_metrics"]["component_count"] = len(components)
+        if len(components) > 1:
+            comp_sizes = sorted([len(c.faces) for c in components], reverse=True)
+            main_ratio = comp_sizes[0] / max(1, len(mesh.faces))
+            report["quality_metrics"]["main_component_face_ratio"] = float(round(main_ratio, 4))
+            report["quality_metrics"]["disconnected_island_count"] = len(components) - 1
+            if main_ratio < 0.70:
+                report["assessment_notes"].append(
+                    f"Severe geometry fragmentation: main component contains only {main_ratio*100:.1f}% of faces."
+                )
+        else:
+            report["quality_metrics"]["main_component_face_ratio"] = 1.0
+            report["quality_metrics"]["disconnected_island_count"] = 0
+    else:
+        report["structural_metrics"]["component_count"] = -1
+        report["assessment_notes"].append("Massive mesh: skipped exhaustive graph split.")
+
+    # 2. Silhouette Consistency (Front View vs Preprocessed Foreground)
+    front_render = render_mesh_view(mesh, elev=0, azim=0, style="solid", resolution=256)
+    front_np = np.array(front_render)
+    mesh_mask = (front_np < 200).any(axis=2)  # Non-background pixels
+
+    silhouette_iou = 0.0
+    precision = 0.0
+    recall = 0.0
+
+    if preprocessed_image_path and preprocessed_image_path.exists():
+        prep_img = Image.open(preprocessed_image_path).convert("RGBA").resize((256, 256))
+        prep_np = np.array(prep_img)
+        # Foreground mask from alpha channel or non-gray pixels
+        if prep_np.shape[2] == 4:
+            gt_mask = prep_np[:, :, 3] > 128
+        else:
+            gt_mask = np.abs(prep_np[:, :, 0] - prep_np[:, :, 1]) > 10
+
+        intersection = np.logical_and(mesh_mask, gt_mask).sum()
+        union = np.logical_or(mesh_mask, gt_mask).sum()
+        silhouette_iou = float(intersection / max(1, union))
+        precision = float(intersection / max(1, mesh_mask.sum()))
+        recall = float(intersection / max(1, gt_mask.sum()))
+
+        report["quality_metrics"]["silhouette_iou"] = round(silhouette_iou, 4)
+        report["quality_metrics"]["silhouette_precision"] = round(precision, 4)
+        report["quality_metrics"]["silhouette_recall"] = round(recall, 4)
+
+    # 3. Geometric Plausibility & Isoperimetric Density Ratio
+    # Compactness / sphericity ratio: area^3 / volume^2 (or normalized bbox ratio)
+    bbox_volume = float(np.prod(mesh.extents))
+    report["structural_metrics"]["bbox_volume"] = round(bbox_volume, 4)
+
+    # Detect noise-sponge anomalies (very high face count with tiny bbox volume)
+    if len(mesh.faces) > 1000000:
+        report["quality_rating"] = "DEFECTIVE_OVERDENSE"
+        report["assessment_notes"].append(
+            "Excessive polygon explosion: > 1M faces generated by uncalibrated noise isosurface."
+        )
+    elif len(mesh.faces) < 150:
+        report["quality_rating"] = "DEFECTIVE_UNDERDENSE"
+        report["assessment_notes"].append(
+            "Severe geometry collapse: < 150 faces. Major object structures missing."
+        )
+    elif silhouette_iou >= 0.65:
+        report["quality_rating"] = "EXCELLENT"
+        report["assessment_notes"].append("Strong silhouette correspondence and plausible geometry.")
+    elif silhouette_iou >= 0.40:
+        report["quality_rating"] = "ACCEPTABLE"
+        report["assessment_notes"].append("Moderate silhouette correspondence with minor boundary deviations.")
+    else:
+        report["quality_rating"] = "POOR"
+        report["assessment_notes"].append("Low silhouette correlation with input photograph.")
+
+    # 4. Generate comparison sheet
+    comparison_sheet_path = output_dir / f"{run_id}_comparison_sheet.png"
+    create_comparison_sheet(
+        original_img_path=original_image_path,
+        preprocessed_img_path=preprocessed_image_path,
+        mesh_path=mesh_path,
+        output_path=comparison_sheet_path,
+        title=f"Quality Assessment: {run_id} ({report['quality_rating']})"
+    )
+    report["artifacts"]["comparison_sheet"] = str(comparison_sheet_path)
+
+    # Save JSON report
+    json_path = output_dir / f"{run_id}_quality_report.json"
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2)
+    report["artifacts"]["quality_json"] = str(json_path)
+
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Evaluate reconstruction quality")
+    parser.add_argument("--mesh", type=Path, required=True, help="Path to mesh (.glb/.obj)")
+    parser.add_argument("--input", type=Path, required=True, help="Original input image")
+    parser.add_argument("--preprocessed", type=Path, default=None, help="Preprocessed input image")
+    parser.add_argument("--output-dir", type=Path, required=True, help="Output directory")
+    parser.add_argument("--run-id", type=str, default="run", help="Run identifier")
+    args = parser.parse_args()
+
+    res = evaluate_reconstruction_quality(
+        mesh_path=args.mesh,
+        original_image_path=args.input,
+        preprocessed_image_path=args.preprocessed,
+        output_dir=args.output_dir,
+        run_id=args.run_id
+    )
+    print(f"Quality Evaluation [{res['quality_rating']}]: Report saved to {args.output_dir}")

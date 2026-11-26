@@ -1,0 +1,32 @@
+{
+  "run_id": "test_underdense",
+  "mesh_path": "artifacts\\phase01b\\quality_reports\\test_underdense.glb",
+  "original_image_path": "datasets\\sample_inputs\\chair.png",
+  "preprocessed_image_path": null,
+  "structural_metrics": {
+    "vertex_count": 12,
+    "face_count": 20,
+    "is_watertight": true,
+    "euler_number": 2,
+    "bounding_box_extents": [
+      1.7013015747070312,
+      1.7013015747070312,
+      1.7013015747070312
+    ],
+    "surface_area": 9.574540785635556,
+    "volume": 2.5361504726624067,
+    "component_count": 1,
+    "bbox_volume": 4.9243
+  },
+  "quality_metrics": {
+    "main_component_face_ratio": 1.0,
+    "disconnected_island_count": 0
+  },
+  "quality_rating": "DEFECTIVE_UNDERDENSE",
+  "artifacts": {
+    "comparison_sheet": "artifacts\\phase01b\\quality_reports\\test_underdense_report\\test_underdense_comparison_sheet.png"
+  },
+  "assessment_notes": [
+    "Severe geometry collapse: < 150 faces. Major object structures missing."
+  ]
+}

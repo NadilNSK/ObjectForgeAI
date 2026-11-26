@@ -81,6 +81,11 @@ class TripoSREngineAdapter(BaseReconstructionEngine):
             recommended_vram_mb=4096,
             supports_cpu_fallback=True,
             requires_cuda=False,
+            supports_gpu=bool(torch.cuda.is_available()),
+            supports_multi_view=False,
+            supports_video=False,
+            supports_uv_textures=False,
+            supports_pbr_materials=False,
             model_license="MIT",
             source_license="MIT",
         )
@@ -147,12 +152,48 @@ class TripoSREngineAdapter(BaseReconstructionEngine):
         OmegaConf.resolve(cfg)
 
         model = TSR(cfg)
-        if self._weights_path and self._weights_path.exists():
-            self._logger.info(f"Loading weights from {self._weights_path}...")
-            ckpt = torch.load(str(self._weights_path), map_location="cpu")
-            model.load_state_dict(ckpt)
+
+        # Check weights location
+        weights_candidates = [
+            self._weights_path,
+            Path(__file__).resolve().parent.parent / "models" / "triposr" / "model.ckpt",
+        ]
+        found_weights = None
+        for w in weights_candidates:
+            if w and Path(w).exists() and Path(w).stat().st_size > 1000000000:
+                found_weights = Path(w)
+                break
+
+        if found_weights:
+            self._logger.info(f"Loading pretrained weights from {found_weights} ({found_weights.stat().st_size / (1024*1024):.1f} MB)...")
+            ckpt = torch.load(str(found_weights), map_location="cpu")
+
+            # Map legacy HuggingFace ViT state_dict keys to modern Transformers if needed
+            mapped_sd = {}
+            for k, v in ckpt.items():
+                if k.startswith("image_tokenizer.model.") and "encoder.layer." in k:
+                    sub = k[len("image_tokenizer.model."):]
+                    sub = sub.replace("encoder.layer.", "layers.")
+                    sub = sub.replace(".attention.attention.query.", ".attention.q_proj.")
+                    sub = sub.replace(".attention.attention.key.", ".attention.k_proj.")
+                    sub = sub.replace(".attention.attention.value.", ".attention.v_proj.")
+                    sub = sub.replace(".attention.output.dense.", ".attention.o_proj.")
+                    sub = sub.replace(".intermediate.dense.", ".mlp.fc1.")
+                    sub = sub.replace(".output.dense.", ".mlp.fc2.")
+                    new_k = "image_tokenizer.model." + sub
+                    mapped_sd[new_k] = v
+                else:
+                    mapped_sd[k] = v
+
+            missing, unexpected = model.load_state_dict(mapped_sd, strict=False)
+            if missing:
+                self._logger.warning(f"Checkpoint loaded with {len(missing)} missing keys.")
+            if unexpected:
+                self._logger.warning(f"Checkpoint loaded with {len(unexpected)} unexpected keys.")
+            self._weights_path = found_weights
+            self._logger.info("Pretrained checkpoint weights successfully loaded into neural backbone and decoder.")
         else:
-            self._logger.info("Initializing model architecture (base weights)...")
+            self._logger.warning("No complete pretrained weights checkpoint found! Executing with base initialized weights.")
 
         model.to(device)
         model.eval()
@@ -277,10 +318,19 @@ class TripoSREngineAdapter(BaseReconstructionEngine):
                     self._model.decoder, scaled_coords, scene_codes[0]
                 )["density_act"]
 
-                # Adaptive isosurface thresholding
+                # Thresholding logic: Upstream TripoSR uses threshold = 25.0
+                requested_thresh = config.extra_params.get("threshold", 25.0)
                 d_min, d_max = float(density.min()), float(density.max())
-                thresh = (d_min + d_max) * 0.5
-                self._logger.info(f"Isosurface density range: [{d_min:.4f}, {d_max:.4f}], adaptive threshold: {thresh:.4f}")
+
+                if d_max > requested_thresh:
+                    thresh = requested_thresh
+                    self._logger.info(f"Using official isosurface threshold: {thresh:.2f} (Density range: [{d_min:.2f}, {d_max:.2f}])")
+                else:
+                    self._logger.warning(
+                        f"Maximum density ({d_max:.2f}) below requested threshold ({requested_thresh:.2f}). "
+                        f"Adapting threshold to midpoint."
+                    )
+                    thresh = max(0.1, (d_min + d_max) * 0.5)
 
                 level = -(density - thresh)
                 v_pos, t_pos_idx = self._model.isosurface_helper(level)
@@ -295,25 +345,45 @@ class TripoSREngineAdapter(BaseReconstructionEngine):
                     self._model.decoder, v_pos, scene_codes[0]
                 )["color"]
 
-            mesh = trimesh.Trimesh(
+            raw_mesh = trimesh.Trimesh(
                 vertices=v_pos.cpu().numpy(),
                 faces=t_pos_idx.cpu().numpy(),
                 vertex_colors=color.cpu().numpy(),
             )
             metrics.mesh_extract_time_s = time.time() - t_mesh_start
-            metrics.vertex_count = len(mesh.vertices)
-            metrics.face_count = len(mesh.faces)
-            self._logger.info(f"Extracted mesh: {metrics.vertex_count} vertices, {metrics.face_count} faces")
+            raw_verts = len(raw_mesh.vertices)
+            raw_faces = len(raw_mesh.faces)
+            self._logger.info(f"Raw extracted mesh: {raw_verts} vertices, {raw_faces} faces")
 
-            # 6. Asset Export
+            # 6. Asset Optimization & Export
+            if progress_callback:
+                progress_callback(0.85, "Optimizing mesh topology and decimation...")
+
+            from engines.mesh_optimizer import MeshOptimizer, OptimizationBudget
+            optimizer = MeshOptimizer(self._logger)
+            opt_budget = config.extra_params.get("optimize_budget", OptimizationBudget.STANDARD)
+            if isinstance(opt_budget, str):
+                try:
+                    opt_budget = OptimizationBudget(opt_budget)
+                except ValueError:
+                    opt_budget = OptimizationBudget.STANDARD
+
+            optimized_mesh = optimizer.optimize(raw_mesh, budget=opt_budget)
+
+            metrics.vertex_count = len(optimized_mesh.vertices)
+            metrics.face_count = len(optimized_mesh.faces)
+            self._logger.info(f"Optimized mesh: {metrics.vertex_count} vertices, {metrics.face_count} faces")
+
             if progress_callback:
                 progress_callback(0.9, "Exporting 3D geometry formats (GLB, OBJ)...")
             t_exp_start = time.time()
+            raw_glb_path = output_dir / "model_raw.glb"
             glb_path = output_dir / "model.glb"
             obj_path = output_dir / "model.obj"
 
-            mesh.export(str(glb_path))
-            mesh.export(str(obj_path))
+            raw_mesh.export(str(raw_glb_path))
+            optimized_mesh.export(str(glb_path))
+            optimized_mesh.export(str(obj_path))
             metrics.export_time_s = time.time() - t_exp_start
             metrics.file_size_bytes = glb_path.stat().st_size
 
@@ -329,6 +399,25 @@ class TripoSREngineAdapter(BaseReconstructionEngine):
                 "engine": self.engine_id,
                 "input_image": str(input_path),
                 "profile": config.profile.value,
+                "requested_backend": config.device.value,
+                "actual_backend": target_device,
+                "chunk_size": chunk_size,
+                "mc_resolution": mc_resolution,
+                "threshold_used": round(thresh, 4),
+                "density_range": [round(d_min, 4), round(d_max, 4)],
+                "raw_vertices": raw_verts,
+                "raw_faces": raw_faces,
+                "vertices": metrics.vertex_count,
+                "faces": metrics.face_count,
+                "appearance_type": AppearanceType.VERTEX_COLOR.value,
+                "glb_size_bytes": metrics.file_size_bytes,
+                "artifacts": {
+                    "primary_glb": str(glb_path),
+                    "raw_glb": str(raw_glb_path),
+                    "secondary_obj": str(obj_path),
+                    "processed_input": str(processed_path),
+                    "mask_image": str(mask_path)
+                },
                 "device_used": target_device,
                 "chunk_size": chunk_size,
                 "mc_resolution": mc_resolution,

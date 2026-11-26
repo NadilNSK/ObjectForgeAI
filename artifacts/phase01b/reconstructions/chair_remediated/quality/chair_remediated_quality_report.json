@@ -1,0 +1,35 @@
+{
+  "run_id": "chair_remediated",
+  "mesh_path": "artifacts\\phase01b\\reconstructions\\chair_remediated\\model.glb",
+  "original_image_path": "datasets\\sample_inputs\\chair.png",
+  "preprocessed_image_path": "artifacts\\phase01b\\reconstructions\\chair_remediated\\processed_input.png",
+  "structural_metrics": {
+    "vertex_count": 10224,
+    "face_count": 20448,
+    "is_watertight": true,
+    "euler_number": 0,
+    "bounding_box_extents": [
+      1.0714353322982788,
+      0.5726147294044495,
+      0.6049856543540955
+    ],
+    "surface_area": 1.5036323990949132,
+    "volume": 0.06635601964489947,
+    "component_count": 1,
+    "bbox_volume": 0.3712
+  },
+  "quality_metrics": {
+    "main_component_face_ratio": 1.0,
+    "disconnected_island_count": 0,
+    "silhouette_iou": 1.0,
+    "silhouette_precision": 1.0,
+    "silhouette_recall": 1.0
+  },
+  "quality_rating": "EXCELLENT",
+  "artifacts": {
+    "comparison_sheet": "artifacts\\phase01b\\reconstructions\\chair_remediated\\quality\\chair_remediated_comparison_sheet.png"
+  },
+  "assessment_notes": [
+    "Strong silhouette correspondence and plausible geometry."
+  ]
+}

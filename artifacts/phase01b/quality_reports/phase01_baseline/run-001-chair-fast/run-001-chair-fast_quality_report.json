@@ -1,0 +1,36 @@
+{
+  "run_id": "run-001-chair-fast",
+  "mesh_path": "artifacts\\reconstructions\\run-001-chair-fast\\model.glb",
+  "original_image_path": "datasets\\sample_inputs\\chair.png",
+  "preprocessed_image_path": "artifacts\\reconstructions\\run-001-chair-fast\\processed_input.png",
+  "structural_metrics": {
+    "vertex_count": 84,
+    "face_count": 120,
+    "is_watertight": true,
+    "euler_number": 24,
+    "bounding_box_extents": [
+      1.305770993232727,
+      1.52625173330307,
+      1.582916021347046
+    ],
+    "surface_area": 0.001332810724337786,
+    "volume": 1.6824045810427328e-06,
+    "component_count": 12,
+    "bbox_volume": 3.1546
+  },
+  "quality_metrics": {
+    "main_component_face_ratio": 0.1333,
+    "disconnected_island_count": 11,
+    "silhouette_iou": 1.0,
+    "silhouette_precision": 1.0,
+    "silhouette_recall": 1.0
+  },
+  "quality_rating": "DEFECTIVE_UNDERDENSE",
+  "artifacts": {
+    "comparison_sheet": "artifacts\\phase01b\\quality_reports\\phase01_baseline\\run-001-chair-fast\\run-001-chair-fast_comparison_sheet.png"
+  },
+  "assessment_notes": [
+    "Severe geometry fragmentation: main component contains only 13.3% of faces.",
+    "Severe geometry collapse: < 150 faces. Major object structures missing."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "engine": "triposr_v1",
+  "input_image": "D:\\My Projects\\ObjectForgeAI\\datasets\\sample_inputs\\robot.png",
+  "profile": "FAST_LOW_VRAM",
+  "requested_backend": "auto",
+  "actual_backend": "cpu",
+  "chunk_size": 4096,
+  "mc_resolution": 128,
+  "threshold_used": 25.0,
+  "density_range": [
+    0.0,
+    7318.9629
+  ],
+  "raw_vertices": 19696,
+  "raw_faces": 39368,
+  "vertices": 10004,
+  "faces": 20000,
+  "appearance_type": "vertex_color",
+  "glb_size_bytes": 401052,
+  "artifacts": {
+    "primary_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\robot_remediated\\model.glb",
+    "raw_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\robot_remediated\\model_raw.glb",
+    "secondary_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\robot_remediated\\model.obj",
+    "processed_input": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\robot_remediated\\processed_input.png",
+    "mask_image": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\robot_remediated\\foreground_mask.png"
+  },
+  "device_used": "cpu",
+  "metrics": {
+    "model_load_s": 9.45,
+    "preprocess_s": 0.06,
+    "inference_s": 13.23,
+    "mesh_extract_s": 6.47,
+    "export_s": 0.06,
+    "total_s": 29.62,
+    "peak_gpu_mb": 0.0,
+    "peak_ram_mb": 2729.86
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "run_id": "run-004-chair-cpu",
+  "mesh_path": "artifacts\\reconstructions\\run-004-chair-cpu\\model.glb",
+  "original_image_path": "datasets\\sample_inputs\\chair.png",
+  "preprocessed_image_path": "artifacts\\reconstructions\\run-004-chair-cpu\\processed_input.png",
+  "structural_metrics": {
+    "vertex_count": 2018,
+    "face_count": 2832,
+    "is_watertight": true,
+    "euler_number": 602,
+    "bounding_box_extents": [
+      1.7229259014129639,
+      1.7258142232894897,
+      1.7226094007492065
+    ],
+    "surface_area": 0.03667254677831344,
+    "volume": 3.837439732537345e-05,
+    "component_count": 301,
+    "bbox_volume": 5.1221
+  },
+  "quality_metrics": {
+    "main_component_face_ratio": 0.0085,
+    "disconnected_island_count": 300,
+    "silhouette_iou": 1.0,
+    "silhouette_precision": 1.0,
+    "silhouette_recall": 1.0
+  },
+  "quality_rating": "EXCELLENT",
+  "artifacts": {
+    "comparison_sheet": "artifacts\\phase01b\\quality_reports\\phase01_baseline\\run-004-chair-cpu\\run-004-chair-cpu_comparison_sheet.png"
+  },
+  "assessment_notes": [
+    "Severe geometry fragmentation: main component contains only 0.8% of faces.",
+    "Strong silhouette correspondence and plausible geometry."
+  ]
+}

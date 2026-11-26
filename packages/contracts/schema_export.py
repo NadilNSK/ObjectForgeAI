@@ -1,0 +1,59 @@
+"""
+packages/contracts/schema_export.py
+
+Utility to export JSON schemas for all versioned contracts.
+Used to generate TypeScript type definitions for the Next.js frontend.
+"""
+
+import json
+from pathlib import Path
+from typing import Dict, Any
+
+from packages.contracts import models
+
+CONTRACT_CLASSES = [
+    models.EvidenceItem,
+    models.EvidenceCollection,
+    models.ObjectDetection,
+    models.ObjectComponent,
+    models.MaterialEstimate,
+    models.ObjectAnalysis,
+    models.SegmentationResult,
+    models.TrackingResult,
+    models.EvidenceQualityReport,
+    models.CaptureRecommendation,
+    models.CameraPose,
+    models.CoverageReport,
+    models.ReconstructionPlan,
+    models.ReconstructionRequest,
+    models.ProvenanceBreakdown,
+    models.ReconstructionResult,
+    models.AssetQualityReport,
+    models.ExportedAsset,
+]
+
+
+def export_all_schemas(output_dir: Path) -> Dict[str, Any]:
+    """Generate and write individual JSON Schema files for all contract models."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    manifest = {}
+
+    for cls in CONTRACT_CLASSES:
+        schema = cls.model_json_schema()
+        name = cls.__name__
+        filepath = output_dir / f"{name}.schema.json"
+        with open(filepath, "w", encoding="utf-8") as f:
+            json.dump(schema, f, indent=2)
+        manifest[name] = schema
+
+    manifest_path = output_dir / "contracts_manifest.json"
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+
+    return manifest
+
+
+if __name__ == "__main__":
+    out = Path(__file__).resolve().parent.parent.parent / "artifacts" / "contracts_schemas"
+    schemas = export_all_schemas(out)
+    print(f"Exported {len(schemas)} JSON schemas to: {out}")

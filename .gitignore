@@ -7,11 +7,15 @@ __pycache__/
 
 # Virtual Environments
 .venv/
+.venv_gpu/
 venv/
 ENV/
 env/
 env.bak/
 venv.bak/
+
+# External Tools and Binaries
+tools/
 
 # Node / JS
 node_modules/

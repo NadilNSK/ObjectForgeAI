@@ -65,6 +65,11 @@ class EngineCapabilities:
     recommended_vram_mb: int
     supports_cpu_fallback: bool
     requires_cuda: bool = False
+    supports_gpu: bool = False
+    supports_multi_view: bool = False
+    supports_video: bool = False
+    supports_uv_textures: bool = False
+    supports_pbr_materials: bool = False
     model_license: str = "MIT"
     source_license: str = "MIT"
 

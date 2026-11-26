@@ -1,0 +1,36 @@
+{
+  "run_id": "run-003-robot-fast",
+  "mesh_path": "artifacts\\reconstructions\\run-003-robot-fast\\model.glb",
+  "original_image_path": "datasets\\sample_inputs\\robot.png",
+  "preprocessed_image_path": "artifacts\\reconstructions\\run-003-robot-fast\\processed_input.png",
+  "structural_metrics": {
+    "vertex_count": 30,
+    "face_count": 40,
+    "is_watertight": true,
+    "euler_number": 10,
+    "bounding_box_extents": [
+      1.6939685344696045,
+      0.11879348754882812,
+      0.28019702434539795
+    ],
+    "surface_area": 0.0005342862465420429,
+    "volume": 6.132885631048032e-07,
+    "component_count": 5,
+    "bbox_volume": 0.0564
+  },
+  "quality_metrics": {
+    "main_component_face_ratio": 0.2,
+    "disconnected_island_count": 4,
+    "silhouette_iou": 1.0,
+    "silhouette_precision": 1.0,
+    "silhouette_recall": 1.0
+  },
+  "quality_rating": "DEFECTIVE_UNDERDENSE",
+  "artifacts": {
+    "comparison_sheet": "artifacts\\phase01b\\quality_reports\\phase01_baseline\\run-003-robot-fast\\run-003-robot-fast_comparison_sheet.png"
+  },
+  "assessment_notes": [
+    "Severe geometry fragmentation: main component contains only 20.0% of faces.",
+    "Severe geometry collapse: < 150 faces. Major object structures missing."
+  ]
+}

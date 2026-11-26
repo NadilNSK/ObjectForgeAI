@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "InputModality": {
+      "enum": [
+        "single_image",
+        "multi_image",
+        "single_video",
+        "multi_video",
+        "combined_image_video",
+        "live_camera"
+      ],
+      "title": "InputModality",
+      "type": "string"
+    }
+  },
+  "description": "Single photographic or video piece of evidence.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Unique evidence item UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "uri": {
+      "description": "Storage URI or relative filepath of evidence asset.",
+      "title": "Uri",
+      "type": "string"
+    },
+    "filename": {
+      "description": "Original uploaded filename.",
+      "title": "Filename",
+      "type": "string"
+    },
+    "modality": {
+      "$ref": "#/$defs/InputModality",
+      "description": "Modality of evidence."
+    },
+    "format": {
+      "description": "File extension / codec format (e.g. 'jpg', 'png', 'mp4').",
+      "title": "Format",
+      "type": "string"
+    },
+    "width": {
+      "description": "Horizontal pixel dimension.",
+      "minimum": 1,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "description": "Vertical pixel dimension.",
+      "minimum": 1,
+      "title": "Height",
+      "type": "integer"
+    },
+    "file_size_bytes": {
+      "description": "File size in bytes.",
+      "minimum": 1,
+      "title": "File Size Bytes",
+      "type": "integer"
+    },
+    "checksum_sha256": {
+      "description": "Cryptographic SHA-256 hash.",
+      "title": "Checksum Sha256",
+      "type": "string"
+    },
+    "captured_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Timestamp extracted from EXIF metadata.",
+      "title": "Captured At"
+    },
+    "exif_metadata": {
+      "additionalProperties": true,
+      "description": "Extracted camera and lens EXIF tags.",
+      "title": "Exif Metadata",
+      "type": "object"
+    },
+    "is_primary_reference": {
+      "default": false,
+      "description": "Whether this is the user's initial reference view.",
+      "title": "Is Primary Reference",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "uri",
+    "filename",
+    "modality",
+    "format",
+    "width",
+    "height",
+    "file_size_bytes",
+    "checksum_sha256"
+  ],
+  "title": "EvidenceItem",
+  "type": "object",
+  "version": "1.0.0"
+}

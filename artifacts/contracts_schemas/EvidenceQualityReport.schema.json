@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Technical quality validation for an evidence item.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "evidence_id": {
+      "description": "Audited evidence item UUID.",
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "is_valid_format": {
+      "description": "Whether file format decoded cleanly.",
+      "title": "Is Valid Format",
+      "type": "boolean"
+    },
+    "resolution_width": {
+      "description": "Measured width.",
+      "minimum": 1,
+      "title": "Resolution Width",
+      "type": "integer"
+    },
+    "resolution_height": {
+      "description": "Measured height.",
+      "minimum": 1,
+      "title": "Resolution Height",
+      "type": "integer"
+    },
+    "sharpness_score": {
+      "description": "Laplacian variance sharpness measurement.",
+      "minimum": 0.0,
+      "title": "Sharpness Score",
+      "type": "number"
+    },
+    "contrast_score": {
+      "description": "RMS contrast value.",
+      "minimum": 0.0,
+      "title": "Contrast Score",
+      "type": "number"
+    },
+    "has_motion_blur": {
+      "default": false,
+      "description": "Whether motion blur exceeds safe threshold.",
+      "title": "Has Motion Blur",
+      "type": "boolean"
+    },
+    "has_overexposure": {
+      "default": false,
+      "description": "Whether clipping/blown highlights are excessive.",
+      "title": "Has Overexposure",
+      "type": "boolean"
+    },
+    "is_duplicate": {
+      "default": false,
+      "description": "Whether frame is duplicate of another item.",
+      "title": "Is Duplicate",
+      "type": "boolean"
+    },
+    "duplicate_of_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "UUID of original item if duplicate.",
+      "title": "Duplicate Of Id"
+    },
+    "reconstruction_feasibility": {
+      "description": "Feasibility score for 3D reconstruction [0.0, 1.0].",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Reconstruction Feasibility",
+      "type": "number"
+    },
+    "issues": {
+      "description": "Identified quality defects.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "actionable_remedies": {
+      "description": "Actionable instructions to fix issues.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Actionable Remedies",
+      "type": "array"
+    }
+  },
+  "required": [
+    "evidence_id",
+    "is_valid_format",
+    "resolution_width",
+    "resolution_height",
+    "sharpness_score",
+    "contrast_score",
+    "reconstruction_feasibility"
+  ],
+  "title": "EvidenceQualityReport",
+  "type": "object",
+  "version": "1.0.0"
+}

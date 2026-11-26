@@ -14,5 +14,8 @@ When contributing to ObjectForge AI, maintain the highest standards of senior so
 - Store CLI tools in `scripts/`.
 - Implement reconstruction engines in `engines/` adhering to `BaseReconstructionEngine`.
 - Save diagnostic files to `artifacts/diagnostics/`.
-- Save run outputs to `artifacts/reconstructions/<run-id>/`.
+- Save run outputs to `artifacts/reconstructions/<run-id>/` and `artifacts/phase01b/`.
+- Save Blender artifacts to `<run-output-dir>/blender/`.
+- Save perspective renders to `<run-output-dir>/renders/`.
+- Save quality reports to `<run-output-dir>/quality/`.
 - Save benchmark records to `benchmarks/`.

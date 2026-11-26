@@ -1,0 +1,2122 @@
+{
+  "EvidenceItem": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "InputModality": {
+        "enum": [
+          "single_image",
+          "multi_image",
+          "single_video",
+          "multi_video",
+          "combined_image_video",
+          "live_camera"
+        ],
+        "title": "InputModality",
+        "type": "string"
+      }
+    },
+    "description": "Single photographic or video piece of evidence.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Unique evidence item UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "uri": {
+        "description": "Storage URI or relative filepath of evidence asset.",
+        "title": "Uri",
+        "type": "string"
+      },
+      "filename": {
+        "description": "Original uploaded filename.",
+        "title": "Filename",
+        "type": "string"
+      },
+      "modality": {
+        "$ref": "#/$defs/InputModality",
+        "description": "Modality of evidence."
+      },
+      "format": {
+        "description": "File extension / codec format (e.g. 'jpg', 'png', 'mp4').",
+        "title": "Format",
+        "type": "string"
+      },
+      "width": {
+        "description": "Horizontal pixel dimension.",
+        "minimum": 1,
+        "title": "Width",
+        "type": "integer"
+      },
+      "height": {
+        "description": "Vertical pixel dimension.",
+        "minimum": 1,
+        "title": "Height",
+        "type": "integer"
+      },
+      "file_size_bytes": {
+        "description": "File size in bytes.",
+        "minimum": 1,
+        "title": "File Size Bytes",
+        "type": "integer"
+      },
+      "checksum_sha256": {
+        "description": "Cryptographic SHA-256 hash.",
+        "title": "Checksum Sha256",
+        "type": "string"
+      },
+      "captured_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Timestamp extracted from EXIF metadata.",
+        "title": "Captured At"
+      },
+      "exif_metadata": {
+        "additionalProperties": true,
+        "description": "Extracted camera and lens EXIF tags.",
+        "title": "Exif Metadata",
+        "type": "object"
+      },
+      "is_primary_reference": {
+        "default": false,
+        "description": "Whether this is the user's initial reference view.",
+        "title": "Is Primary Reference",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "uri",
+      "filename",
+      "modality",
+      "format",
+      "width",
+      "height",
+      "file_size_bytes",
+      "checksum_sha256"
+    ],
+    "title": "EvidenceItem",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "EvidenceCollection": {
+    "$defs": {
+      "CaptureQualityProfile": {
+        "enum": [
+          "quick",
+          "standard",
+          "professional"
+        ],
+        "title": "CaptureQualityProfile",
+        "type": "string"
+      },
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "EvidenceItem": {
+        "description": "Single photographic or video piece of evidence.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Unique evidence item UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "uri": {
+            "description": "Storage URI or relative filepath of evidence asset.",
+            "title": "Uri",
+            "type": "string"
+          },
+          "filename": {
+            "description": "Original uploaded filename.",
+            "title": "Filename",
+            "type": "string"
+          },
+          "modality": {
+            "$ref": "#/$defs/InputModality",
+            "description": "Modality of evidence."
+          },
+          "format": {
+            "description": "File extension / codec format (e.g. 'jpg', 'png', 'mp4').",
+            "title": "Format",
+            "type": "string"
+          },
+          "width": {
+            "description": "Horizontal pixel dimension.",
+            "minimum": 1,
+            "title": "Width",
+            "type": "integer"
+          },
+          "height": {
+            "description": "Vertical pixel dimension.",
+            "minimum": 1,
+            "title": "Height",
+            "type": "integer"
+          },
+          "file_size_bytes": {
+            "description": "File size in bytes.",
+            "minimum": 1,
+            "title": "File Size Bytes",
+            "type": "integer"
+          },
+          "checksum_sha256": {
+            "description": "Cryptographic SHA-256 hash.",
+            "title": "Checksum Sha256",
+            "type": "string"
+          },
+          "captured_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Timestamp extracted from EXIF metadata.",
+            "title": "Captured At"
+          },
+          "exif_metadata": {
+            "additionalProperties": true,
+            "description": "Extracted camera and lens EXIF tags.",
+            "title": "Exif Metadata",
+            "type": "object"
+          },
+          "is_primary_reference": {
+            "default": false,
+            "description": "Whether this is the user's initial reference view.",
+            "title": "Is Primary Reference",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "uri",
+          "filename",
+          "modality",
+          "format",
+          "width",
+          "height",
+          "file_size_bytes",
+          "checksum_sha256"
+        ],
+        "title": "EvidenceItem",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "InputModality": {
+        "enum": [
+          "single_image",
+          "multi_image",
+          "single_video",
+          "multi_video",
+          "combined_image_video",
+          "live_camera"
+        ],
+        "title": "InputModality",
+        "type": "string"
+      }
+    },
+    "description": "Aggregated bundle of evidence items for a reconstruction project.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Unique collection UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "project_id": {
+        "description": "Parent project UUID.",
+        "title": "Project Id",
+        "type": "string"
+      },
+      "items": {
+        "description": "List of evidence items.",
+        "items": {
+          "$ref": "#/$defs/EvidenceItem"
+        },
+        "title": "Items",
+        "type": "array"
+      },
+      "primary_reference_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "ID of primary reference item.",
+        "title": "Primary Reference Id"
+      },
+      "capture_profile": {
+        "$ref": "#/$defs/CaptureQualityProfile",
+        "default": "standard",
+        "description": "Target capture density profile."
+      },
+      "total_size_bytes": {
+        "default": 0,
+        "description": "Cumulative size of all evidence files.",
+        "minimum": 0,
+        "title": "Total Size Bytes",
+        "type": "integer"
+      },
+      "is_validated": {
+        "default": false,
+        "description": "Whether evidence has passed validation.",
+        "title": "Is Validated",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "project_id"
+    ],
+    "title": "EvidenceCollection",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ObjectDetection": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "ObjectCategory": {
+        "enum": [
+          "electronics",
+          "furniture",
+          "tools",
+          "vehicles",
+          "footwear",
+          "apparel",
+          "household",
+          "toys_collectibles",
+          "industrial_parts",
+          "organic_food",
+          "unknown_open_vocabulary"
+        ],
+        "title": "ObjectCategory",
+        "type": "string"
+      }
+    },
+    "description": "2D localized object detected in an evidence frame.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Detection instance UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "evidence_id": {
+        "description": "Source evidence item UUID.",
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "label": {
+        "description": "Predicted open-vocabulary object name.",
+        "title": "Label",
+        "type": "string"
+      },
+      "category": {
+        "$ref": "#/$defs/ObjectCategory",
+        "default": "unknown_open_vocabulary",
+        "description": "Broad semantic category."
+      },
+      "confidence": {
+        "description": "Detection confidence score [0.0, 1.0].",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence",
+        "type": "number"
+      },
+      "bounding_box_2d": {
+        "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0].",
+        "maxItems": 4,
+        "minItems": 4,
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "title": "Bounding Box 2D",
+        "type": "array"
+      },
+      "is_target": {
+        "default": false,
+        "description": "Whether this is selected as the 3D reconstruction target.",
+        "title": "Is Target",
+        "type": "boolean"
+      },
+      "is_user_confirmed": {
+        "default": false,
+        "description": "Whether user verified or manually corrected label.",
+        "title": "Is User Confirmed",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "evidence_id",
+      "label",
+      "confidence",
+      "bounding_box_2d"
+    ],
+    "title": "ObjectDetection",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ObjectComponent": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Identifiable physical sub-component of an object.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Component instance UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "name": {
+        "description": "Component designation (e.g. 'lens', 'barrel', 'switch', 'legs').",
+        "title": "Name",
+        "type": "string"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Functional or visual description.",
+        "title": "Description"
+      },
+      "confidence": {
+        "default": 0.8,
+        "description": "Component identification confidence.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence",
+        "type": "number"
+      },
+      "is_required_for_completeness": {
+        "default": true,
+        "description": "Whether full 3D asset is incomplete without this component.",
+        "title": "Is Required For Completeness",
+        "type": "boolean"
+      },
+      "visible_in_evidence_ids": {
+        "description": "List of evidence item IDs where this component is visible.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Visible In Evidence Ids",
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "name"
+    ],
+    "title": "ObjectComponent",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "MaterialEstimate": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "MaterialType": {
+        "enum": [
+          "matte_plastic",
+          "glossy_plastic",
+          "metallic_polished",
+          "metallic_brushed",
+          "metallic_matte",
+          "glass_transparent",
+          "glass_frosted",
+          "wood_finished",
+          "wood_raw",
+          "leather",
+          "fabric",
+          "rubber",
+          "ceramic",
+          "unknown_uncalibrated"
+        ],
+        "title": "MaterialType",
+        "type": "string"
+      },
+      "SurfaceFinish": {
+        "enum": [
+          "smooth",
+          "rough",
+          "textured",
+          "knurled",
+          "faceted",
+          "perforated",
+          "composite"
+        ],
+        "title": "SurfaceFinish",
+        "type": "string"
+      }
+    },
+    "description": "Estimated physical material and optical properties.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "primary_material": {
+        "$ref": "#/$defs/MaterialType",
+        "default": "unknown_uncalibrated",
+        "description": "Dominant material category."
+      },
+      "surface_finish": {
+        "$ref": "#/$defs/SurfaceFinish",
+        "default": "smooth",
+        "description": "Micro-surface finish."
+      },
+      "estimated_roughness": {
+        "default": 0.5,
+        "description": "Estimated PBR roughness.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Estimated Roughness",
+        "type": "number"
+      },
+      "estimated_metallic": {
+        "default": 0.0,
+        "description": "Estimated PBR metallic factor.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Estimated Metallic",
+        "type": "number"
+      },
+      "is_transparent": {
+        "default": false,
+        "description": "Whether transparency or refraction was detected.",
+        "title": "Is Transparent",
+        "type": "boolean"
+      },
+      "is_reflective": {
+        "default": false,
+        "description": "Whether specular reflections are prominent.",
+        "title": "Is Reflective",
+        "type": "boolean"
+      },
+      "confidence": {
+        "default": 0.7,
+        "description": "Material prediction certainty.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence",
+        "type": "number"
+      },
+      "uncertainty_notes": {
+        "description": "Caveats regarding uncalibrated optics.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Uncertainty Notes",
+        "type": "array"
+      }
+    },
+    "title": "MaterialEstimate",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ObjectAnalysis": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "MaterialEstimate": {
+        "description": "Estimated physical material and optical properties.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "primary_material": {
+            "$ref": "#/$defs/MaterialType",
+            "default": "unknown_uncalibrated",
+            "description": "Dominant material category."
+          },
+          "surface_finish": {
+            "$ref": "#/$defs/SurfaceFinish",
+            "default": "smooth",
+            "description": "Micro-surface finish."
+          },
+          "estimated_roughness": {
+            "default": 0.5,
+            "description": "Estimated PBR roughness.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Estimated Roughness",
+            "type": "number"
+          },
+          "estimated_metallic": {
+            "default": 0.0,
+            "description": "Estimated PBR metallic factor.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Estimated Metallic",
+            "type": "number"
+          },
+          "is_transparent": {
+            "default": false,
+            "description": "Whether transparency or refraction was detected.",
+            "title": "Is Transparent",
+            "type": "boolean"
+          },
+          "is_reflective": {
+            "default": false,
+            "description": "Whether specular reflections are prominent.",
+            "title": "Is Reflective",
+            "type": "boolean"
+          },
+          "confidence": {
+            "default": 0.7,
+            "description": "Material prediction certainty.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "uncertainty_notes": {
+            "description": "Caveats regarding uncalibrated optics.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Uncertainty Notes",
+            "type": "array"
+          }
+        },
+        "title": "MaterialEstimate",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "MaterialType": {
+        "enum": [
+          "matte_plastic",
+          "glossy_plastic",
+          "metallic_polished",
+          "metallic_brushed",
+          "metallic_matte",
+          "glass_transparent",
+          "glass_frosted",
+          "wood_finished",
+          "wood_raw",
+          "leather",
+          "fabric",
+          "rubber",
+          "ceramic",
+          "unknown_uncalibrated"
+        ],
+        "title": "MaterialType",
+        "type": "string"
+      },
+      "ObjectCategory": {
+        "enum": [
+          "electronics",
+          "furniture",
+          "tools",
+          "vehicles",
+          "footwear",
+          "apparel",
+          "household",
+          "toys_collectibles",
+          "industrial_parts",
+          "organic_food",
+          "unknown_open_vocabulary"
+        ],
+        "title": "ObjectCategory",
+        "type": "string"
+      },
+      "ObjectComponent": {
+        "description": "Identifiable physical sub-component of an object.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Component instance UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "Component designation (e.g. 'lens', 'barrel', 'switch', 'legs').",
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Functional or visual description.",
+            "title": "Description"
+          },
+          "confidence": {
+            "default": 0.8,
+            "description": "Component identification confidence.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "is_required_for_completeness": {
+            "default": true,
+            "description": "Whether full 3D asset is incomplete without this component.",
+            "title": "Is Required For Completeness",
+            "type": "boolean"
+          },
+          "visible_in_evidence_ids": {
+            "description": "List of evidence item IDs where this component is visible.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Visible In Evidence Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ObjectComponent",
+        "type": "object",
+        "version": "1.0.0"
+      },
+      "SurfaceFinish": {
+        "enum": [
+          "smooth",
+          "rough",
+          "textured",
+          "knurled",
+          "faceted",
+          "perforated",
+          "composite"
+        ],
+        "title": "SurfaceFinish",
+        "type": "string"
+      },
+      "SymmetryType": {
+        "enum": [
+          "radial_cylindrical",
+          "bilateral",
+          "rotational_discrete",
+          "spherical",
+          "asymmetrical",
+          "unknown"
+        ],
+        "title": "SymmetryType",
+        "type": "string"
+      }
+    },
+    "description": "Deep structural and optical understanding of the target object.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Analysis instance UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "target_detection_id": {
+        "description": "Associated target detection UUID.",
+        "title": "Target Detection Id",
+        "type": "string"
+      },
+      "detected_category": {
+        "$ref": "#/$defs/ObjectCategory",
+        "description": "Identified object category."
+      },
+      "detailed_description": {
+        "description": "Dense semantic description of the object.",
+        "title": "Detailed Description",
+        "type": "string"
+      },
+      "symmetry": {
+        "$ref": "#/$defs/SymmetryType",
+        "default": "unknown",
+        "description": "Structural symmetry classification."
+      },
+      "components": {
+        "description": "Identified physical components.",
+        "items": {
+          "$ref": "#/$defs/ObjectComponent"
+        },
+        "title": "Components",
+        "type": "array"
+      },
+      "material_estimate": {
+        "$ref": "#/$defs/MaterialEstimate",
+        "description": "Optical and material property estimation."
+      },
+      "geometric_complexity_score": {
+        "default": 0.5,
+        "description": "Relative complexity score: 0.0 (simple cube) to 1.0 (fine lattice/filigree).",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Geometric Complexity Score",
+        "type": "number"
+      },
+      "has_concavities": {
+        "default": false,
+        "description": "Whether object features deep hollows or cavities.",
+        "title": "Has Concavities",
+        "type": "boolean"
+      },
+      "has_thin_structures": {
+        "default": false,
+        "description": "Whether thin wires/sheets are present.",
+        "title": "Has Thin Structures",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "target_detection_id",
+      "detected_category",
+      "detailed_description"
+    ],
+    "title": "ObjectAnalysis",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "SegmentationResult": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "High-precision alpha matte or polygon contour isolating target object.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Segmentation UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "evidence_id": {
+        "description": "Evidence item UUID.",
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "detection_id": {
+        "description": "Associated object detection UUID.",
+        "title": "Detection Id",
+        "type": "string"
+      },
+      "mask_uri": {
+        "description": "Storage URI for binary alpha mask PNG.",
+        "title": "Mask Uri",
+        "type": "string"
+      },
+      "foreground_ratio": {
+        "description": "Fraction of frame occupied by object.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Foreground Ratio",
+        "type": "number"
+      },
+      "confidence": {
+        "default": 0.9,
+        "description": "Mask edge confidence.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence",
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "evidence_id",
+      "detection_id",
+      "mask_uri",
+      "foreground_ratio"
+    ],
+    "title": "SegmentationResult",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "TrackingResult": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Temporal tracking of an object across video frames.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Tracking UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "video_evidence_id": {
+        "description": "Source video evidence UUID.",
+        "title": "Video Evidence Id",
+        "type": "string"
+      },
+      "target_detection_id": {
+        "description": "Target object identifier.",
+        "title": "Target Detection Id",
+        "type": "string"
+      },
+      "tracked_frames_count": {
+        "description": "Number of frames object was tracked.",
+        "minimum": 1,
+        "title": "Tracked Frames Count",
+        "type": "integer"
+      },
+      "average_confidence": {
+        "description": "Mean tracking confidence across trajectory.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Average Confidence",
+        "type": "number"
+      },
+      "occlusion_intervals": {
+        "description": "Frame index ranges (start, end) where object was occluded.",
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Occlusion Intervals",
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "video_evidence_id",
+      "target_detection_id",
+      "tracked_frames_count",
+      "average_confidence"
+    ],
+    "title": "TrackingResult",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "EvidenceQualityReport": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Technical quality validation for an evidence item.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "evidence_id": {
+        "description": "Audited evidence item UUID.",
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "is_valid_format": {
+        "description": "Whether file format decoded cleanly.",
+        "title": "Is Valid Format",
+        "type": "boolean"
+      },
+      "resolution_width": {
+        "description": "Measured width.",
+        "minimum": 1,
+        "title": "Resolution Width",
+        "type": "integer"
+      },
+      "resolution_height": {
+        "description": "Measured height.",
+        "minimum": 1,
+        "title": "Resolution Height",
+        "type": "integer"
+      },
+      "sharpness_score": {
+        "description": "Laplacian variance sharpness measurement.",
+        "minimum": 0.0,
+        "title": "Sharpness Score",
+        "type": "number"
+      },
+      "contrast_score": {
+        "description": "RMS contrast value.",
+        "minimum": 0.0,
+        "title": "Contrast Score",
+        "type": "number"
+      },
+      "has_motion_blur": {
+        "default": false,
+        "description": "Whether motion blur exceeds safe threshold.",
+        "title": "Has Motion Blur",
+        "type": "boolean"
+      },
+      "has_overexposure": {
+        "default": false,
+        "description": "Whether clipping/blown highlights are excessive.",
+        "title": "Has Overexposure",
+        "type": "boolean"
+      },
+      "is_duplicate": {
+        "default": false,
+        "description": "Whether frame is duplicate of another item.",
+        "title": "Is Duplicate",
+        "type": "boolean"
+      },
+      "duplicate_of_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "UUID of original item if duplicate.",
+        "title": "Duplicate Of Id"
+      },
+      "reconstruction_feasibility": {
+        "description": "Feasibility score for 3D reconstruction [0.0, 1.0].",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Reconstruction Feasibility",
+        "type": "number"
+      },
+      "issues": {
+        "description": "Identified quality defects.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Issues",
+        "type": "array"
+      },
+      "actionable_remedies": {
+        "description": "Actionable instructions to fix issues.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Actionable Remedies",
+        "type": "array"
+      }
+    },
+    "required": [
+      "evidence_id",
+      "is_valid_format",
+      "resolution_width",
+      "resolution_height",
+      "sharpness_score",
+      "contrast_score",
+      "reconstruction_feasibility"
+    ],
+    "title": "EvidenceQualityReport",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "CaptureRecommendation": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Interactive capture instruction tailored to the target object.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "step_number": {
+        "description": "Sequence step index.",
+        "minimum": 1,
+        "title": "Step Number",
+        "type": "integer"
+      },
+      "title": {
+        "description": "Short imperative action title.",
+        "title": "Title",
+        "type": "string"
+      },
+      "instruction": {
+        "description": "Detailed capture guideline.",
+        "title": "Instruction",
+        "type": "string"
+      },
+      "target_viewpoint": {
+        "description": "e.g. 'front_level', 'rear_level', 'top_45_deg', 'underside'.",
+        "title": "Target Viewpoint",
+        "type": "string"
+      },
+      "target_component": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Specific component to focus on.",
+        "title": "Target Component"
+      },
+      "is_mandatory": {
+        "default": false,
+        "description": "Whether this angle is critical for reconstruction.",
+        "title": "Is Mandatory",
+        "type": "boolean"
+      },
+      "example_good_uri": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "URI of reference image showing good capture.",
+        "title": "Example Good Uri"
+      },
+      "example_bad_uri": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "URI of reference image showing common mistake.",
+        "title": "Example Bad Uri"
+      }
+    },
+    "required": [
+      "step_number",
+      "title",
+      "instruction",
+      "target_viewpoint"
+    ],
+    "title": "CaptureRecommendation",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "CameraPose": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Estimated external and internal camera parameters for an evidence frame.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "evidence_id": {
+        "description": "Evidence item UUID.",
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "rotation_matrix": {
+        "description": "3x3 world-to-camera rotation matrix.",
+        "items": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "title": "Rotation Matrix",
+        "type": "array"
+      },
+      "translation_vector": {
+        "description": "3-element translation vector [tx, ty, tz].",
+        "items": {
+          "type": "number"
+        },
+        "title": "Translation Vector",
+        "type": "array"
+      },
+      "focal_length_pixels": {
+        "description": "Calibrated focal length in pixels.",
+        "minimum": 1.0,
+        "title": "Focal Length Pixels",
+        "type": "number"
+      },
+      "principal_point": {
+        "description": "(cx, cy) optical center coordinates.",
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "title": "Principal Point",
+        "type": "array"
+      },
+      "reprojection_error_pixels": {
+        "description": "Mean reprojection error in pixels.",
+        "minimum": 0.0,
+        "title": "Reprojection Error Pixels",
+        "type": "number"
+      },
+      "matched_features_count": {
+        "default": 0,
+        "description": "Number of registered inlier keypoints.",
+        "minimum": 0,
+        "title": "Matched Features Count",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "evidence_id",
+      "rotation_matrix",
+      "translation_vector",
+      "focal_length_pixels",
+      "principal_point",
+      "reprojection_error_pixels"
+    ],
+    "title": "CameraPose",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "CoverageReport": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "3D spherical camera coverage and spatial viewpoint density.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "registered_views_count": {
+        "description": "Number of cameras successfully registered.",
+        "minimum": 0,
+        "title": "Registered Views Count",
+        "type": "integer"
+      },
+      "unregistered_views_count": {
+        "description": "Number of rejected / dropped cameras.",
+        "minimum": 0,
+        "title": "Unregistered Views Count",
+        "type": "integer"
+      },
+      "estimated_coverage_percent": {
+        "description": "Estimated 360-degree surface coverage percentage.",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "title": "Estimated Coverage Percent",
+        "type": "number"
+      },
+      "missing_viewpoint_angles": {
+        "description": "Angles with sparse or zero coverage (e.g. 'underside', 'top_zenith').",
+        "items": {
+          "type": "string"
+        },
+        "title": "Missing Viewpoint Angles",
+        "type": "array"
+      },
+      "is_reconstruction_ready": {
+        "description": "Whether coverage is sufficient for requested mode.",
+        "title": "Is Reconstruction Ready",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "registered_views_count",
+      "unregistered_views_count",
+      "estimated_coverage_percent",
+      "is_reconstruction_ready"
+    ],
+    "title": "CoverageReport",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ReconstructionPlan": {
+    "$defs": {
+      "CaptureQualityProfile": {
+        "enum": [
+          "quick",
+          "standard",
+          "professional"
+        ],
+        "title": "CaptureQualityProfile",
+        "type": "string"
+      },
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "ReconstructionMode": {
+        "enum": [
+          "quick_ai_generation",
+          "accurate_object_scan",
+          "hybrid_professional"
+        ],
+        "title": "ReconstructionMode",
+        "type": "string"
+      }
+    },
+    "description": "Engine and pipeline orchestration plan.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Plan UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "project_id": {
+        "description": "Associated project UUID.",
+        "title": "Project Id",
+        "type": "string"
+      },
+      "recommended_mode": {
+        "$ref": "#/$defs/ReconstructionMode",
+        "description": "System recommended reconstruction mode."
+      },
+      "selected_mode": {
+        "$ref": "#/$defs/ReconstructionMode",
+        "description": "User confirmed reconstruction mode."
+      },
+      "target_quality": {
+        "$ref": "#/$defs/CaptureQualityProfile",
+        "description": "Quality target."
+      },
+      "recommended_engine": {
+        "description": "Engine adapter ID (e.g. 'triposr_v1', 'colmap_openmvs').",
+        "title": "Recommended Engine",
+        "type": "string"
+      },
+      "pipeline_steps": {
+        "description": "Ordered pipeline execution steps.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Pipeline Steps",
+        "type": "array"
+      },
+      "estimated_duration_seconds": {
+        "description": "Estimated processing wall time.",
+        "minimum": 0.0,
+        "title": "Estimated Duration Seconds",
+        "type": "number"
+      },
+      "estimated_vram_mb": {
+        "description": "Estimated peak VRAM budget in megabytes.",
+        "minimum": 0,
+        "title": "Estimated Vram Mb",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "project_id",
+      "recommended_mode",
+      "selected_mode",
+      "target_quality",
+      "recommended_engine",
+      "pipeline_steps",
+      "estimated_duration_seconds",
+      "estimated_vram_mb"
+    ],
+    "title": "ReconstructionPlan",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ReconstructionRequest": {
+    "$defs": {
+      "CaptureQualityProfile": {
+        "enum": [
+          "quick",
+          "standard",
+          "professional"
+        ],
+        "title": "CaptureQualityProfile",
+        "type": "string"
+      },
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "OutputFormat": {
+        "enum": [
+          "glb",
+          "gltf",
+          "obj",
+          "fbx",
+          "stl",
+          "ply",
+          "blend",
+          "usd",
+          "usdz"
+        ],
+        "title": "OutputFormat",
+        "type": "string"
+      },
+      "ReconstructionMode": {
+        "enum": [
+          "quick_ai_generation",
+          "accurate_object_scan",
+          "hybrid_professional"
+        ],
+        "title": "ReconstructionMode",
+        "type": "string"
+      },
+      "ReconstructionPlan": {
+        "description": "Engine and pipeline orchestration plan.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "id": {
+            "description": "Plan UUID.",
+            "title": "Id",
+            "type": "string"
+          },
+          "project_id": {
+            "description": "Associated project UUID.",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "recommended_mode": {
+            "$ref": "#/$defs/ReconstructionMode",
+            "description": "System recommended reconstruction mode."
+          },
+          "selected_mode": {
+            "$ref": "#/$defs/ReconstructionMode",
+            "description": "User confirmed reconstruction mode."
+          },
+          "target_quality": {
+            "$ref": "#/$defs/CaptureQualityProfile",
+            "description": "Quality target."
+          },
+          "recommended_engine": {
+            "description": "Engine adapter ID (e.g. 'triposr_v1', 'colmap_openmvs').",
+            "title": "Recommended Engine",
+            "type": "string"
+          },
+          "pipeline_steps": {
+            "description": "Ordered pipeline execution steps.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Pipeline Steps",
+            "type": "array"
+          },
+          "estimated_duration_seconds": {
+            "description": "Estimated processing wall time.",
+            "minimum": 0.0,
+            "title": "Estimated Duration Seconds",
+            "type": "number"
+          },
+          "estimated_vram_mb": {
+            "description": "Estimated peak VRAM budget in megabytes.",
+            "minimum": 0,
+            "title": "Estimated Vram Mb",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "recommended_mode",
+          "selected_mode",
+          "target_quality",
+          "recommended_engine",
+          "pipeline_steps",
+          "estimated_duration_seconds",
+          "estimated_vram_mb"
+        ],
+        "title": "ReconstructionPlan",
+        "type": "object",
+        "version": "1.0.0"
+      }
+    },
+    "description": "Dispatch request to launch a 3D reconstruction job.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Job execution UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "project_id": {
+        "description": "Parent project UUID.",
+        "title": "Project Id",
+        "type": "string"
+      },
+      "evidence_collection_id": {
+        "description": "Collection of evidence assets.",
+        "title": "Evidence Collection Id",
+        "type": "string"
+      },
+      "target_object_id": {
+        "description": "UUID of confirmed target object.",
+        "title": "Target Object Id",
+        "type": "string"
+      },
+      "plan": {
+        "$ref": "#/$defs/ReconstructionPlan",
+        "description": "Resolved execution plan."
+      },
+      "output_formats": {
+        "default": [
+          "glb",
+          "obj"
+        ],
+        "description": "Target 3D serialization formats.",
+        "items": {
+          "$ref": "#/$defs/OutputFormat"
+        },
+        "title": "Output Formats",
+        "type": "array"
+      },
+      "user_notes": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Optional user annotations.",
+        "title": "User Notes"
+      }
+    },
+    "required": [
+      "id",
+      "project_id",
+      "evidence_collection_id",
+      "target_object_id",
+      "plan"
+    ],
+    "title": "ReconstructionRequest",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ProvenanceBreakdown": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      }
+    },
+    "description": "Detailed attribution of surface geometry origins.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "percentage_evidence_observed": {
+        "description": "Surface percentage derived directly from verified visual parallax / depth.",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "title": "Percentage Evidence Observed",
+        "type": "number"
+      },
+      "percentage_surface_interpolated": {
+        "description": "Surface percentage closed via geometric manifold smoothing / interpolation.",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "title": "Percentage Surface Interpolated",
+        "type": "number"
+      },
+      "percentage_ai_estimated": {
+        "description": "Surface percentage generated by neural priors (unobserved geometry).",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "title": "Percentage Ai Estimated",
+        "type": "number"
+      }
+    },
+    "required": [
+      "percentage_evidence_observed",
+      "percentage_surface_interpolated",
+      "percentage_ai_estimated"
+    ],
+    "title": "ProvenanceBreakdown",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ReconstructionResult": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "ProcessingStatus": {
+        "enum": [
+          "pending",
+          "processing",
+          "completed",
+          "failed",
+          "cancelled",
+          "needs_review"
+        ],
+        "title": "ProcessingStatus",
+        "type": "string"
+      },
+      "ProvenanceBreakdown": {
+        "description": "Detailed attribution of surface geometry origins.",
+        "properties": {
+          "contract_version": {
+            "$ref": "#/$defs/ContractVersion",
+            "default": "1.0.0",
+            "description": "Semantic version of this contract schema."
+          },
+          "percentage_evidence_observed": {
+            "description": "Surface percentage derived directly from verified visual parallax / depth.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percentage Evidence Observed",
+            "type": "number"
+          },
+          "percentage_surface_interpolated": {
+            "description": "Surface percentage closed via geometric manifold smoothing / interpolation.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percentage Surface Interpolated",
+            "type": "number"
+          },
+          "percentage_ai_estimated": {
+            "description": "Surface percentage generated by neural priors (unobserved geometry).",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percentage Ai Estimated",
+            "type": "number"
+          }
+        },
+        "required": [
+          "percentage_evidence_observed",
+          "percentage_surface_interpolated",
+          "percentage_ai_estimated"
+        ],
+        "title": "ProvenanceBreakdown",
+        "type": "object",
+        "version": "1.0.0"
+      }
+    },
+    "description": "Output artifacts and geometry metrics from a reconstruction run.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Result instance UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "request_id": {
+        "description": "Associated request job UUID.",
+        "title": "Request Id",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/$defs/ProcessingStatus",
+        "description": "Execution completion status."
+      },
+      "primary_asset_uri": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "URI of primary GLB model.",
+        "title": "Primary Asset Uri"
+      },
+      "raw_mesh_uri": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "URI of unoptimized raw geometry.",
+        "title": "Raw Mesh Uri"
+      },
+      "blend_project_uri": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "URI of native Blender .blend file.",
+        "title": "Blend Project Uri"
+      },
+      "secondary_assets": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Format to URI mapping (OBJ, MTL, etc).",
+        "title": "Secondary Assets",
+        "type": "object"
+      },
+      "vertex_count": {
+        "default": 0,
+        "description": "Indexed vertex count.",
+        "minimum": 0,
+        "title": "Vertex Count",
+        "type": "integer"
+      },
+      "face_count": {
+        "default": 0,
+        "description": "Polygon face count.",
+        "minimum": 0,
+        "title": "Face Count",
+        "type": "integer"
+      },
+      "is_watertight": {
+        "default": false,
+        "description": "Whether mesh forms a closed manifold solid.",
+        "title": "Is Watertight",
+        "type": "boolean"
+      },
+      "bounding_box_extents": {
+        "description": "[dx, dy, dz] bounding box extents.",
+        "items": {
+          "type": "number"
+        },
+        "title": "Bounding Box Extents",
+        "type": "array"
+      },
+      "provenance": {
+        "$ref": "#/$defs/ProvenanceBreakdown",
+        "description": "Geometry provenance breakdown."
+      },
+      "execution_metrics": {
+        "additionalProperties": true,
+        "description": "Timing, RAM, and VRAM profile.",
+        "title": "Execution Metrics",
+        "type": "object"
+      },
+      "error_messages": {
+        "description": "Errors encountered during execution.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Error Messages",
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "request_id",
+      "status"
+    ],
+    "title": "ReconstructionResult",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "AssetQualityReport": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "QualityRating": {
+        "enum": [
+          "EXCELLENT",
+          "GOOD",
+          "ACCEPTABLE",
+          "DEFECTIVE_UNDERDENSE",
+          "DEFECTIVE_OVERDENSE",
+          "POOR_ALIGNMENT",
+          "INSUFFICIENT_EVIDENCE"
+        ],
+        "title": "QualityRating",
+        "type": "string"
+      }
+    },
+    "description": "Objective multi-criterion quality validation of a reconstructed 3D asset.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Quality report UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "result_id": {
+        "description": "Associated reconstruction result UUID.",
+        "title": "Result Id",
+        "type": "string"
+      },
+      "silhouette_iou": {
+        "description": "Projected silhouette IoU.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Silhouette Iou",
+        "type": "number"
+      },
+      "silhouette_precision": {
+        "description": "Silhouette precision.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Silhouette Precision",
+        "type": "number"
+      },
+      "silhouette_recall": {
+        "description": "Silhouette recall.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Silhouette Recall",
+        "type": "number"
+      },
+      "chamfer_distance": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Chamfer distance to reference if available.",
+        "title": "Chamfer Distance"
+      },
+      "f_score": {
+        "anyOf": [
+          {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "F-score at distance threshold.",
+        "title": "F Score"
+      },
+      "is_watertight": {
+        "description": "Watertightness check.",
+        "title": "Is Watertight",
+        "type": "boolean"
+      },
+      "has_self_intersections": {
+        "default": false,
+        "description": "Self-intersection check.",
+        "title": "Has Self Intersections",
+        "type": "boolean"
+      },
+      "main_component_ratio": {
+        "description": "Fraction of faces in primary component.",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Main Component Ratio",
+        "type": "number"
+      },
+      "quality_rating": {
+        "$ref": "#/$defs/QualityRating",
+        "description": "Overall categorized quality tier."
+      },
+      "defect_notes": {
+        "description": "Diagnostic defect observations.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Defect Notes",
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "result_id",
+      "silhouette_iou",
+      "silhouette_precision",
+      "silhouette_recall",
+      "is_watertight",
+      "main_component_ratio",
+      "quality_rating"
+    ],
+    "title": "AssetQualityReport",
+    "type": "object",
+    "version": "1.0.0"
+  },
+  "ExportedAsset": {
+    "$defs": {
+      "ContractVersion": {
+        "enum": [
+          "1.0.0"
+        ],
+        "title": "ContractVersion",
+        "type": "string"
+      },
+      "OutputFormat": {
+        "enum": [
+          "glb",
+          "gltf",
+          "obj",
+          "fbx",
+          "stl",
+          "ply",
+          "blend",
+          "usd",
+          "usdz"
+        ],
+        "title": "OutputFormat",
+        "type": "string"
+      }
+    },
+    "description": "Downloadable client-ready packaged 3D asset.",
+    "properties": {
+      "contract_version": {
+        "$ref": "#/$defs/ContractVersion",
+        "default": "1.0.0",
+        "description": "Semantic version of this contract schema."
+      },
+      "id": {
+        "description": "Export instance UUID.",
+        "title": "Id",
+        "type": "string"
+      },
+      "result_id": {
+        "description": "Reconstruction result UUID.",
+        "title": "Result Id",
+        "type": "string"
+      },
+      "format": {
+        "$ref": "#/$defs/OutputFormat",
+        "description": "File format."
+      },
+      "file_uri": {
+        "description": "Storage URI.",
+        "title": "File Uri",
+        "type": "string"
+      },
+      "file_size_bytes": {
+        "description": "Size on disk in bytes.",
+        "minimum": 1,
+        "title": "File Size Bytes",
+        "type": "integer"
+      },
+      "includes_embedded_textures": {
+        "default": true,
+        "description": "Whether textures are embedded in single binary.",
+        "title": "Includes Embedded Textures",
+        "type": "boolean"
+      },
+      "includes_vertex_colors": {
+        "default": true,
+        "description": "Whether vertex color attributes are preserved.",
+        "title": "Includes Vertex Colors",
+        "type": "boolean"
+      },
+      "download_url": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Pre-signed download URL.",
+        "title": "Download Url"
+      },
+      "created_at": {
+        "description": "Creation timestamp.",
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "result_id",
+      "format",
+      "file_uri",
+      "file_size_bytes"
+    ],
+    "title": "ExportedAsset",
+    "type": "object",
+    "version": "1.0.0"
+  }
+}

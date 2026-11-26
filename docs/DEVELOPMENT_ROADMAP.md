@@ -1,35 +1,112 @@
-# ObjectForge AI — Development Roadmap
+# ObjectForge AI — Master Development Roadmap
 
-## Phase 01: Technical Feasibility, Hardware Validation and AI Reconstruction Benchmarking (Current)
-- Hardware diagnostics and environment verification.
-- AI reconstruction engine comparative research.
-- Baseline engine selection, configuration, and isolated environment setup.
-- Low-VRAM inference profile design and memory profiling.
-- Core CLI reconstruction pipeline (`scripts/reconstruct.py`).
-- Engine adapter interface (`engines/base.py`).
-- Real-world reconstruction experiments across multiple object categories.
-- Mesh geometry and GLB validation (`scripts/validate_mesh.py`).
-- Blender headless integration testing (`scripts/blender_validate.py`).
-- Performance benchmarking and reporting.
-- Automated unit and integration testing.
+**Project:** ObjectForge AI — Intelligent Object-Aware Multimodal 3D Reconstruction and Asset Generation Platform  
+**Tagline:** Capture Reality. Create in 3D.  
+**Roadmap Version:** 2.0.0  
+**Updated:** 2026-11-26  
 
-## Phase 02: Multi-View Reconstruction & Geometry Refinement
-- Multi-view visual input support (stereo pairs, multi-angle captures).
-- Pose estimation and view alignment integration (sparse COLMAP / dust3r).
-- Geometry refinement, mesh decimation, and remeshing (quad/triangle optimization).
-- UV unwrapping and high-resolution texture baking.
+---
 
-## Phase 03: Video Ingestion & Dense Photogrammetry Pipeline
-- Video keyframe extraction, blur detection, and camera motion tracking.
-- Hybrid pipeline integrating dense photogrammetry with neural priors.
-- Continuous progress reporting and asynchronous task execution.
+## Complete Phase Sequence
 
-## Phase 04: Production Service & API Architecture
-- FastAPI backend service with job queueing (Celery / Redis / RQ).
-- Distributed worker support (local 4GB GPU + external high-VRAM worker dispatch).
-- User authentication, asset library, and project management.
+### Phase 01 & 01B — Technical Feasibility, Remediation & Baselines (COMPLETED)
+- Verified hardware diagnostics and low-VRAM memory safety on RTX 3050 (4 GB VRAM).
+- TripoSR baseline engine adapter with official 1.67 GB checkpoint (`models/triposr/model.ckpt`).
+- Remediated geometry defects (eliminated 40-face underdense and 17.5M-face overdense models; all runs bounded to 10k–20k faces).
+- Integrated portable Blender 4.2.0 (LTS) for headless verification, native `.blend` generation, and preview rendering.
+- Reconstructed custom user flashlight photograph into a watertight 15,340-face mesh with native `.blend` and renders.
 
-## Phase 05: Client Applications & Cloud Platform
-- React / Next.js web application with 3D Three.js / WebGL viewport.
-- Native Blender plugin for direct import.
-- Cloud deployment (Docker, Kubernetes) and multi-GPU scheduling.
+---
+
+### Phase 01C — Intelligent Reconstruction Foundation & Core Vision Pipeline
+- **01C.1 — Architecture Audit, Requirements Consolidation & Versioned Contracts (COMPLETED):**
+  - Full-stack web application requirements and architecture specifications.
+  - Implemented 18 versioned typed Pydantic v2 domain models in `packages/contracts/models.py`.
+  - Implemented 16 modular abstract engine interfaces in `packages/contracts/interfaces.py`.
+  - Exported JSON Schemas to `artifacts/contracts_schemas/` for TypeScript code generation.
+  - Hardware, toolchain, and flashlight component-level audit.
+  - 40 automated tests passing 100%.
+- **01C.2 — Intelligent Object Recognition:**
+  - 2D object detection via YOLOv11-seg (fast path) and Grounding DINO / Florence-2 (open-vocabulary).
+  - Open-vocabulary unknown object handling; user confirmation and label editing.
+  - Initial heuristic attribute and symmetry extraction.
+- **01C.3 — Object Segmentation & Target Selection:**
+  - Sub-pixel alpha matting via SAM 2 Lite / BiRefNet.
+  - Foreground mask generation, contour vectorization, and background separation.
+- **01C.4 — Evidence Quality Analysis & Capture Guidance:**
+  - Quantitative sharpness (Laplacian variance), blur detection, and exposure clipping audit.
+  - Dynamic component-based capture guidance generator (personalized checklists).
+- **01C.5 — Multi-View Camera Pose Estimation:**
+  - Structure-from-Motion (SfM) integration via COLMAP / sparse feature matching.
+  - Camera extrinsic matrices, focal lengths, and spherical coverage density reports.
+- **01C.6 — Dense Geometry Reconstruction:**
+  - Multi-View Stereo (MVS) dense depth and point cloud generation (OpenMVS / Open3D).
+  - Poisson surface reconstruction and manifold meshing.
+- **01C.7 — UV Mapping & Texture Reconstruction:**
+  - Automated UV parameterization via xatlas.
+  - Multi-camera photo projection and texture atlas baking.
+
+---
+
+### Phase 01D — Video-to-3D Reconstruction
+- Video keyframe selection, motion blur filtering, temporal tracking, and trajectory SfM.
+
+### Phase 01E — Hybrid Intelligent Reconstruction
+- Fusion engine combining evidence-supported photogrammetry with generative neural infill for occluded regions.
+- Strict provenance tracking (`percentage_evidence_observed` vs `percentage_ai_estimated`).
+
+### Phase 01F — Advanced Geometry & Materials
+- PBR material estimation (albedo, normal, roughness, metallic maps).
+- Watertight manifold repair, Quadric Error Decimation, and quad-dominant remeshing.
+
+### Phase 01G — Reconstruction Accuracy Benchmarking
+- Quantitative benchmark suite against ground-truth CAD and LiDAR meshes (Chamfer distance, F-score, PSNR, SSIM).
+
+---
+
+### Phase 02 — Database, Authentication & Infrastructure
+- PostgreSQL 16 relational database setup, Alembic migrations, and SQLAlchemy 2.0 ORM.
+- JWT and OAuth2 (Google/GitHub) authentication service.
+- MinIO S3-compatible object storage with pre-signed access URLs.
+
+### Phase 03 — Backend APIs & AI Processing Workers
+- FastAPI REST & WebSocket gateway.
+- Redis-backed Celery/ARQ asynchronous worker queue with VRAM resource management.
+- Real-time job progress streaming.
+
+### Phase 04 — Modern Frontend & Design System
+- Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS + shadcn/ui.
+- Dark-first engineering SaaS design system and responsive layout.
+
+### Phase 05 — Interactive Capture Guidance
+- Gamified user capture guidance screen with dynamic 3D coverage sphere.
+
+### Phase 06 — Live Camera Capture Assistant
+- Mobile PWA / desktop webcam capture assistant with real-time framing reticle and blur warning.
+
+### Phase 07 — Evidence Upload & Intelligent Analysis
+- Chunked, resumable multipart evidence uploader with instant technical quality feedback.
+
+### Phase 08 — Reconstruction Management Dashboard
+- Project dashboard, job creation wizard, mode selector (`Quick AI`, `Accurate Scan`, `Hybrid Pro`), and live progress monitor.
+
+### Phase 09 — Interactive 3D Workspace
+- Browser-based Three.js / React Three Fiber 3D viewport (orbit controls, wireframe/solid toggle, mesh decimation slider).
+
+### Phase 10 — Portable Asset Export
+- Multi-format packaging (GLB, GLTF, OBJ+MTL, FBX, STL, PLY, native `.blend`).
+
+### Phase 11 — GPU Processing & Scalability
+- Distributed GPU worker scaling (local 4 GB GPU + remote high-VRAM cloud instances).
+
+### Phase 12 — Advanced Intelligent Features
+- Cross-image semantic consistency, assembly component hierarchy, physical scale calibration.
+
+### Phase 13 — Performance Optimization
+- WebGL shader caching, WebGPU migration path, tensor quantization, and worker throughput tuning.
+
+### Phase 14 — Security & End-to-End Testing
+- Penetration testing, input sanitization, Vitest component tests, Playwright browser E2E tests.
+
+### Phase 15 — Production Deployment & Documentation
+- Docker Compose, Kubernetes manifests, CI/CD pipeline, and comprehensive developer documentation.

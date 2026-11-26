@@ -1,0 +1,109 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "MaterialType": {
+      "enum": [
+        "matte_plastic",
+        "glossy_plastic",
+        "metallic_polished",
+        "metallic_brushed",
+        "metallic_matte",
+        "glass_transparent",
+        "glass_frosted",
+        "wood_finished",
+        "wood_raw",
+        "leather",
+        "fabric",
+        "rubber",
+        "ceramic",
+        "unknown_uncalibrated"
+      ],
+      "title": "MaterialType",
+      "type": "string"
+    },
+    "SurfaceFinish": {
+      "enum": [
+        "smooth",
+        "rough",
+        "textured",
+        "knurled",
+        "faceted",
+        "perforated",
+        "composite"
+      ],
+      "title": "SurfaceFinish",
+      "type": "string"
+    }
+  },
+  "description": "Estimated physical material and optical properties.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "primary_material": {
+      "$ref": "#/$defs/MaterialType",
+      "default": "unknown_uncalibrated",
+      "description": "Dominant material category."
+    },
+    "surface_finish": {
+      "$ref": "#/$defs/SurfaceFinish",
+      "default": "smooth",
+      "description": "Micro-surface finish."
+    },
+    "estimated_roughness": {
+      "default": 0.5,
+      "description": "Estimated PBR roughness.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Estimated Roughness",
+      "type": "number"
+    },
+    "estimated_metallic": {
+      "default": 0.0,
+      "description": "Estimated PBR metallic factor.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Estimated Metallic",
+      "type": "number"
+    },
+    "is_transparent": {
+      "default": false,
+      "description": "Whether transparency or refraction was detected.",
+      "title": "Is Transparent",
+      "type": "boolean"
+    },
+    "is_reflective": {
+      "default": false,
+      "description": "Whether specular reflections are prominent.",
+      "title": "Is Reflective",
+      "type": "boolean"
+    },
+    "confidence": {
+      "default": 0.7,
+      "description": "Material prediction certainty.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "uncertainty_notes": {
+      "description": "Caveats regarding uncalibrated optics.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncertainty Notes",
+      "type": "array"
+    }
+  },
+  "title": "MaterialEstimate",
+  "type": "object",
+  "version": "1.0.0"
+}

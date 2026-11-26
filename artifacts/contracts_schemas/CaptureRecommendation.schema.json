@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Interactive capture instruction tailored to the target object.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "step_number": {
+      "description": "Sequence step index.",
+      "minimum": 1,
+      "title": "Step Number",
+      "type": "integer"
+    },
+    "title": {
+      "description": "Short imperative action title.",
+      "title": "Title",
+      "type": "string"
+    },
+    "instruction": {
+      "description": "Detailed capture guideline.",
+      "title": "Instruction",
+      "type": "string"
+    },
+    "target_viewpoint": {
+      "description": "e.g. 'front_level', 'rear_level', 'top_45_deg', 'underside'.",
+      "title": "Target Viewpoint",
+      "type": "string"
+    },
+    "target_component": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Specific component to focus on.",
+      "title": "Target Component"
+    },
+    "is_mandatory": {
+      "default": false,
+      "description": "Whether this angle is critical for reconstruction.",
+      "title": "Is Mandatory",
+      "type": "boolean"
+    },
+    "example_good_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "URI of reference image showing good capture.",
+      "title": "Example Good Uri"
+    },
+    "example_bad_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "URI of reference image showing common mistake.",
+      "title": "Example Bad Uri"
+    }
+  },
+  "required": [
+    "step_number",
+    "title",
+    "instruction",
+    "target_viewpoint"
+  ],
+  "title": "CaptureRecommendation",
+  "type": "object",
+  "version": "1.0.0"
+}

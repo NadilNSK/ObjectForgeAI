@@ -1,0 +1,100 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "OutputFormat": {
+      "enum": [
+        "glb",
+        "gltf",
+        "obj",
+        "fbx",
+        "stl",
+        "ply",
+        "blend",
+        "usd",
+        "usdz"
+      ],
+      "title": "OutputFormat",
+      "type": "string"
+    }
+  },
+  "description": "Downloadable client-ready packaged 3D asset.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Export instance UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "result_id": {
+      "description": "Reconstruction result UUID.",
+      "title": "Result Id",
+      "type": "string"
+    },
+    "format": {
+      "$ref": "#/$defs/OutputFormat",
+      "description": "File format."
+    },
+    "file_uri": {
+      "description": "Storage URI.",
+      "title": "File Uri",
+      "type": "string"
+    },
+    "file_size_bytes": {
+      "description": "Size on disk in bytes.",
+      "minimum": 1,
+      "title": "File Size Bytes",
+      "type": "integer"
+    },
+    "includes_embedded_textures": {
+      "default": true,
+      "description": "Whether textures are embedded in single binary.",
+      "title": "Includes Embedded Textures",
+      "type": "boolean"
+    },
+    "includes_vertex_colors": {
+      "default": true,
+      "description": "Whether vertex color attributes are preserved.",
+      "title": "Includes Vertex Colors",
+      "type": "boolean"
+    },
+    "download_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Pre-signed download URL.",
+      "title": "Download Url"
+    },
+    "created_at": {
+      "description": "Creation timestamp.",
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "result_id",
+    "format",
+    "file_uri",
+    "file_size_bytes"
+  ],
+  "title": "ExportedAsset",
+  "type": "object",
+  "version": "1.0.0"
+}

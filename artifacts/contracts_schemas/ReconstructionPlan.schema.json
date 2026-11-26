@@ -1,0 +1,98 @@
+{
+  "$defs": {
+    "CaptureQualityProfile": {
+      "enum": [
+        "quick",
+        "standard",
+        "professional"
+      ],
+      "title": "CaptureQualityProfile",
+      "type": "string"
+    },
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "ReconstructionMode": {
+      "enum": [
+        "quick_ai_generation",
+        "accurate_object_scan",
+        "hybrid_professional"
+      ],
+      "title": "ReconstructionMode",
+      "type": "string"
+    }
+  },
+  "description": "Engine and pipeline orchestration plan.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Plan UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "project_id": {
+      "description": "Associated project UUID.",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "recommended_mode": {
+      "$ref": "#/$defs/ReconstructionMode",
+      "description": "System recommended reconstruction mode."
+    },
+    "selected_mode": {
+      "$ref": "#/$defs/ReconstructionMode",
+      "description": "User confirmed reconstruction mode."
+    },
+    "target_quality": {
+      "$ref": "#/$defs/CaptureQualityProfile",
+      "description": "Quality target."
+    },
+    "recommended_engine": {
+      "description": "Engine adapter ID (e.g. 'triposr_v1', 'colmap_openmvs').",
+      "title": "Recommended Engine",
+      "type": "string"
+    },
+    "pipeline_steps": {
+      "description": "Ordered pipeline execution steps.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Pipeline Steps",
+      "type": "array"
+    },
+    "estimated_duration_seconds": {
+      "description": "Estimated processing wall time.",
+      "minimum": 0.0,
+      "title": "Estimated Duration Seconds",
+      "type": "number"
+    },
+    "estimated_vram_mb": {
+      "description": "Estimated peak VRAM budget in megabytes.",
+      "minimum": 0,
+      "title": "Estimated Vram Mb",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "project_id",
+    "recommended_mode",
+    "selected_mode",
+    "target_quality",
+    "recommended_engine",
+    "pipeline_steps",
+    "estimated_duration_seconds",
+    "estimated_vram_mb"
+  ],
+  "title": "ReconstructionPlan",
+  "type": "object",
+  "version": "1.0.0"
+}

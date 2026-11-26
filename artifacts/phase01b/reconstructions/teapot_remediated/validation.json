@@ -1,0 +1,41 @@
+{
+  "file_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\teapot_remediated\\model.glb",
+  "file_name": "model.glb",
+  "file_size_bytes": 400944,
+  "is_valid_format": true,
+  "load_successful": true,
+  "vertex_count": 9999,
+  "face_count": 19998,
+  "has_vertices": true,
+  "has_faces": true,
+  "has_finite_coordinates": true,
+  "has_valid_face_indices": true,
+  "has_surface_normals": true,
+  "has_vertex_colors": true,
+  "has_materials_or_textures": false,
+  "appearance_type": "vertex_color",
+  "bounding_box_min": [
+    -0.3029,
+    -0.4619,
+    -0.2884
+  ],
+  "bounding_box_max": [
+    0.3103,
+    0.4675,
+    0.2665
+  ],
+  "bounding_box_extents": [
+    0.6132,
+    0.9293,
+    0.5549
+  ],
+  "is_watertight": false,
+  "euler_number": 3,
+  "degenerate_face_count": 0,
+  "disconnected_component_count": 4,
+  "validation_passed": true,
+  "errors": [],
+  "warnings": [
+    "Mesh is not watertight (manifold boundary open)."
+  ]
+}

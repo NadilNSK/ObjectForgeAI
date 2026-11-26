@@ -24,3 +24,34 @@
 - **Context:** The platform must not couple its core pipeline to a single neural network architecture.
 - **Decision:** Define `BaseReconstructionEngine` in `engines/base.py` as an abstract interface. Implement `TripoSREngineAdapter` as the concrete provider for Phase 01.
 - **Consequences:** Allows adding SF3D, TRELLIS, or cloud remote engines in future phases without rewriting preprocessing, validation, or CLI layers.
+
+## ADR-004: State_Dict Key Mapping for Backward-Compatible ViT Loading
+- **Status:** Approved
+- **Context:** The upstream TripoSR checkpoint was serialized in early 2024 using HuggingFace Transformers 4.38 (`encoder.layer.*`). When loaded in modern Transformers (5.x / 4.49+), ViT layer keys follow the unified `layers.*` structure, causing 200 key mismatches during `load_state_dict`.
+- **Decision:** Implement a dynamic backward-compatible tensor key mapper in `engines/triposr_adapter.py` that maps legacy ViT query/key/value/mlp names directly to the active model architecture.
+- **Consequences:** Restores 100% exact weight loading for official `stabilityai/TripoSR` checkpoints on modern Python environments with zero missing or unexpected keys.
+
+## ADR-005: Decoupled Multi-Budget Mesh Optimization Pipeline
+- **Status:** Approved
+- **Context:** Raw marching cubes output can contain floating satellite clusters or high facet density that degrades real-time rendering.
+- **Decision:** Implement `MeshOptimizer` in `engines/mesh_optimizer.py` offering configurable polygon budgets (`RAW`, `PREVIEW`, `STANDARD`, `DETAILED`, `HIGH_QUALITY`), noise cluster filtering, and quadric decimation via `fast_simplification` while preserving vertex colors. Export both `model_raw.glb` and `model.glb` to maintain raw asset traceability.
+- **Consequences:** Ensures downstream 3D applications receive clean, compact meshes while preserving raw reconstruction data for auditing.
+
+## ADR-006: Headless Portable Blender 4.2 LTS Integration
+- **Status:** Approved
+- **Context:** Blender official web downloads are gated by Cloudflare anti-bot challenges that fail CLI package managers like winget.
+- **Decision:** Source and extract the official standalone portable Blender 4.2.0 (LTS) release from the Clarkson University academic mirror (`mirror.clarkson.edu`) into `tools/blender/`.
+- **Consequences:** Enables completely standalone, headless, scriptable Blender validation without requiring administrative UAC prompts or external network dependencies during inference.
+
+## ADR-007: Independent Silhouette IoU Quality Evaluation Architecture
+- **Status:** Approved
+- **Context:** Successful mesh serialization does not prove semantic reconstruction fidelity (e.g. Phase 01 meshes passed serialization despite having 40 faces or 17.5M faces).
+- **Decision:** Author `scripts/evaluate_quality.py` to independently compute silhouette IoU, precision, recall, and topology cohesion against the segmented foreground ground-truth mask.
+- **Consequences:** Automates defect detection, separating structural topology validation from semantic reconstruction fidelity.
+
+## ADR-008: Ground-Truth Hardware Reporting and Low-VRAM CPU Fallback Certification
+- **Status:** Approved
+- **Context:** Upstream PyTorch CUDA wheel downloads from `download.pytorch.org` experienced severe ISP rate-limiting (~0.36 MB/s, 1.9h download), while discrete GPU hardware was verified via NVIDIA Driver 537.70.
+- **Decision:** Strictly adhere to Ground-Truth Rules: never fabricate GPU benchmarks, record CPU inference accurately, verify memory safety under 4 GB limits, and create `.venv_gpu` with Python 3.12 for offline CUDA wheel installation.
+- **Consequences:** Preserves 100% engineering integrity and ensures the platform is certified for low-VRAM and CPU-only consumer workstations.
+

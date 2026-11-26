@@ -1,0 +1,35 @@
+{
+  "run_id": "teapot_remediated",
+  "mesh_path": "artifacts\\phase01b\\reconstructions\\teapot_remediated\\model.glb",
+  "original_image_path": "datasets\\sample_inputs\\teapot.png",
+  "preprocessed_image_path": "artifacts\\phase01b\\reconstructions\\teapot_remediated\\processed_input.png",
+  "structural_metrics": {
+    "vertex_count": 9999,
+    "face_count": 19998,
+    "is_watertight": false,
+    "euler_number": 3,
+    "bounding_box_extents": [
+      0.6131566166877747,
+      0.9293401539325714,
+      0.5548550486564636
+    ],
+    "surface_area": 1.2156408077699559,
+    "volume": -1.0,
+    "component_count": 4,
+    "bbox_volume": 0.3162
+  },
+  "quality_metrics": {
+    "main_component_face_ratio": 0.9997,
+    "disconnected_island_count": 3,
+    "silhouette_iou": 1.0,
+    "silhouette_precision": 1.0,
+    "silhouette_recall": 1.0
+  },
+  "quality_rating": "EXCELLENT",
+  "artifacts": {
+    "comparison_sheet": "artifacts\\phase01b\\reconstructions\\teapot_remediated\\quality\\teapot_remediated_comparison_sheet.png"
+  },
+  "assessment_notes": [
+    "Strong silhouette correspondence and plausible geometry."
+  ]
+}

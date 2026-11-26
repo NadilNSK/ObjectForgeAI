@@ -94,6 +94,13 @@ def find_blender_binary() -> str | None:
     if bin_in_path:
         return bin_in_path
 
+    # Check workspace tools directory
+    ws_tools = Path(__file__).resolve().parent.parent / "tools" / "blender"
+    if ws_tools.exists():
+        for b_exe in ws_tools.rglob("blender.exe"):
+            if b_exe.is_file():
+                return str(b_exe.resolve())
+
     # Check common Windows directories
     standard_paths = [
         r"C:\Program Files\Blender Foundation\Blender 4.3\blender.exe",

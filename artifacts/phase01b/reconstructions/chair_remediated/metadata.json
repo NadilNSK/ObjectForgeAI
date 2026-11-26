@@ -1,0 +1,38 @@
+{
+  "engine": "triposr_v1",
+  "input_image": "D:\\My Projects\\ObjectForgeAI\\datasets\\sample_inputs\\chair.png",
+  "profile": "FAST_LOW_VRAM",
+  "requested_backend": "auto",
+  "actual_backend": "cpu",
+  "chunk_size": 4096,
+  "mc_resolution": 128,
+  "threshold_used": 25.0,
+  "density_range": [
+    0.0,
+    2758.4661
+  ],
+  "raw_vertices": 10224,
+  "raw_faces": 20448,
+  "vertices": 10224,
+  "faces": 20448,
+  "appearance_type": "vertex_color",
+  "glb_size_bytes": 409944,
+  "artifacts": {
+    "primary_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\chair_remediated\\model.glb",
+    "raw_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\chair_remediated\\model_raw.glb",
+    "secondary_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\chair_remediated\\model.obj",
+    "processed_input": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\chair_remediated\\processed_input.png",
+    "mask_image": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01b\\reconstructions\\chair_remediated\\foreground_mask.png"
+  },
+  "device_used": "cpu",
+  "metrics": {
+    "model_load_s": 9.08,
+    "preprocess_s": 0.07,
+    "inference_s": 12.67,
+    "mesh_extract_s": 5.84,
+    "export_s": 0.09,
+    "total_s": 27.86,
+    "peak_gpu_mb": 0.0,
+    "peak_ram_mb": 2705.6
+  }
+}

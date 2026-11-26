@@ -1,0 +1,60 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "3D spherical camera coverage and spatial viewpoint density.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "registered_views_count": {
+      "description": "Number of cameras successfully registered.",
+      "minimum": 0,
+      "title": "Registered Views Count",
+      "type": "integer"
+    },
+    "unregistered_views_count": {
+      "description": "Number of rejected / dropped cameras.",
+      "minimum": 0,
+      "title": "Unregistered Views Count",
+      "type": "integer"
+    },
+    "estimated_coverage_percent": {
+      "description": "Estimated 360-degree surface coverage percentage.",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Estimated Coverage Percent",
+      "type": "number"
+    },
+    "missing_viewpoint_angles": {
+      "description": "Angles with sparse or zero coverage (e.g. 'underside', 'top_zenith').",
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Viewpoint Angles",
+      "type": "array"
+    },
+    "is_reconstruction_ready": {
+      "description": "Whether coverage is sufficient for requested mode.",
+      "title": "Is Reconstruction Ready",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "registered_views_count",
+    "unregistered_views_count",
+    "estimated_coverage_percent",
+    "is_reconstruction_ready"
+  ],
+  "title": "CoverageReport",
+  "type": "object",
+  "version": "1.0.0"
+}

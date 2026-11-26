@@ -1,0 +1,275 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "MaterialEstimate": {
+      "description": "Estimated physical material and optical properties.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "primary_material": {
+          "$ref": "#/$defs/MaterialType",
+          "default": "unknown_uncalibrated",
+          "description": "Dominant material category."
+        },
+        "surface_finish": {
+          "$ref": "#/$defs/SurfaceFinish",
+          "default": "smooth",
+          "description": "Micro-surface finish."
+        },
+        "estimated_roughness": {
+          "default": 0.5,
+          "description": "Estimated PBR roughness.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Estimated Roughness",
+          "type": "number"
+        },
+        "estimated_metallic": {
+          "default": 0.0,
+          "description": "Estimated PBR metallic factor.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Estimated Metallic",
+          "type": "number"
+        },
+        "is_transparent": {
+          "default": false,
+          "description": "Whether transparency or refraction was detected.",
+          "title": "Is Transparent",
+          "type": "boolean"
+        },
+        "is_reflective": {
+          "default": false,
+          "description": "Whether specular reflections are prominent.",
+          "title": "Is Reflective",
+          "type": "boolean"
+        },
+        "confidence": {
+          "default": 0.7,
+          "description": "Material prediction certainty.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "uncertainty_notes": {
+          "description": "Caveats regarding uncalibrated optics.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Uncertainty Notes",
+          "type": "array"
+        }
+      },
+      "title": "MaterialEstimate",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "MaterialType": {
+      "enum": [
+        "matte_plastic",
+        "glossy_plastic",
+        "metallic_polished",
+        "metallic_brushed",
+        "metallic_matte",
+        "glass_transparent",
+        "glass_frosted",
+        "wood_finished",
+        "wood_raw",
+        "leather",
+        "fabric",
+        "rubber",
+        "ceramic",
+        "unknown_uncalibrated"
+      ],
+      "title": "MaterialType",
+      "type": "string"
+    },
+    "ObjectCategory": {
+      "enum": [
+        "electronics",
+        "furniture",
+        "tools",
+        "vehicles",
+        "footwear",
+        "apparel",
+        "household",
+        "toys_collectibles",
+        "industrial_parts",
+        "organic_food",
+        "unknown_open_vocabulary"
+      ],
+      "title": "ObjectCategory",
+      "type": "string"
+    },
+    "ObjectComponent": {
+      "description": "Identifiable physical sub-component of an object.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "id": {
+          "description": "Component instance UUID.",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "Component designation (e.g. 'lens', 'barrel', 'switch', 'legs').",
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Functional or visual description.",
+          "title": "Description"
+        },
+        "confidence": {
+          "default": 0.8,
+          "description": "Component identification confidence.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "is_required_for_completeness": {
+          "default": true,
+          "description": "Whether full 3D asset is incomplete without this component.",
+          "title": "Is Required For Completeness",
+          "type": "boolean"
+        },
+        "visible_in_evidence_ids": {
+          "description": "List of evidence item IDs where this component is visible.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Visible In Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "ObjectComponent",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "SurfaceFinish": {
+      "enum": [
+        "smooth",
+        "rough",
+        "textured",
+        "knurled",
+        "faceted",
+        "perforated",
+        "composite"
+      ],
+      "title": "SurfaceFinish",
+      "type": "string"
+    },
+    "SymmetryType": {
+      "enum": [
+        "radial_cylindrical",
+        "bilateral",
+        "rotational_discrete",
+        "spherical",
+        "asymmetrical",
+        "unknown"
+      ],
+      "title": "SymmetryType",
+      "type": "string"
+    }
+  },
+  "description": "Deep structural and optical understanding of the target object.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Analysis instance UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "target_detection_id": {
+      "description": "Associated target detection UUID.",
+      "title": "Target Detection Id",
+      "type": "string"
+    },
+    "detected_category": {
+      "$ref": "#/$defs/ObjectCategory",
+      "description": "Identified object category."
+    },
+    "detailed_description": {
+      "description": "Dense semantic description of the object.",
+      "title": "Detailed Description",
+      "type": "string"
+    },
+    "symmetry": {
+      "$ref": "#/$defs/SymmetryType",
+      "default": "unknown",
+      "description": "Structural symmetry classification."
+    },
+    "components": {
+      "description": "Identified physical components.",
+      "items": {
+        "$ref": "#/$defs/ObjectComponent"
+      },
+      "title": "Components",
+      "type": "array"
+    },
+    "material_estimate": {
+      "$ref": "#/$defs/MaterialEstimate",
+      "description": "Optical and material property estimation."
+    },
+    "geometric_complexity_score": {
+      "default": 0.5,
+      "description": "Relative complexity score: 0.0 (simple cube) to 1.0 (fine lattice/filigree).",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Geometric Complexity Score",
+      "type": "number"
+    },
+    "has_concavities": {
+      "default": false,
+      "description": "Whether object features deep hollows or cavities.",
+      "title": "Has Concavities",
+      "type": "boolean"
+    },
+    "has_thin_structures": {
+      "default": false,
+      "description": "Whether thin wires/sheets are present.",
+      "title": "Has Thin Structures",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "target_detection_id",
+    "detected_category",
+    "detailed_description"
+  ],
+  "title": "ObjectAnalysis",
+  "type": "object",
+  "version": "1.0.0"
+}

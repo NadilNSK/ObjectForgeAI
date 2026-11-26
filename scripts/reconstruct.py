@@ -104,6 +104,28 @@ def main():
         type=float,
         help="Ratio of foreground bounds within processed input square",
     )
+    parser.add_argument(
+        "--optimize-budget",
+        default="STANDARD",
+        choices=["RAW", "PREVIEW", "STANDARD", "DETAILED", "HIGH_QUALITY"],
+        help="Target polygon and mesh cleaning budget profile",
+    )
+    parser.add_argument(
+        "--threshold",
+        default=25.0,
+        type=float,
+        help="Isosurface extraction threshold (default: 25.0)",
+    )
+    parser.add_argument(
+        "--render-views",
+        action="store_true",
+        help="Generate 6 canonical perspective renders and side-by-side quality sheet",
+    )
+    parser.add_argument(
+        "--validate-blender",
+        action="store_true",
+        help="Execute headless Blender validation and save native .blend file if available",
+    )
 
     args = parser.parse_args()
 
@@ -141,6 +163,8 @@ def main():
         foreground_ratio=args.foreground_ratio,
         output_formats=[OutputFormat.GLB, OutputFormat.OBJ],
     )
+    config.extra_params["optimize_budget"] = args.optimize_budget
+    config.extra_params["threshold"] = args.threshold
 
     if args.resolution is not None:
         config.mc_resolution = args.resolution
@@ -180,6 +204,31 @@ def main():
         val_report = validate_mesh(result.primary_mesh_path)
         with open(validation_file, "w", encoding="utf-8") as f:
             json.dump(val_report, f, indent=2)
+
+    # Render views if requested
+    if args.render_views and result.primary_mesh_path and result.primary_mesh_path.exists():
+        logging.info("Generating multi-angle perspective renders...")
+        from scripts.render_views import render_all_viewpoints, create_comparison_sheet
+        render_dir = output_dir / "renders"
+        render_all_viewpoints(result.primary_mesh_path, render_dir, prefix="model")
+        
+        proc_input = output_dir / "processed_input.png"
+        create_comparison_sheet(
+            original_img_path=input_path,
+            preprocessed_img_path=proc_input if proc_input.exists() else None,
+            mesh_path=result.primary_mesh_path,
+            output_path=render_dir / "comparison_sheet.png",
+            title=f"ObjectForge AI — {input_path.name} Reconstruction"
+        )
+        logging.info(f"Rendered views saved to: {render_dir}")
+
+    # Blender validation if requested
+    if args.validate_blender and result.primary_mesh_path and result.primary_mesh_path.exists():
+        logging.info("Running Blender validation...")
+        from scripts.blender_validate import run_blender_validation
+        blender_out = output_dir / "blender"
+        b_report = run_blender_validation(result.primary_mesh_path, blender_out)
+        logging.info(f"Blender validation status: {b_report.get('status')}")
 
         print("\n=======================================================")
         print("Reconstruction & Mesh Validation Summary")

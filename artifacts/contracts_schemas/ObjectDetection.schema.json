@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "ObjectCategory": {
+      "enum": [
+        "electronics",
+        "furniture",
+        "tools",
+        "vehicles",
+        "footwear",
+        "apparel",
+        "household",
+        "toys_collectibles",
+        "industrial_parts",
+        "organic_food",
+        "unknown_open_vocabulary"
+      ],
+      "title": "ObjectCategory",
+      "type": "string"
+    }
+  },
+  "description": "2D localized object detected in an evidence frame.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Detection instance UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "evidence_id": {
+      "description": "Source evidence item UUID.",
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "label": {
+      "description": "Predicted open-vocabulary object name.",
+      "title": "Label",
+      "type": "string"
+    },
+    "category": {
+      "$ref": "#/$defs/ObjectCategory",
+      "default": "unknown_open_vocabulary",
+      "description": "Broad semantic category."
+    },
+    "confidence": {
+      "description": "Detection confidence score [0.0, 1.0].",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "bounding_box_2d": {
+      "description": "Normalized coordinates: (ymin, xmin, ymax, xmax) in [0.0, 1.0].",
+      "maxItems": 4,
+      "minItems": 4,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Bounding Box 2D",
+      "type": "array"
+    },
+    "is_target": {
+      "default": false,
+      "description": "Whether this is selected as the 3D reconstruction target.",
+      "title": "Is Target",
+      "type": "boolean"
+    },
+    "is_user_confirmed": {
+      "default": false,
+      "description": "Whether user verified or manually corrected label.",
+      "title": "Is User Confirmed",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "evidence_id",
+    "label",
+    "confidence",
+    "bounding_box_2d"
+  ],
+  "title": "ObjectDetection",
+  "type": "object",
+  "version": "1.0.0"
+}

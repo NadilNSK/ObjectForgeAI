@@ -11,6 +11,10 @@ ObjectForge AI bridges AI-driven neural implicit representation and classical ge
 
 ## Key Objectives
 1. Provide feed-forward single-image and multi-view 3D mesh generation.
-2. Ensure low-VRAM adaptability, allowing local inference on 4 GB laptop GPUs as well as scaling to high-VRAM cloud clusters.
-3. Validate mesh topology, watertightness, surface normals, and file serialization automatically.
-4. Guarantee seamless compatibility with Blender and major graphics suites.
+2. Deliver an intelligent, object-aware platform that automatically detects, segments, and analyzes target objects, sub-components, and surface materials.
+3. Provide personalized, gamified capture guidance that leads non-expert users through capturing optimal photographic and video evidence.
+4. Support three explicit reconstruction modes: Quick AI Generation, Accurate Object Scan, and Hybrid Professional, with transparent geometry provenance tracking.
+5. Provide a responsive full-stack web application (Next.js 15 + Three.js) with real-time 3D inspection and mesh optimization in the browser.
+6. Ensure low-VRAM adaptability, allowing local inference on 4 GB laptop GPUs as well as scaling to high-VRAM cloud clusters.
+7. Validate mesh topology, watertightness, surface normals, and file serialization automatically.
+8. Guarantee seamless compatibility with Blender and major graphics suites.

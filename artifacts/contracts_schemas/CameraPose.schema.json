@@ -1,0 +1,88 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Estimated external and internal camera parameters for an evidence frame.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "evidence_id": {
+      "description": "Evidence item UUID.",
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "rotation_matrix": {
+      "description": "3x3 world-to-camera rotation matrix.",
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "title": "Rotation Matrix",
+      "type": "array"
+    },
+    "translation_vector": {
+      "description": "3-element translation vector [tx, ty, tz].",
+      "items": {
+        "type": "number"
+      },
+      "title": "Translation Vector",
+      "type": "array"
+    },
+    "focal_length_pixels": {
+      "description": "Calibrated focal length in pixels.",
+      "minimum": 1.0,
+      "title": "Focal Length Pixels",
+      "type": "number"
+    },
+    "principal_point": {
+      "description": "(cx, cy) optical center coordinates.",
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Principal Point",
+      "type": "array"
+    },
+    "reprojection_error_pixels": {
+      "description": "Mean reprojection error in pixels.",
+      "minimum": 0.0,
+      "title": "Reprojection Error Pixels",
+      "type": "number"
+    },
+    "matched_features_count": {
+      "default": 0,
+      "description": "Number of registered inlier keypoints.",
+      "minimum": 0,
+      "title": "Matched Features Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "evidence_id",
+    "rotation_matrix",
+    "translation_vector",
+    "focal_length_pixels",
+    "principal_point",
+    "reprojection_error_pixels"
+  ],
+  "title": "CameraPose",
+  "type": "object",
+  "version": "1.0.0"
+}

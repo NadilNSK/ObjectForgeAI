@@ -1,0 +1,20 @@
+{
+  "blender_available": true,
+  "blender_path": "D:\\My Projects\\ObjectForgeAI\\tools\\blender\\blender-4.2.0-windows-x64\\blender.exe",
+  "blender_version": "Blender 4.2.0",
+  "import_verified": true,
+  "mesh_detected": true,
+  "blend_saved": true,
+  "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\diagnostics\\blender_check\\run004_chair\\model.blend",
+  "preview_render_saved": true,
+  "preview_render_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\diagnostics\\blender_check\\run004_chair\\blender_render.png",
+  "status": "PASSED",
+  "details": "Blender headless import, mesh verification, .blend serialization, and render passed.",
+  "manual_verification_instructions": [
+    "1. Download and install Blender from https://www.blender.org/download/ (or run 'winget install BlenderFoundation.Blender')",
+    "2. Launch Blender and go to File > Import > glTF 2.0 (.glb / .gltf)",
+    "3. Select the generated asset: D:\\My Projects\\ObjectForgeAI\\artifacts\\reconstructions\\run-004-chair-cpu\\model.glb",
+    "4. Switch viewport shading to 'Material Preview' to inspect vertex colors or textures.",
+    "5. Save as .blend file to confirm native Blender scene serialization."
+  ]
+}
