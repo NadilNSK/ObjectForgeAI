@@ -1,0 +1,20 @@
+{
+  "blender_available": false,
+  "blender_path": null,
+  "blender_version": null,
+  "import_verified": false,
+  "mesh_detected": false,
+  "blend_saved": false,
+  "blend_path": null,
+  "preview_render_saved": false,
+  "preview_render_path": null,
+  "status": "BLENDER_NOT_FOUND",
+  "details": "Blender is not installed or not discoverable in PATH / standard directories. Automated headless Blender validation was skipped. Manual verification instructions provided.",
+  "manual_verification_instructions": [
+    "1. Download and install Blender from https://www.blender.org/download/ (or run 'winget install BlenderFoundation.Blender')",
+    "2. Launch Blender and go to File > Import > glTF 2.0 (.glb / .gltf)",
+    "3. Select the generated asset: D:\\My Projects\\ObjectForgeAI\\artifacts\\test_chair.glb",
+    "4. Switch viewport shading to 'Material Preview' to inspect vertex colors or textures.",
+    "5. Save as .blend file to confirm native Blender scene serialization."
+  ]
+}
