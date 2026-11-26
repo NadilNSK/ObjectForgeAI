@@ -1,0 +1,246 @@
+{
+  "timestamp_utc": "2026-11-26T15:24:25.322888+00:00",
+  "phase": "01C.7",
+  "phase_name": "UV Mapping, Texture Reconstruction, and Material Generation",
+  "benchmark_cases_count": 6,
+  "successful_cases": 4,
+  "rejected_unsuitable_cases": 2,
+  "records": [
+    {
+      "test_id": "TC01",
+      "title": "Real Physical Dice (Smart UV Unwrapping)",
+      "status": "completed",
+      "total_input_views": 8,
+      "registered_views": 5,
+      "texture_atlas": {
+        "resolution": [
+          1024,
+          1024
+        ],
+        "format": "PNG",
+        "channels": 3,
+        "uv_unwrapper_used": "blender_smart_project",
+        "coverage_ratio_pct": 16.37
+      },
+      "provenance": {
+        "percentage_evidence_observed": 88.93,
+        "percentage_surface_interpolated": 3.32,
+        "percentage_ai_estimated": 7.75
+      },
+      "geometry_metrics": {
+        "vertex_count": 30899,
+        "face_count": 11425,
+        "surface_area": 17.1777
+      },
+      "engine_used": "blender_smart_project_multiview_blend",
+      "device_used": "cpu",
+      "execution_time_seconds": 26.02,
+      "peak_ram_mb": 235.0,
+      "blender_preview_verified": true,
+      "exported_assets": {
+        "mesh_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC01_real_dice\\textured_mesh\\mesh_textured.glb",
+        "mesh_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC01_real_dice\\textured_mesh\\mesh_textured.obj",
+        "mesh_mtl": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC01_real_dice\\textured_mesh\\mesh_textured.mtl",
+        "blend": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC01_real_dice\\textured_mesh\\mesh_textured.blend",
+        "albedo": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC01_real_dice\\textured_mesh\\mesh_textured_albedo.png",
+        "normal": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC01_real_dice\\textured_mesh\\mesh_textured_normal.png",
+        "roughness": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC01_real_dice\\textured_mesh\\mesh_textured_roughness.png",
+        "preview_render": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC01_real_dice\\textured_mesh\\preview_render.png",
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC01_real_dice\\textured_reconstruction_summary.json"
+      },
+      "errors": []
+    },
+    {
+      "test_id": "TC02",
+      "title": "Tactical Flashlight (16 Views + Masks)",
+      "status": "completed",
+      "total_input_views": 16,
+      "registered_views": 6,
+      "texture_atlas": {
+        "resolution": [
+          1024,
+          1024
+        ],
+        "format": "PNG",
+        "channels": 3,
+        "uv_unwrapper_used": "blender_smart_project",
+        "coverage_ratio_pct": 35.91
+      },
+      "provenance": {
+        "percentage_evidence_observed": 77.3,
+        "percentage_surface_interpolated": 6.81,
+        "percentage_ai_estimated": 15.89
+      },
+      "geometry_metrics": {
+        "vertex_count": 6511,
+        "face_count": 2418,
+        "surface_area": 3.347
+      },
+      "engine_used": "blender_smart_project_multiview_blend",
+      "device_used": "cpu",
+      "execution_time_seconds": 11.79,
+      "peak_ram_mb": 238.03,
+      "blender_preview_verified": true,
+      "exported_assets": {
+        "mesh_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured.glb",
+        "mesh_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured.obj",
+        "mesh_mtl": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured.mtl",
+        "blend": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured.blend",
+        "albedo": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured_albedo.png",
+        "normal": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured_normal.png",
+        "roughness": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured_roughness.png",
+        "preview_render": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\preview_render.png",
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_reconstruction_summary.json"
+      },
+      "errors": []
+    },
+    {
+      "test_id": "TC03",
+      "title": "Modern Chair (16 Views, SFM Fallback)",
+      "status": "completed",
+      "total_input_views": 16,
+      "registered_views": 4,
+      "texture_atlas": {
+        "resolution": [
+          1024,
+          1024
+        ],
+        "format": "PNG",
+        "channels": 3,
+        "uv_unwrapper_used": "blender_smart_project",
+        "coverage_ratio_pct": 38.47
+      },
+      "provenance": {
+        "percentage_evidence_observed": 84.8,
+        "percentage_surface_interpolated": 4.56,
+        "percentage_ai_estimated": 10.64
+      },
+      "geometry_metrics": {
+        "vertex_count": 4483,
+        "face_count": 1678,
+        "surface_area": 3.4294
+      },
+      "engine_used": "blender_smart_project_multiview_blend",
+      "device_used": "cpu",
+      "execution_time_seconds": 14.4,
+      "peak_ram_mb": 240.15,
+      "blender_preview_verified": true,
+      "exported_assets": {
+        "mesh_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured.glb",
+        "mesh_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured.obj",
+        "mesh_mtl": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured.mtl",
+        "blend": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured.blend",
+        "albedo": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured_albedo.png",
+        "normal": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured_normal.png",
+        "roughness": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured_roughness.png",
+        "preview_render": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\preview_render.png",
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_reconstruction_summary.json"
+      },
+      "errors": []
+    },
+    {
+      "test_id": "TC04",
+      "title": "Real Physical Dice (Conformal Box Fallback)",
+      "status": "completed",
+      "total_input_views": 8,
+      "registered_views": 5,
+      "texture_atlas": {
+        "resolution": [
+          1024,
+          1024
+        ],
+        "format": "PNG",
+        "channels": 3,
+        "uv_unwrapper_used": "conformal_box",
+        "coverage_ratio_pct": 51.27
+      },
+      "provenance": {
+        "percentage_evidence_observed": 88.94,
+        "percentage_surface_interpolated": 3.32,
+        "percentage_ai_estimated": 7.74
+      },
+      "geometry_metrics": {
+        "vertex_count": 6544,
+        "face_count": 11425,
+        "surface_area": 17.1777
+      },
+      "engine_used": "conformal_box_multiview_blend",
+      "device_used": "cpu",
+      "execution_time_seconds": 27.52,
+      "peak_ram_mb": 259.65,
+      "blender_preview_verified": false,
+      "exported_assets": {
+        "mesh_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC04_real_dice_conformal\\textured_mesh\\mesh_textured.glb",
+        "mesh_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC04_real_dice_conformal\\textured_mesh\\mesh_textured.obj",
+        "mesh_mtl": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC04_real_dice_conformal\\textured_mesh\\mesh_textured.mtl",
+        "blend": null,
+        "albedo": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC04_real_dice_conformal\\textured_mesh\\mesh_textured_albedo.png",
+        "normal": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC04_real_dice_conformal\\textured_mesh\\mesh_textured_normal.png",
+        "roughness": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC04_real_dice_conformal\\textured_mesh\\mesh_textured_roughness.png",
+        "preview_render": null,
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC04_real_dice_conformal\\textured_reconstruction_summary.json"
+      },
+      "errors": []
+    },
+    {
+      "test_id": "TC05",
+      "title": "Unsuitable Single-View Capture (Rejection)",
+      "status": "failed",
+      "total_input_views": 1,
+      "registered_views": 0,
+      "texture_atlas": {},
+      "provenance": {},
+      "geometry_metrics": {},
+      "engine_used": "blender_uv_multiview_blend",
+      "device_used": "cpu",
+      "execution_time_seconds": 0.01,
+      "peak_ram_mb": 256.66,
+      "blender_preview_verified": false,
+      "exported_assets": {
+        "mesh_glb": null,
+        "mesh_obj": null,
+        "mesh_mtl": null,
+        "blend": null,
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "preview_render": null,
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC05_unsuitable_single\\textured_reconstruction_summary.json"
+      },
+      "errors": [
+        "Camera pose estimation failed to register sufficient views for texture reconstruction.",
+        "Failed to register at least 2 camera viewpoints with verified parallax."
+      ]
+    },
+    {
+      "test_id": "TC06",
+      "title": "Unsuitable Disjoint-Views Capture (Rejection)",
+      "status": "failed",
+      "total_input_views": 3,
+      "registered_views": 0,
+      "texture_atlas": {},
+      "provenance": {},
+      "geometry_metrics": {},
+      "engine_used": "blender_uv_multiview_blend",
+      "device_used": "cpu",
+      "execution_time_seconds": 0.36,
+      "peak_ram_mb": 256.49,
+      "blender_preview_verified": false,
+      "exported_assets": {
+        "mesh_glb": null,
+        "mesh_obj": null,
+        "mesh_mtl": null,
+        "blend": null,
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "preview_render": null,
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC06_unsuitable_disjoint\\textured_reconstruction_summary.json"
+      },
+      "errors": [
+        "Camera pose estimation failed to register sufficient views for texture reconstruction.",
+        "Failed to register at least 2 camera viewpoints with verified parallax."
+      ]
+    }
+  ]
+}

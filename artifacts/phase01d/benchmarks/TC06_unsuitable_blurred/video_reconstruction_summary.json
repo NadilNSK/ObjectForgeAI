@@ -1,0 +1,39 @@
+{
+  "contract_version": "1.0.0",
+  "id": "vrec_57d8aa6b",
+  "status": "failed",
+  "source_videos": [
+    {
+      "contract_version": "1.0.0",
+      "video_id": "vid_4c68521c",
+      "filename": "unsuitable_blurred.mp4",
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\datasets\\videos\\unsuitable_blurred.mp4",
+      "duration_seconds": 2.0,
+      "frame_count": 60,
+      "fps": 30.0,
+      "resolution": [
+        960,
+        640
+      ],
+      "codec": "FMP4",
+      "file_size_bytes": 78220
+    }
+  ],
+  "total_extracted_frames": 60,
+  "selected_keyframes_count": 0,
+  "keyframes": [],
+  "tracking_result": null,
+  "textured_reconstruction": null,
+  "mesh_glb_path": null,
+  "mesh_obj_path": null,
+  "blend_path": null,
+  "execution_duration_seconds": 0.44,
+  "memory_peak_mb": 1516.36,
+  "error_messages": [
+    "Insufficient keyframes (0) extracted for 3D reconstruction."
+  ],
+  "actionable_guidance": [
+    "Ensure the camera moves along an orbital arc with active baseline parallax around the object.",
+    "Avoid fast erratic camera movements that induce heavy motion blur."
+  ]
+}

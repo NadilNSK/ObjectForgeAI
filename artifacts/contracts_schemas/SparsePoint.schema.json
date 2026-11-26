@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "3D tie point reconstructed via multi-view triangulation.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "3D point index.",
+      "minimum": 0,
+      "title": "Id",
+      "type": "integer"
+    },
+    "xyz": {
+      "description": "[x, y, z] spatial coordinates in world frame.",
+      "items": {
+        "type": "number"
+      },
+      "title": "Xyz",
+      "type": "array"
+    },
+    "rgb": {
+      "default": [
+        255,
+        255,
+        255
+      ],
+      "description": "[r, g, b] color values (0-255).",
+      "items": {
+        "type": "integer"
+      },
+      "title": "Rgb",
+      "type": "array"
+    },
+    "reprojection_error": {
+      "default": 0.0,
+      "description": "Mean reprojection error in pixels across tracks.",
+      "minimum": 0.0,
+      "title": "Reprojection Error",
+      "type": "number"
+    },
+    "track_length": {
+      "default": 2,
+      "description": "Number of camera views observing this 3D point.",
+      "minimum": 2,
+      "title": "Track Length",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "xyz"
+  ],
+  "title": "SparsePoint",
+  "type": "object",
+  "version": "1.0.0"
+}

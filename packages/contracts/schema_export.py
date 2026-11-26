@@ -60,6 +60,16 @@ CONTRACT_CLASSES = [
     models.CaptureGuidanceReport,
     models.ReconstructionReadinessReport,
     models.UnifiedEvidenceReport,
+    models.SparsePoint,
+    models.SparseReconstructionResult,
+    models.DensePoint,
+    models.MeshGeometryMetrics,
+    models.DenseReconstructionResult,
+    models.TextureAtlasInfo,
+    models.TexturedReconstructionResult,
+    models.VideoMetadata,
+    models.KeyframeInfo,
+    models.VideoReconstructionResult,
 ]
 
 

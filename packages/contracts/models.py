@@ -850,3 +850,152 @@ class UnifiedEvidenceReport(BaseContract):
     guidance: CaptureGuidanceReport = Field(..., description="Object-aware capture guidance.")
     readiness: ReconstructionReadinessReport = Field(..., description="Reconstruction readiness assessment.")
 
+
+class SparsePoint(BaseContract):
+    """3D tie point reconstructed via multi-view triangulation."""
+    id: int = Field(..., ge=0, description="3D point index.")
+    xyz: List[float] = Field(..., description="[x, y, z] spatial coordinates in world frame.")
+    rgb: List[int] = Field(default=[255, 255, 255], description="[r, g, b] color values (0-255).")
+    reprojection_error: float = Field(default=0.0, ge=0.0, description="Mean reprojection error in pixels across tracks.")
+    track_length: int = Field(default=2, ge=2, description="Number of camera views observing this 3D point.")
+
+
+class SparseReconstructionResult(BaseContract):
+    """Output artifacts and metrics from a Structure-from-Motion (SfM) camera pose estimation run."""
+    id: str = Field(..., description="Unique result UUID.")
+    status: ProcessingStatus = Field(..., description="SfM execution completion status.")
+    sparse_ply_path: Optional[str] = Field(default=None, description="Path to exported sparse point cloud .ply file.")
+    camera_poses: List[CameraPose] = Field(default_factory=list, description="Calibrated camera poses.")
+    coverage_report: CoverageReport = Field(..., description="Spherical camera coverage and view density.")
+    total_input_views: int = Field(default=0, ge=0, description="Total input images provided to SfM.")
+    registered_views_count: int = Field(default=0, ge=0, description="Total cameras successfully registered.")
+    registration_ratio: float = Field(default=0.0, ge=0.0, le=1.0, description="Fraction of registered cameras.")
+    point_cloud_size: int = Field(default=0, ge=0, description="Number of triangulated 3D tie points.")
+    mean_reprojection_error: float = Field(default=0.0, ge=0.0, description="Global mean reprojection error in pixels.")
+    engine_used: str = Field(default="pycolmap", description="SfM engine implementation ('pycolmap', 'opencv_sfm').")
+    device_used: str = Field(default="cpu", description="Compute device ('cpu', 'cuda').")
+    execution_duration_seconds: float = Field(default=0.0, ge=0.0, description="Processing runtime in seconds.")
+    memory_peak_mb: float = Field(default=0.0, ge=0.0, description="Peak memory consumption during SfM in MB.")
+    error_messages: List[str] = Field(default_factory=list, description="Errors or blockers encountered.")
+
+
+class DensePoint(BaseContract):
+    """Dense 3D surface point with estimated surface normal and RGB color."""
+    xyz: List[float] = Field(..., description="[x, y, z] coordinates in metric world space.")
+    normal: List[float] = Field(default=[0.0, 0.0, 1.0], description="[nx, ny, nz] unit normal vector.")
+    rgb: List[int] = Field(default=[200, 200, 200], description="[r, g, b] color values (0-255).")
+
+
+class MeshGeometryMetrics(BaseContract):
+    """Topological and geometric metrics for reconstructed 3D surface mesh."""
+    vertex_count: int = Field(default=0, ge=0, description="Total indexed polygonal vertices.")
+    face_count: int = Field(default=0, ge=0, description="Total triangular polygonal faces.")
+    is_watertight: bool = Field(default=False, description="Whether mesh forms a closed manifold with no boundary edges.")
+    is_manifold: bool = Field(default=False, description="Whether every edge is shared by at most two faces.")
+    volume: Optional[float] = Field(default=None, description="Enclosed metric volume in cubic units.")
+    surface_area: Optional[float] = Field(default=None, ge=0.0, description="Total surface area in square units.")
+    bounding_box_extents: Optional[List[float]] = Field(default=None, description="[dx, dy, dz] bounding box dimensions.")
+
+
+class DenseReconstructionResult(BaseContract):
+    """Consolidated results, metrics, and artifact paths from dense MVS and mesh reconstruction (Phase 01C.6)."""
+    id: str = Field(..., description="Unique result UUID.")
+    status: ProcessingStatus = Field(..., description="Dense reconstruction execution status.")
+    dense_ply_path: Optional[str] = Field(default=None, description="Exported dense point cloud with normals (.ply).")
+    mesh_ply_path: Optional[str] = Field(default=None, description="Exported surface mesh in PLY format.")
+    mesh_obj_path: Optional[str] = Field(default=None, description="Exported surface mesh in Wavefront OBJ format.")
+    mesh_glb_path: Optional[str] = Field(default=None, description="Exported surface mesh in binary glTF GLB format.")
+    dense_points_count: int = Field(default=0, ge=0, description="Total fused dense 3D points.")
+    sparse_points_count: int = Field(default=0, ge=0, description="Initial sparse tie points from SfM.")
+    registered_views_count: int = Field(default=0, ge=0, description="Registered camera views used for stereo fusion.")
+    total_input_views: int = Field(default=0, ge=0, description="Total input views.")
+    geometry_metrics: Optional[MeshGeometryMetrics] = Field(default=None, description="Topological and mesh metrics.")
+    meshing_method: str = Field(default="poisson", description="Surface reconstruction method ('poisson', 'delaunay', 'alpha_shape').")
+    engine_used: str = Field(default="stereo_sgbm_poisson", description="Engine identifiers used in pipeline.")
+    device_used: str = Field(default="cpu", description="Compute device ('cpu', 'cuda').")
+    execution_duration_seconds: float = Field(default=0.0, ge=0.0, description="Total processing time in seconds.")
+    memory_peak_mb: float = Field(default=0.0, ge=0.0, description="Peak RAM usage during dense reconstruction.")
+    error_messages: List[str] = Field(default_factory=list, description="Diagnostic blockers or failure causes.")
+
+
+class TextureAtlasInfo(BaseContract):
+    """Metadata describing baked UV texture atlas maps and unwrapping parameters."""
+    resolution: Tuple[int, int] = Field(default=(1024, 1024), description="[width, height] resolution in pixels.")
+    channels: int = Field(default=3, ge=1, le=4, description="Channel count (3 for RGB, 4 for RGBA).")
+    texture_format: str = Field(default="PNG", description="Image serialization format ('PNG', 'JPEG').")
+    uv_unwrapper_used: str = Field(default="blender_smart_project", description="UV unwrap algorithm used.")
+    albedo_path: Optional[str] = Field(default=None, description="Path to baked diffuse / albedo texture map.")
+    normal_path: Optional[str] = Field(default=None, description="Path to tangent-space normal map.")
+    roughness_path: Optional[str] = Field(default=None, description="Path to PBR roughness map.")
+    coverage_ratio: float = Field(default=0.0, ge=0.0, le=1.0, description="Fraction of texture atlas covered by valid UV islands.")
+
+
+class TexturedReconstructionResult(BaseContract):
+    """Consolidated results, assets, and metrics from UV mapping and texture reconstruction (Phase 01C.7)."""
+    id: str = Field(..., description="Unique textured result UUID.")
+    status: ProcessingStatus = Field(..., description="Execution completion status.")
+    mesh_glb_path: Optional[str] = Field(default=None, description="Path to textured binary glTF asset.")
+    mesh_obj_path: Optional[str] = Field(default=None, description="Path to textured Wavefront OBJ mesh.")
+    mesh_mtl_path: Optional[str] = Field(default=None, description="Path to Wavefront MTL material definition.")
+    blend_path: Optional[str] = Field(default=None, description="Path to native Blender 4.2 .blend scene.")
+    texture_atlas: Optional[TextureAtlasInfo] = Field(default=None, description="Baked texture atlas details.")
+    provenance: Optional[ProvenanceBreakdown] = Field(default=None, description="Detailed surface origin breakdown.")
+    geometry_metrics: Optional[MeshGeometryMetrics] = Field(default=None, description="Underlying mesh geometry metrics.")
+    registered_views_count: int = Field(default=0, ge=0, description="Total registered camera views used.")
+    total_input_views: int = Field(default=0, ge=0, description="Total input views available.")
+    engine_used: str = Field(default="blender_uv_multiview_blend", description="Texturing engine identifier.")
+    device_used: str = Field(default="cpu", description="Compute device ('cpu', 'cuda').")
+    execution_duration_seconds: float = Field(default=0.0, ge=0.0, description="Total processing wall time in seconds.")
+    memory_peak_mb: float = Field(default=0.0, ge=0.0, description="Peak resident memory in MB.")
+    error_messages: List[str] = Field(default_factory=list, description="Diagnostic errors or blockers.")
+
+
+class VideoMetadata(BaseContract):
+    """Metadata describing a recorded video stream and its encoding parameters."""
+    video_id: str = Field(..., description="Unique video asset identifier.")
+    filename: str = Field(..., description="Original video filename.")
+    filepath: str = Field(..., description="Absolute or relative path to video file.")
+    duration_seconds: float = Field(..., ge=0.0, description="Total video duration in seconds.")
+    frame_count: int = Field(..., ge=0, description="Total number of frames in container.")
+    fps: float = Field(..., ge=0.0, description="Frames per second playback rate.")
+    resolution: Tuple[int, int] = Field(..., description="[width, height] frame dimensions in pixels.")
+    codec: str = Field(default="unknown", description="Video compression codec fourcc.")
+    file_size_bytes: int = Field(default=0, ge=0, description="Filesize in bytes.")
+
+
+class KeyframeInfo(BaseContract):
+    """Metadata for an individual video frame evaluated for 3D reconstruction."""
+    keyframe_id: str = Field(..., description="Unique keyframe identifier.")
+    video_id: str = Field(..., description="Parent video identifier.")
+    frame_index: int = Field(..., ge=0, description="Zero-based frame sequence number in video.")
+    timestamp_seconds: float = Field(..., ge=0.0, description="Timecode offset in seconds.")
+    sharpness_score: float = Field(default=0.0, ge=0.0, description="Modified Laplacian variance sharpness score.")
+    exposure_score: float = Field(default=128.0, ge=0.0, description="Mean frame luminance [0.0, 255.0].")
+    parallax_score: float = Field(default=0.0, ge=0.0, description="Estimated pixel motion displacement from previous keyframe.")
+    filepath: str = Field(..., description="Path to extracted JPEG/PNG image on disk.")
+    is_selected: bool = Field(default=True, description="Whether this frame was accepted as a reconstruction keyframe.")
+    rejection_reason: Optional[str] = Field(default=None, description="Reason if frame was rejected (e.g. 'motion_blur', 'redundant_parallax').")
+
+
+class VideoReconstructionResult(BaseContract):
+    """Consolidated results, assets, and diagnostic metrics from Video-to-3D Reconstruction (Phase 01D)."""
+    id: str = Field(..., description="Unique video reconstruction job UUID.")
+    status: ProcessingStatus = Field(..., description="Overall execution completion status.")
+    source_videos: List[VideoMetadata] = Field(default_factory=list, description="Metadata for input video files.")
+    total_extracted_frames: int = Field(default=0, ge=0, description="Total raw video frames parsed across all videos.")
+    selected_keyframes_count: int = Field(default=0, ge=0, description="Total keyframes accepted for 3D reconstruction.")
+    keyframes: List[KeyframeInfo] = Field(default_factory=list, description="Detailed records for extracted/selected keyframes.")
+    tracking_result: Optional[TrackingResult] = Field(default=None, description="Target object temporal tracking trajectory.")
+    textured_reconstruction: Optional[TexturedReconstructionResult] = Field(default=None, description="Downstream photogrammetry texturing result.")
+    mesh_glb_path: Optional[str] = Field(default=None, description="Path to final textured glTF/GLB asset.")
+    mesh_obj_path: Optional[str] = Field(default=None, description="Path to final Wavefront OBJ asset.")
+    blend_path: Optional[str] = Field(default=None, description="Path to verified Blender .blend file.")
+    execution_duration_seconds: float = Field(default=0.0, ge=0.0, description="Total end-to-end processing time in seconds.")
+    memory_peak_mb: float = Field(default=0.0, ge=0.0, description="Peak resident memory in MB.")
+    error_messages: List[str] = Field(default_factory=list, description="Diagnostic failure reasons.")
+    actionable_guidance: List[str] = Field(default_factory=list, description="Prescriptive capture advice if video capture was deficient.")
+
+
+
+
+

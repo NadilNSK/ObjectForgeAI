@@ -1,0 +1,22 @@
+{
+  "contract_version": "1.0.0",
+  "id": "tex_1b8ba7d5",
+  "status": "failed",
+  "mesh_glb_path": null,
+  "mesh_obj_path": null,
+  "mesh_mtl_path": null,
+  "blend_path": null,
+  "texture_atlas": null,
+  "provenance": null,
+  "geometry_metrics": null,
+  "registered_views_count": 0,
+  "total_input_views": 3,
+  "engine_used": "blender_uv_multiview_blend",
+  "device_used": "cpu",
+  "execution_duration_seconds": 0.36,
+  "memory_peak_mb": 256.49,
+  "error_messages": [
+    "Camera pose estimation failed to register sufficient views for texture reconstruction.",
+    "Failed to register at least 2 camera viewpoints with verified parallax."
+  ]
+}

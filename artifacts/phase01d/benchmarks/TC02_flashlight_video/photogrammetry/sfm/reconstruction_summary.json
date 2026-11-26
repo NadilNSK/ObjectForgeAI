@@ -1,0 +1,292 @@
+{
+  "contract_version": "1.0.0",
+  "id": "sfm_26e6dcb7",
+  "status": "completed",
+  "sparse_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01d\\benchmarks\\TC02_flashlight_video\\photogrammetry\\sfm\\sparse_point_cloud.ply",
+  "camera_poses": [
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_015_keyframe_015_f000043.jpg",
+      "rotation_matrix": [
+        [
+          0.9279849804289104,
+          0.117622327825719,
+          -0.3535659260947157
+        ],
+        [
+          -0.1338843751427232,
+          0.9907571651200753,
+          -0.02179940035584372
+        ],
+        [
+          0.34773387840559544,
+          0.06756646919952886,
+          0.9351555603475348
+        ]
+      ],
+      "translation_vector": [
+        0.9990295612529289,
+        0.06230842242326963,
+        0.19162649264592455
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 2.0,
+      "matched_features_count": 16
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_017_keyframe_017_f000047.jpg",
+      "rotation_matrix": [
+        [
+          0.999988907063351,
+          0.0018156269234261668,
+          0.004346176379266094
+        ],
+        [
+          -0.001841063876394894,
+          0.9999811593311495,
+          0.005855891608727475
+        ],
+        [
+          -0.004335462379930693,
+          -0.0058638282380251445,
+          0.9999734092886406
+        ]
+      ],
+      "translation_vector": [
+        -0.00951554854704309,
+        -0.015536938719376,
+        0.016867493068032657
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 2.0,
+      "matched_features_count": 20
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_018_keyframe_018_f000049.jpg",
+      "rotation_matrix": [
+        [
+          0.9999995117825816,
+          0.0009468314824267997,
+          0.0002827450129850243
+        ],
+        [
+          -0.0009474963678548481,
+          0.9999967645836287,
+          0.002360735670799259
+        ],
+        [
+          -0.00028050887933237135,
+          -0.0023610024181198175,
+          0.9999971734871805
+        ]
+      ],
+      "translation_vector": [
+        -0.0007028212212393457,
+        -0.006441927588952805,
+        0.010051493442189622
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 2.0,
+      "matched_features_count": 65
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_019_keyframe_019_f000052.jpg",
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "translation_vector": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 0.1899,
+      "matched_features_count": 89
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_020_keyframe_020_f000055.jpg",
+      "rotation_matrix": [
+        [
+          0.9999974531530406,
+          0.0021506679789933276,
+          -0.0006843352077474419
+        ],
+        [
+          -0.0021485200803081275,
+          0.999992811995778,
+          0.003124070780409519
+        ],
+        [
+          0.0006910491277345899,
+          -0.0031225925159438493,
+          0.9999948859204644
+        ]
+      ],
+      "translation_vector": [
+        0.0015927952725099182,
+        -0.007552183524610585,
+        0.00585486873804446
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 2.0,
+      "matched_features_count": 33
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_021_keyframe_021_f000057.jpg",
+      "rotation_matrix": [
+        [
+          0.932694568869549,
+          -0.10983515310723324,
+          0.34353614124740467
+        ],
+        [
+          0.10241277587630504,
+          0.9939480418347864,
+          0.039735544165187556
+        ],
+        [
+          -0.345821434469519,
+          -0.0018786363949654349,
+          0.9382984632763393
+        ]
+      ],
+      "translation_vector": [
+        -0.9737050280351427,
+        -0.11243240667397757,
+        0.18138164539983986
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 2.0,
+      "matched_features_count": 18
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_022_keyframe_022_f000060.jpg",
+      "rotation_matrix": [
+        [
+          0.9324710858288463,
+          -0.10906962318601264,
+          0.3443856724534757
+        ],
+        [
+          0.10138907676430024,
+          0.9940305680373056,
+          0.04029249210851337
+        ],
+        [
+          -0.34672457254434025,
+          -0.002654638486265229,
+          0.9379632315226712
+        ]
+      ],
+      "translation_vector": [
+        -0.9764340223415423,
+        -0.11364771647032915,
+        0.18346878904869895
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 0.1899,
+      "matched_features_count": 89
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_023_keyframe_023_f000062.jpg",
+      "rotation_matrix": [
+        [
+          0.9297122167714981,
+          -0.11373872104501899,
+          0.35028373830492066
+        ],
+        [
+          0.10581699490692935,
+          0.9935091708308827,
+          0.04174076022066045
+        ],
+        [
+          -0.35275764708180835,
+          -0.0017409221622857983,
+          0.9357131032615345
+        ]
+      ],
+      "translation_vector": [
+        -0.9914913306405708,
+        -0.1178841739315477,
+        0.19238900992492752
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 2.0,
+      "matched_features_count": 41
+    }
+  ],
+  "coverage_report": {
+    "contract_version": "1.0.0",
+    "registered_views_count": 8,
+    "unregistered_views_count": 22,
+    "estimated_coverage_percent": 26.7,
+    "missing_viewpoint_angles": [
+      "peripheral_angles"
+    ],
+    "is_reconstruction_ready": false
+  },
+  "total_input_views": 30,
+  "registered_views_count": 8,
+  "registration_ratio": 0.2667,
+  "point_cloud_size": 89,
+  "mean_reprojection_error": 1.5475,
+  "engine_used": "pycolmap",
+  "device_used": "cpu",
+  "execution_duration_seconds": 57.66,
+  "memory_peak_mb": 87.05,
+  "error_messages": []
+}

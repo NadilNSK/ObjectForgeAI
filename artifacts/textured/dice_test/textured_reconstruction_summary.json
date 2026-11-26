@@ -1,0 +1,69 @@
+{
+  "contract_version": "1.0.0",
+  "id": "tex_a10e461e",
+  "status": "completed",
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\textured\\dice_test\\textured_mesh\\mesh_textured.glb",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\textured\\dice_test\\textured_mesh\\mesh_textured.obj",
+  "mesh_mtl_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\textured\\dice_test\\textured_mesh\\mesh_textured.mtl",
+  "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\textured\\dice_test\\textured_mesh\\mesh_textured.blend",
+  "texture_atlas": {
+    "contract_version": "1.0.0",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "channels": 3,
+    "texture_format": "PNG",
+    "uv_unwrapper_used": "blender_smart_project",
+    "albedo_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\textured\\dice_test\\textured_mesh\\mesh_textured_albedo.png",
+    "normal_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\textured\\dice_test\\textured_mesh\\mesh_textured_normal.png",
+    "roughness_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\textured\\dice_test\\textured_mesh\\mesh_textured_roughness.png",
+    "coverage_ratio": 0.1637
+  },
+  "provenance": {
+    "contract_version": "1.0.0",
+    "percentage_evidence_observed": 88.93,
+    "percentage_surface_interpolated": 3.32,
+    "percentage_ai_estimated": 7.75
+  },
+  "geometry_metrics": {
+    "contract_version": "1.0.0",
+    "vertex_count": 30899,
+    "face_count": 11425,
+    "is_watertight": false,
+    "is_manifold": false,
+    "volume": null,
+    "surface_area": 17.17769814756052,
+    "bounding_box_extents": [
+      4.427521,
+      5.319126,
+      1.2196020000000019
+    ]
+  },
+  "registered_views_count": 5,
+  "total_input_views": 8,
+  "engine_used": "blender_smart_project_multiview_blend",
+  "device_used": "cpu",
+  "execution_duration_seconds": 31.27,
+  "memory_peak_mb": 235.01,
+  "error_messages": [],
+  "diagnostics": {
+    "total_faces": 11425,
+    "observed_faces": 10160,
+    "unobserved_faces": 1265,
+    "camera_contributions": {
+      "04.JPG": 304,
+      "05.JPG": 224,
+      "06.JPG": 2638,
+      "07.JPG": 3877,
+      "08.JPG": 3117
+    },
+    "exposure_gains": {
+      "04.JPG": 0.997,
+      "05.JPG": 1.001,
+      "06.JPG": 0.999,
+      "07.JPG": 0.999,
+      "08.JPG": 1.004
+    }
+  }
+}

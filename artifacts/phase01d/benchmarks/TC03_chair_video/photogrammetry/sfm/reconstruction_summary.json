@@ -1,0 +1,94 @@
+{
+  "contract_version": "1.0.0",
+  "id": "sfm_b3145507",
+  "status": "completed",
+  "sparse_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01d\\benchmarks\\TC03_chair_video\\photogrammetry\\sfm\\sparse_point_cloud.ply",
+  "camera_poses": [
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_000_keyframe_000_f000000.jpg",
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "translation_vector": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 0.4517,
+      "matched_features_count": 14
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_003_keyframe_003_f000006.jpg",
+      "rotation_matrix": [
+        [
+          0.9999977833213298,
+          -0.0011461305379097675,
+          0.0017662777858132306
+        ],
+        [
+          0.001142841164568864,
+          0.9999976130509066,
+          0.001862204758322994
+        ],
+        [
+          -0.0017684078995393593,
+          -0.0018601820554516313,
+          0.9999967062226862
+        ]
+      ],
+      "translation_vector": [
+        0.37285038466013654,
+        0.3475314280493804,
+        0.8603513800632545
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 0.4517,
+      "matched_features_count": 14
+    }
+  ],
+  "coverage_report": {
+    "contract_version": "1.0.0",
+    "registered_views_count": 2,
+    "unregistered_views_count": 28,
+    "estimated_coverage_percent": 6.7,
+    "missing_viewpoint_angles": [
+      "peripheral_angles"
+    ],
+    "is_reconstruction_ready": false
+  },
+  "total_input_views": 30,
+  "registered_views_count": 2,
+  "registration_ratio": 0.0667,
+  "point_cloud_size": 14,
+  "mean_reprojection_error": 0.4517,
+  "engine_used": "pycolmap",
+  "device_used": "cpu",
+  "execution_duration_seconds": 51.02,
+  "memory_peak_mb": 80.33,
+  "error_messages": []
+}

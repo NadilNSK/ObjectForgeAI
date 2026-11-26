@@ -1,0 +1,23 @@
+{
+  "contract_version": "1.0.0",
+  "id": "dense_9cfd8202",
+  "status": "failed",
+  "dense_ply_path": null,
+  "mesh_ply_path": null,
+  "mesh_obj_path": null,
+  "mesh_glb_path": null,
+  "dense_points_count": 0,
+  "sparse_points_count": 0,
+  "registered_views_count": 0,
+  "total_input_views": 1,
+  "geometry_metrics": null,
+  "meshing_method": "poisson",
+  "engine_used": "stereo_sgbm_poisson",
+  "device_used": "cpu",
+  "execution_duration_seconds": 0.01,
+  "memory_peak_mb": 183.16,
+  "error_messages": [
+    "Camera pose estimation failed to register sufficient views for dense stereopsis.",
+    "Failed to register at least 2 camera viewpoints with verified parallax."
+  ]
+}

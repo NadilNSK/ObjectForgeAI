@@ -1,0 +1,149 @@
+{
+  "phase": "01C.5",
+  "timestamp": "2026-11-26T14:18:54.454877+00:00",
+  "total_benchmarks_run": 6,
+  "hardware_environment": {
+    "device": "cpu",
+    "python_version": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+    "pycolmap_version": "4.2.1",
+    "opencv_version": "4.13.0"
+  },
+  "records": [
+    {
+      "test_id": "TC01_FLASHLIGHT_PYCOLMAP",
+      "title": "Tactical Flashlight 16-View Turntable (PyCOLMAP)",
+      "status": "completed",
+      "engine_used": "pycolmap",
+      "device_used": "cpu",
+      "total_input_views": 16,
+      "registered_views": 6,
+      "registration_ratio_pct": 37.5,
+      "triangulated_3d_points": 416,
+      "mean_reprojection_error_px": 1.398,
+      "estimated_coverage_pct": 37.5,
+      "is_reconstruction_ready": false,
+      "missing_sectors": [
+        "peripheral_angles"
+      ],
+      "execution_time_seconds": 19.71,
+      "peak_ram_mb": 0.0,
+      "sparse_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\benchmarks\\tc01_flashlight_pycolmap\\sparse_point_cloud.ply",
+      "output_directory": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\benchmarks\\tc01_flashlight_pycolmap",
+      "diagnostic_messages": []
+    },
+    {
+      "test_id": "TC02_CHAIR_PYCOLMAP",
+      "title": "Armchair 16-View Turntable (PyCOLMAP)",
+      "status": "completed",
+      "engine_used": "pycolmap",
+      "device_used": "cpu",
+      "total_input_views": 16,
+      "registered_views": 4,
+      "registration_ratio_pct": 25.0,
+      "triangulated_3d_points": 224,
+      "mean_reprojection_error_px": 1.0659,
+      "estimated_coverage_pct": 25.0,
+      "is_reconstruction_ready": false,
+      "missing_sectors": [
+        "peripheral_angles"
+      ],
+      "execution_time_seconds": 13.91,
+      "peak_ram_mb": 0.0,
+      "sparse_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\benchmarks\\tc02_chair_pycolmap\\sparse_point_cloud.ply",
+      "output_directory": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\benchmarks\\tc02_chair_pycolmap",
+      "diagnostic_messages": []
+    },
+    {
+      "test_id": "TC03_FLASHLIGHT_OPENCV_SFM",
+      "title": "Tactical Flashlight 16-View (OpenCV SfM Fallback)",
+      "status": "completed",
+      "engine_used": "opencv_sfm",
+      "device_used": "cpu",
+      "total_input_views": 16,
+      "registered_views": 6,
+      "registration_ratio_pct": 37.5,
+      "triangulated_3d_points": 416,
+      "mean_reprojection_error_px": 1.398,
+      "estimated_coverage_pct": 37.5,
+      "is_reconstruction_ready": false,
+      "missing_sectors": [
+        "peripheral_angles"
+      ],
+      "execution_time_seconds": 14.44,
+      "peak_ram_mb": 0.0,
+      "sparse_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\benchmarks\\tc03_flashlight_opencv\\sparse_point_cloud.ply",
+      "output_directory": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\benchmarks\\tc03_flashlight_opencv",
+      "diagnostic_messages": []
+    },
+    {
+      "test_id": "TC04_UNSUITABLE_SINGLE_VIEW",
+      "title": "Unsuitable Evidence \u2014 Single View Rejection",
+      "status": "failed",
+      "engine_used": "auto",
+      "device_used": "cpu",
+      "total_input_views": 1,
+      "registered_views": 0,
+      "registration_ratio_pct": 0.0,
+      "triangulated_3d_points": 0,
+      "mean_reprojection_error_px": 0.0,
+      "estimated_coverage_pct": 0.0,
+      "is_reconstruction_ready": false,
+      "missing_sectors": [
+        "all_sectors"
+      ],
+      "execution_time_seconds": 0.01,
+      "peak_ram_mb": 0.0,
+      "sparse_ply_path": null,
+      "output_directory": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\benchmarks\\tc04_unsuitable_single",
+      "diagnostic_messages": [
+        "Failed to register at least 2 camera viewpoints with verified parallax."
+      ]
+    },
+    {
+      "test_id": "TC05_UNSUITABLE_DISJOINT_VIEWS",
+      "title": "Unsuitable Evidence \u2014 Disjoint Views Zero Parallax Rejection",
+      "status": "failed",
+      "engine_used": "auto",
+      "device_used": "cpu",
+      "total_input_views": 3,
+      "registered_views": 0,
+      "registration_ratio_pct": 0.0,
+      "triangulated_3d_points": 0,
+      "mean_reprojection_error_px": 0.0,
+      "estimated_coverage_pct": 0.0,
+      "is_reconstruction_ready": false,
+      "missing_sectors": [
+        "all_sectors"
+      ],
+      "execution_time_seconds": 0.55,
+      "peak_ram_mb": 0.0,
+      "sparse_ply_path": null,
+      "output_directory": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\benchmarks\\tc05_unsuitable_disjoint",
+      "diagnostic_messages": [
+        "Failed to register at least 2 camera viewpoints with verified parallax."
+      ]
+    },
+    {
+      "test_id": "TC06_FOREGROUND_MASKED_SFM",
+      "title": "Tactical Flashlight with Foreground Mask Filtering",
+      "status": "completed",
+      "engine_used": "auto",
+      "device_used": "cpu",
+      "total_input_views": 16,
+      "registered_views": 6,
+      "registration_ratio_pct": 37.5,
+      "triangulated_3d_points": 365,
+      "mean_reprojection_error_px": 1.3974,
+      "estimated_coverage_pct": 37.5,
+      "is_reconstruction_ready": false,
+      "missing_sectors": [
+        "peripheral_angles"
+      ],
+      "execution_time_seconds": 9.99,
+      "peak_ram_mb": 0.0,
+      "sparse_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\benchmarks\\tc06_masked_sfm\\sparse_point_cloud.ply",
+      "output_directory": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\benchmarks\\tc06_masked_sfm",
+      "diagnostic_messages": []
+    }
+  ]
+}

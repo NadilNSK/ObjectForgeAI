@@ -1,0 +1,92 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Metadata describing a recorded video stream and its encoding parameters.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "video_id": {
+      "description": "Unique video asset identifier.",
+      "title": "Video Id",
+      "type": "string"
+    },
+    "filename": {
+      "description": "Original video filename.",
+      "title": "Filename",
+      "type": "string"
+    },
+    "filepath": {
+      "description": "Absolute or relative path to video file.",
+      "title": "Filepath",
+      "type": "string"
+    },
+    "duration_seconds": {
+      "description": "Total video duration in seconds.",
+      "minimum": 0.0,
+      "title": "Duration Seconds",
+      "type": "number"
+    },
+    "frame_count": {
+      "description": "Total number of frames in container.",
+      "minimum": 0,
+      "title": "Frame Count",
+      "type": "integer"
+    },
+    "fps": {
+      "description": "Frames per second playback rate.",
+      "minimum": 0.0,
+      "title": "Fps",
+      "type": "number"
+    },
+    "resolution": {
+      "description": "[width, height] frame dimensions in pixels.",
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "title": "Resolution",
+      "type": "array"
+    },
+    "codec": {
+      "default": "unknown",
+      "description": "Video compression codec fourcc.",
+      "title": "Codec",
+      "type": "string"
+    },
+    "file_size_bytes": {
+      "default": 0,
+      "description": "Filesize in bytes.",
+      "minimum": 0,
+      "title": "File Size Bytes",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "video_id",
+    "filename",
+    "filepath",
+    "duration_seconds",
+    "frame_count",
+    "fps",
+    "resolution"
+  ],
+  "title": "VideoMetadata",
+  "type": "object",
+  "version": "1.0.0"
+}

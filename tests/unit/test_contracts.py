@@ -43,6 +43,9 @@ from packages.contracts.models import (
     ReconstructionResult,
     AssetQualityReport,
     ExportedAsset,
+    VideoMetadata,
+    KeyframeInfo,
+    VideoReconstructionResult,
 )
 from packages.contracts.interfaces import (
     BaseModularEngine,
@@ -263,7 +266,7 @@ def test_abstract_interfaces_cannot_be_instantiated():
 
 def test_schema_export_utility(tmp_path):
     schemas = export_all_schemas(tmp_path)
-    assert len(schemas) == 42
+    assert len(schemas) == 52
     assert "EvidenceItem" in schemas
     assert "ReconstructionResult" in schemas
     assert "VisionInferenceResult" in schemas
@@ -287,6 +290,13 @@ def test_schema_export_utility(tmp_path):
     assert "CaptureGuidanceReport" in schemas
     assert "ReconstructionReadinessReport" in schemas
     assert "UnifiedEvidenceReport" in schemas
+    assert "SparsePoint" in schemas
+    assert "SparseReconstructionResult" in schemas
+    assert "DensePoint" in schemas
+    assert "MeshGeometryMetrics" in schemas
+    assert "DenseReconstructionResult" in schemas
+    assert "TextureAtlasInfo" in schemas
+    assert "TexturedReconstructionResult" in schemas
     assert (tmp_path / "contracts_manifest.json").exists()
 
 
@@ -604,4 +614,53 @@ def test_phase01c4_evidence_contracts():
     loaded = UnifiedEvidenceReport.model_validate_json(dumped)
     assert loaded.id == "unif_001"
     assert loaded.readiness.recommended_mode == ReconstructionReadinessMode.MULTI_VIEW_PHOTOGRAMMETRY
+
+
+def test_phase01d_video_contracts():
+    """Verify serialization and validation of Phase 01D Video contracts."""
+    meta = VideoMetadata(
+        video_id="vid_001",
+        filename="orbit_dice.mp4",
+        filepath="datasets/videos/orbit_dice.mp4",
+        duration_seconds=12.5,
+        frame_count=375,
+        fps=30.0,
+        resolution=(1920, 1080),
+        codec="h264",
+        file_size_bytes=10485760,
+    )
+    assert meta.duration_seconds == 12.5
+    assert meta.fps == 30.0
+
+    kf = KeyframeInfo(
+        keyframe_id="kf_001",
+        video_id="vid_001",
+        frame_index=15,
+        timestamp_seconds=0.5,
+        sharpness_score=142.8,
+        exposure_score=118.5,
+        parallax_score=34.2,
+        filepath="artifacts/keyframes/kf_001.png",
+        is_selected=True,
+    )
+    assert kf.sharpness_score == 142.8
+
+    res = VideoReconstructionResult(
+        id="vrec_001",
+        status=ProcessingStatus.COMPLETED,
+        source_videos=[meta],
+        total_extracted_frames=375,
+        selected_keyframes_count=24,
+        keyframes=[kf],
+        mesh_glb_path="artifacts/video_recon/mesh.glb",
+        execution_duration_seconds=45.2,
+        memory_peak_mb=280.0,
+    )
+    dumped = res.model_dump_json()
+    loaded = VideoReconstructionResult.model_validate_json(dumped)
+    assert loaded.id == "vrec_001"
+    assert loaded.status == ProcessingStatus.COMPLETED
+    assert len(loaded.source_videos) == 1
+    assert loaded.selected_keyframes_count == 24
+
 

@@ -1,0 +1,788 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "KeyframeInfo": {
+      "description": "Metadata for an individual video frame evaluated for 3D reconstruction.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "keyframe_id": {
+          "description": "Unique keyframe identifier.",
+          "title": "Keyframe Id",
+          "type": "string"
+        },
+        "video_id": {
+          "description": "Parent video identifier.",
+          "title": "Video Id",
+          "type": "string"
+        },
+        "frame_index": {
+          "description": "Zero-based frame sequence number in video.",
+          "minimum": 0,
+          "title": "Frame Index",
+          "type": "integer"
+        },
+        "timestamp_seconds": {
+          "description": "Timecode offset in seconds.",
+          "minimum": 0.0,
+          "title": "Timestamp Seconds",
+          "type": "number"
+        },
+        "sharpness_score": {
+          "default": 0.0,
+          "description": "Modified Laplacian variance sharpness score.",
+          "minimum": 0.0,
+          "title": "Sharpness Score",
+          "type": "number"
+        },
+        "exposure_score": {
+          "default": 128.0,
+          "description": "Mean frame luminance [0.0, 255.0].",
+          "minimum": 0.0,
+          "title": "Exposure Score",
+          "type": "number"
+        },
+        "parallax_score": {
+          "default": 0.0,
+          "description": "Estimated pixel motion displacement from previous keyframe.",
+          "minimum": 0.0,
+          "title": "Parallax Score",
+          "type": "number"
+        },
+        "filepath": {
+          "description": "Path to extracted JPEG/PNG image on disk.",
+          "title": "Filepath",
+          "type": "string"
+        },
+        "is_selected": {
+          "default": true,
+          "description": "Whether this frame was accepted as a reconstruction keyframe.",
+          "title": "Is Selected",
+          "type": "boolean"
+        },
+        "rejection_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Reason if frame was rejected (e.g. 'motion_blur', 'redundant_parallax').",
+          "title": "Rejection Reason"
+        }
+      },
+      "required": [
+        "keyframe_id",
+        "video_id",
+        "frame_index",
+        "timestamp_seconds",
+        "filepath"
+      ],
+      "title": "KeyframeInfo",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "MeshGeometryMetrics": {
+      "description": "Topological and geometric metrics for reconstructed 3D surface mesh.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "vertex_count": {
+          "default": 0,
+          "description": "Total indexed polygonal vertices.",
+          "minimum": 0,
+          "title": "Vertex Count",
+          "type": "integer"
+        },
+        "face_count": {
+          "default": 0,
+          "description": "Total triangular polygonal faces.",
+          "minimum": 0,
+          "title": "Face Count",
+          "type": "integer"
+        },
+        "is_watertight": {
+          "default": false,
+          "description": "Whether mesh forms a closed manifold with no boundary edges.",
+          "title": "Is Watertight",
+          "type": "boolean"
+        },
+        "is_manifold": {
+          "default": false,
+          "description": "Whether every edge is shared by at most two faces.",
+          "title": "Is Manifold",
+          "type": "boolean"
+        },
+        "volume": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Enclosed metric volume in cubic units.",
+          "title": "Volume"
+        },
+        "surface_area": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total surface area in square units.",
+          "title": "Surface Area"
+        },
+        "bounding_box_extents": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[dx, dy, dz] bounding box dimensions.",
+          "title": "Bounding Box Extents"
+        }
+      },
+      "title": "MeshGeometryMetrics",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "ProcessingStatus": {
+      "enum": [
+        "pending",
+        "processing",
+        "completed",
+        "failed",
+        "cancelled",
+        "needs_review"
+      ],
+      "title": "ProcessingStatus",
+      "type": "string"
+    },
+    "ProvenanceBreakdown": {
+      "description": "Detailed attribution of surface geometry origins.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "percentage_evidence_observed": {
+          "description": "Surface percentage derived directly from verified visual parallax / depth.",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Percentage Evidence Observed",
+          "type": "number"
+        },
+        "percentage_surface_interpolated": {
+          "description": "Surface percentage closed via geometric manifold smoothing / interpolation.",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Percentage Surface Interpolated",
+          "type": "number"
+        },
+        "percentage_ai_estimated": {
+          "description": "Surface percentage generated by neural priors (unobserved geometry).",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Percentage Ai Estimated",
+          "type": "number"
+        }
+      },
+      "required": [
+        "percentage_evidence_observed",
+        "percentage_surface_interpolated",
+        "percentage_ai_estimated"
+      ],
+      "title": "ProvenanceBreakdown",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "TextureAtlasInfo": {
+      "description": "Metadata describing baked UV texture atlas maps and unwrapping parameters.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "resolution": {
+          "default": [
+            1024,
+            1024
+          ],
+          "description": "[width, height] resolution in pixels.",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Resolution",
+          "type": "array"
+        },
+        "channels": {
+          "default": 3,
+          "description": "Channel count (3 for RGB, 4 for RGBA).",
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Channels",
+          "type": "integer"
+        },
+        "texture_format": {
+          "default": "PNG",
+          "description": "Image serialization format ('PNG', 'JPEG').",
+          "title": "Texture Format",
+          "type": "string"
+        },
+        "uv_unwrapper_used": {
+          "default": "blender_smart_project",
+          "description": "UV unwrap algorithm used.",
+          "title": "Uv Unwrapper Used",
+          "type": "string"
+        },
+        "albedo_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to baked diffuse / albedo texture map.",
+          "title": "Albedo Path"
+        },
+        "normal_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to tangent-space normal map.",
+          "title": "Normal Path"
+        },
+        "roughness_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to PBR roughness map.",
+          "title": "Roughness Path"
+        },
+        "coverage_ratio": {
+          "default": 0.0,
+          "description": "Fraction of texture atlas covered by valid UV islands.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Coverage Ratio",
+          "type": "number"
+        }
+      },
+      "title": "TextureAtlasInfo",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "TexturedReconstructionResult": {
+      "description": "Consolidated results, assets, and metrics from UV mapping and texture reconstruction (Phase 01C.7).",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "id": {
+          "description": "Unique textured result UUID.",
+          "title": "Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ProcessingStatus",
+          "description": "Execution completion status."
+        },
+        "mesh_glb_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to textured binary glTF asset.",
+          "title": "Mesh Glb Path"
+        },
+        "mesh_obj_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to textured Wavefront OBJ mesh.",
+          "title": "Mesh Obj Path"
+        },
+        "mesh_mtl_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to Wavefront MTL material definition.",
+          "title": "Mesh Mtl Path"
+        },
+        "blend_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to native Blender 4.2 .blend scene.",
+          "title": "Blend Path"
+        },
+        "texture_atlas": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextureAtlasInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Baked texture atlas details."
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProvenanceBreakdown"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Detailed surface origin breakdown."
+        },
+        "geometry_metrics": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MeshGeometryMetrics"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Underlying mesh geometry metrics."
+        },
+        "registered_views_count": {
+          "default": 0,
+          "description": "Total registered camera views used.",
+          "minimum": 0,
+          "title": "Registered Views Count",
+          "type": "integer"
+        },
+        "total_input_views": {
+          "default": 0,
+          "description": "Total input views available.",
+          "minimum": 0,
+          "title": "Total Input Views",
+          "type": "integer"
+        },
+        "engine_used": {
+          "default": "blender_uv_multiview_blend",
+          "description": "Texturing engine identifier.",
+          "title": "Engine Used",
+          "type": "string"
+        },
+        "device_used": {
+          "default": "cpu",
+          "description": "Compute device ('cpu', 'cuda').",
+          "title": "Device Used",
+          "type": "string"
+        },
+        "execution_duration_seconds": {
+          "default": 0.0,
+          "description": "Total processing wall time in seconds.",
+          "minimum": 0.0,
+          "title": "Execution Duration Seconds",
+          "type": "number"
+        },
+        "memory_peak_mb": {
+          "default": 0.0,
+          "description": "Peak resident memory in MB.",
+          "minimum": 0.0,
+          "title": "Memory Peak Mb",
+          "type": "number"
+        },
+        "error_messages": {
+          "description": "Diagnostic errors or blockers.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Error Messages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "status"
+      ],
+      "title": "TexturedReconstructionResult",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "TrackingResult": {
+      "description": "Temporal tracking of an object across video frames.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "id": {
+          "description": "Tracking UUID.",
+          "title": "Id",
+          "type": "string"
+        },
+        "video_evidence_id": {
+          "description": "Source video evidence UUID.",
+          "title": "Video Evidence Id",
+          "type": "string"
+        },
+        "target_detection_id": {
+          "description": "Target object identifier.",
+          "title": "Target Detection Id",
+          "type": "string"
+        },
+        "tracked_frames_count": {
+          "description": "Number of frames object was tracked.",
+          "minimum": 1,
+          "title": "Tracked Frames Count",
+          "type": "integer"
+        },
+        "average_confidence": {
+          "description": "Mean tracking confidence across trajectory.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Average Confidence",
+          "type": "number"
+        },
+        "occlusion_intervals": {
+          "description": "Frame index ranges (start, end) where object was occluded.",
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Occlusion Intervals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "video_evidence_id",
+        "target_detection_id",
+        "tracked_frames_count",
+        "average_confidence"
+      ],
+      "title": "TrackingResult",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "VideoMetadata": {
+      "description": "Metadata describing a recorded video stream and its encoding parameters.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "video_id": {
+          "description": "Unique video asset identifier.",
+          "title": "Video Id",
+          "type": "string"
+        },
+        "filename": {
+          "description": "Original video filename.",
+          "title": "Filename",
+          "type": "string"
+        },
+        "filepath": {
+          "description": "Absolute or relative path to video file.",
+          "title": "Filepath",
+          "type": "string"
+        },
+        "duration_seconds": {
+          "description": "Total video duration in seconds.",
+          "minimum": 0.0,
+          "title": "Duration Seconds",
+          "type": "number"
+        },
+        "frame_count": {
+          "description": "Total number of frames in container.",
+          "minimum": 0,
+          "title": "Frame Count",
+          "type": "integer"
+        },
+        "fps": {
+          "description": "Frames per second playback rate.",
+          "minimum": 0.0,
+          "title": "Fps",
+          "type": "number"
+        },
+        "resolution": {
+          "description": "[width, height] frame dimensions in pixels.",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Resolution",
+          "type": "array"
+        },
+        "codec": {
+          "default": "unknown",
+          "description": "Video compression codec fourcc.",
+          "title": "Codec",
+          "type": "string"
+        },
+        "file_size_bytes": {
+          "default": 0,
+          "description": "Filesize in bytes.",
+          "minimum": 0,
+          "title": "File Size Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "video_id",
+        "filename",
+        "filepath",
+        "duration_seconds",
+        "frame_count",
+        "fps",
+        "resolution"
+      ],
+      "title": "VideoMetadata",
+      "type": "object",
+      "version": "1.0.0"
+    }
+  },
+  "description": "Consolidated results, assets, and diagnostic metrics from Video-to-3D Reconstruction (Phase 01D).",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Unique video reconstruction job UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/ProcessingStatus",
+      "description": "Overall execution completion status."
+    },
+    "source_videos": {
+      "description": "Metadata for input video files.",
+      "items": {
+        "$ref": "#/$defs/VideoMetadata"
+      },
+      "title": "Source Videos",
+      "type": "array"
+    },
+    "total_extracted_frames": {
+      "default": 0,
+      "description": "Total raw video frames parsed across all videos.",
+      "minimum": 0,
+      "title": "Total Extracted Frames",
+      "type": "integer"
+    },
+    "selected_keyframes_count": {
+      "default": 0,
+      "description": "Total keyframes accepted for 3D reconstruction.",
+      "minimum": 0,
+      "title": "Selected Keyframes Count",
+      "type": "integer"
+    },
+    "keyframes": {
+      "description": "Detailed records for extracted/selected keyframes.",
+      "items": {
+        "$ref": "#/$defs/KeyframeInfo"
+      },
+      "title": "Keyframes",
+      "type": "array"
+    },
+    "tracking_result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TrackingResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Target object temporal tracking trajectory."
+    },
+    "textured_reconstruction": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TexturedReconstructionResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Downstream photogrammetry texturing result."
+    },
+    "mesh_glb_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Path to final textured glTF/GLB asset.",
+      "title": "Mesh Glb Path"
+    },
+    "mesh_obj_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Path to final Wavefront OBJ asset.",
+      "title": "Mesh Obj Path"
+    },
+    "blend_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Path to verified Blender .blend file.",
+      "title": "Blend Path"
+    },
+    "execution_duration_seconds": {
+      "default": 0.0,
+      "description": "Total end-to-end processing time in seconds.",
+      "minimum": 0.0,
+      "title": "Execution Duration Seconds",
+      "type": "number"
+    },
+    "memory_peak_mb": {
+      "default": 0.0,
+      "description": "Peak resident memory in MB.",
+      "minimum": 0.0,
+      "title": "Memory Peak Mb",
+      "type": "number"
+    },
+    "error_messages": {
+      "description": "Diagnostic failure reasons.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Error Messages",
+      "type": "array"
+    },
+    "actionable_guidance": {
+      "description": "Prescriptive capture advice if video capture was deficient.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Actionable Guidance",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "status"
+  ],
+  "title": "VideoReconstructionResult",
+  "type": "object",
+  "version": "1.0.0"
+}

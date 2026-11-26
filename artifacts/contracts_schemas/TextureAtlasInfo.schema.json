@@ -1,0 +1,108 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Metadata describing baked UV texture atlas maps and unwrapping parameters.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "resolution": {
+      "default": [
+        1024,
+        1024
+      ],
+      "description": "[width, height] resolution in pixels.",
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "title": "Resolution",
+      "type": "array"
+    },
+    "channels": {
+      "default": 3,
+      "description": "Channel count (3 for RGB, 4 for RGBA).",
+      "maximum": 4,
+      "minimum": 1,
+      "title": "Channels",
+      "type": "integer"
+    },
+    "texture_format": {
+      "default": "PNG",
+      "description": "Image serialization format ('PNG', 'JPEG').",
+      "title": "Texture Format",
+      "type": "string"
+    },
+    "uv_unwrapper_used": {
+      "default": "blender_smart_project",
+      "description": "UV unwrap algorithm used.",
+      "title": "Uv Unwrapper Used",
+      "type": "string"
+    },
+    "albedo_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Path to baked diffuse / albedo texture map.",
+      "title": "Albedo Path"
+    },
+    "normal_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Path to tangent-space normal map.",
+      "title": "Normal Path"
+    },
+    "roughness_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Path to PBR roughness map.",
+      "title": "Roughness Path"
+    },
+    "coverage_ratio": {
+      "default": 0.0,
+      "description": "Fraction of texture atlas covered by valid UV islands.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Coverage Ratio",
+      "type": "number"
+    }
+  },
+  "title": "TextureAtlasInfo",
+  "type": "object",
+  "version": "1.0.0"
+}

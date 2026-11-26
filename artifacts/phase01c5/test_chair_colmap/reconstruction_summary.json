@@ -1,0 +1,160 @@
+{
+  "contract_version": "1.0.0",
+  "id": "sfm_6ef369a4",
+  "status": "completed",
+  "sparse_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c5\\test_chair_colmap\\sparse_point_cloud.ply",
+  "camera_poses": [
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_000.png",
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "translation_vector": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 0.1319,
+      "matched_features_count": 224
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_001.png",
+      "rotation_matrix": [
+        [
+          0.9288676857305994,
+          -0.14414467851663648,
+          0.341214205537835
+        ],
+        [
+          0.15434137231643674,
+          0.9880136930211565,
+          -0.0027718575315269535
+        ],
+        [
+          -0.3367247588119404,
+          0.05523815762705657,
+          0.9399814800010737
+        ]
+      ],
+      "translation_vector": [
+        -1.0661851160557068,
+        0.0019680065979197038,
+        0.2634726770143177
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 2.0,
+      "matched_features_count": 82
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_014.png",
+      "rotation_matrix": [
+        [
+          0.7638555118335763,
+          0.23683173829105134,
+          -0.6003627942998336
+        ],
+        [
+          -0.20295890756039456,
+          0.9711904776197532,
+          0.12488690092482412
+        ],
+        [
+          0.6126438107769935,
+          0.026453429243759444,
+          0.789916310249313
+        ]
+      ],
+      "translation_vector": [
+        1.8558690659446495,
+        -0.39387302594604623,
+        0.731642133800771
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 2.0,
+      "matched_features_count": 43
+    },
+    {
+      "contract_version": "1.0.0",
+      "evidence_id": "view_015.png",
+      "rotation_matrix": [
+        [
+          0.9408134334922708,
+          0.13013233714359812,
+          -0.31294673379032034
+        ],
+        [
+          -0.11684488310814906,
+          0.9912792987124813,
+          0.06093131572134399
+        ],
+        [
+          0.3181467533260832,
+          -0.02075877582219219,
+          0.9478141782936339
+        ]
+      ],
+      "translation_vector": [
+        0.9692252302152558,
+        -0.18897270106192837,
+        0.15777126280645515
+      ],
+      "focal_length_pixels": 960.0,
+      "principal_point": [
+        400.0,
+        400.0
+      ],
+      "reprojection_error_pixels": 0.1319,
+      "matched_features_count": 224
+    }
+  ],
+  "coverage_report": {
+    "contract_version": "1.0.0",
+    "registered_views_count": 4,
+    "unregistered_views_count": 12,
+    "estimated_coverage_percent": 25.0,
+    "missing_viewpoint_angles": [
+      "peripheral_angles"
+    ],
+    "is_reconstruction_ready": false
+  },
+  "total_input_views": 16,
+  "registered_views_count": 4,
+  "registration_ratio": 0.25,
+  "point_cloud_size": 224,
+  "mean_reprojection_error": 1.0659,
+  "engine_used": "pycolmap",
+  "device_used": "cpu",
+  "execution_duration_seconds": 13.01,
+  "memory_peak_mb": 42.63,
+  "error_messages": []
+}

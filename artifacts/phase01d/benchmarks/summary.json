@@ -1,0 +1,108 @@
+[
+  {
+    "test_id": "TC01",
+    "title": "Real Physical Dice Orbital Video",
+    "status": "completed",
+    "input_videos_count": 1,
+    "total_extracted_frames": 120,
+    "selected_keyframes_count": 30,
+    "observed_surface_pct": 88.27,
+    "face_count": 11425,
+    "duration_seconds": 29.34,
+    "memory_peak_mb": 1579.14,
+    "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01d\\benchmarks\\TC01_real_dice_video\\photogrammetry\\textured_mesh\\mesh_textured.glb",
+    "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01d\\benchmarks\\TC01_real_dice_video\\photogrammetry\\textured_mesh\\mesh_textured.blend",
+    "error_messages": [],
+    "actionable_guidance": []
+  },
+  {
+    "test_id": "TC02",
+    "title": "Tactical Flashlight Turntable Video",
+    "status": "completed",
+    "input_videos_count": 1,
+    "total_extracted_frames": 160,
+    "selected_keyframes_count": 30,
+    "observed_surface_pct": 74.73,
+    "face_count": 2418,
+    "duration_seconds": 67.38,
+    "memory_peak_mb": 1731.23,
+    "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01d\\benchmarks\\TC02_flashlight_video\\photogrammetry\\textured_mesh\\mesh_textured.glb",
+    "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01d\\benchmarks\\TC02_flashlight_video\\photogrammetry\\textured_mesh\\mesh_textured.blend",
+    "error_messages": [],
+    "actionable_guidance": []
+  },
+  {
+    "test_id": "TC03",
+    "title": "Modern Chair Turntable Video",
+    "status": "completed",
+    "input_videos_count": 1,
+    "total_extracted_frames": 160,
+    "selected_keyframes_count": 30,
+    "observed_surface_pct": 83.19,
+    "face_count": 1678,
+    "duration_seconds": 60.13,
+    "memory_peak_mb": 1672.59,
+    "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01d\\benchmarks\\TC03_chair_video\\photogrammetry\\textured_mesh\\mesh_textured.glb",
+    "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01d\\benchmarks\\TC03_chair_video\\photogrammetry\\textured_mesh\\mesh_textured.blend",
+    "error_messages": [],
+    "actionable_guidance": []
+  },
+  {
+    "test_id": "TC04",
+    "title": "Mixed Video Sweep & Supplemental Photos",
+    "status": "completed",
+    "input_videos_count": 1,
+    "total_extracted_frames": 120,
+    "selected_keyframes_count": 32,
+    "observed_surface_pct": 88.61,
+    "face_count": 11425,
+    "duration_seconds": 32.89,
+    "memory_peak_mb": 1849.26,
+    "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01d\\benchmarks\\TC04_mixed_dice_evidence\\photogrammetry\\textured_mesh\\mesh_textured.glb",
+    "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01d\\benchmarks\\TC04_mixed_dice_evidence\\photogrammetry\\textured_mesh\\mesh_textured.blend",
+    "error_messages": [],
+    "actionable_guidance": []
+  },
+  {
+    "test_id": "TC05",
+    "title": "Unsuitable Stationary Video (Rejection)",
+    "status": "failed",
+    "input_videos_count": 1,
+    "total_extracted_frames": 60,
+    "selected_keyframes_count": 1,
+    "observed_surface_pct": 0.0,
+    "face_count": 0,
+    "duration_seconds": 1.78,
+    "memory_peak_mb": 1516.51,
+    "mesh_glb_path": null,
+    "blend_path": null,
+    "error_messages": [
+      "Insufficient keyframes (1) extracted for 3D reconstruction."
+    ],
+    "actionable_guidance": [
+      "Ensure the camera moves along an orbital arc with active baseline parallax around the object.",
+      "Avoid fast erratic camera movements that induce heavy motion blur."
+    ]
+  },
+  {
+    "test_id": "TC06",
+    "title": "Unsuitable Motion-Blurred Video (Rejection)",
+    "status": "failed",
+    "input_videos_count": 1,
+    "total_extracted_frames": 60,
+    "selected_keyframes_count": 0,
+    "observed_surface_pct": 0.0,
+    "face_count": 0,
+    "duration_seconds": 0.45,
+    "memory_peak_mb": 1516.36,
+    "mesh_glb_path": null,
+    "blend_path": null,
+    "error_messages": [
+      "Insufficient keyframes (0) extracted for 3D reconstruction."
+    ],
+    "actionable_guidance": [
+      "Ensure the camera moves along an orbital arc with active baseline parallax around the object.",
+      "Avoid fast erratic camera movements that induce heavy motion blur."
+    ]
+  }
+]

@@ -1,0 +1,9 @@
+# ObjectForge AI Wavefront MTL
+newmtl Material_Textured
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.200 0.200 0.200
+Ns 30.000
+d 1.0
+illum 2
+map_Kd mesh_textured_albedo.png

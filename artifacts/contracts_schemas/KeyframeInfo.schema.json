@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Metadata for an individual video frame evaluated for 3D reconstruction.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "keyframe_id": {
+      "description": "Unique keyframe identifier.",
+      "title": "Keyframe Id",
+      "type": "string"
+    },
+    "video_id": {
+      "description": "Parent video identifier.",
+      "title": "Video Id",
+      "type": "string"
+    },
+    "frame_index": {
+      "description": "Zero-based frame sequence number in video.",
+      "minimum": 0,
+      "title": "Frame Index",
+      "type": "integer"
+    },
+    "timestamp_seconds": {
+      "description": "Timecode offset in seconds.",
+      "minimum": 0.0,
+      "title": "Timestamp Seconds",
+      "type": "number"
+    },
+    "sharpness_score": {
+      "default": 0.0,
+      "description": "Modified Laplacian variance sharpness score.",
+      "minimum": 0.0,
+      "title": "Sharpness Score",
+      "type": "number"
+    },
+    "exposure_score": {
+      "default": 128.0,
+      "description": "Mean frame luminance [0.0, 255.0].",
+      "minimum": 0.0,
+      "title": "Exposure Score",
+      "type": "number"
+    },
+    "parallax_score": {
+      "default": 0.0,
+      "description": "Estimated pixel motion displacement from previous keyframe.",
+      "minimum": 0.0,
+      "title": "Parallax Score",
+      "type": "number"
+    },
+    "filepath": {
+      "description": "Path to extracted JPEG/PNG image on disk.",
+      "title": "Filepath",
+      "type": "string"
+    },
+    "is_selected": {
+      "default": true,
+      "description": "Whether this frame was accepted as a reconstruction keyframe.",
+      "title": "Is Selected",
+      "type": "boolean"
+    },
+    "rejection_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Reason if frame was rejected (e.g. 'motion_blur', 'redundant_parallax').",
+      "title": "Rejection Reason"
+    }
+  },
+  "required": [
+    "keyframe_id",
+    "video_id",
+    "frame_index",
+    "timestamp_seconds",
+    "filepath"
+  ],
+  "title": "KeyframeInfo",
+  "type": "object",
+  "version": "1.0.0"
+}

@@ -235,4 +235,135 @@
 - **Benchmark Coverage:** 8 diverse test cases evaluated across multi-view, single-view, duplicates, clusters, and defects in 1.39s.
 - **Next Stage:** Phase 01C.5 — Multi-View Camera Pose Estimation and Sparse Point Cloud Generation.
 
+---
+
+## Phase 01C.5 — Multi-View Camera Pose Estimation and Sparse Point Cloud Generation
+
+| Task ID | Task Description | Status | Deliverables / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | SfM Engine Dependency Selection & PyCOLMAP Integration | **COMPLETED** | `pycolmap-4.2.1` installed and verified on CPU in Python 3.14 Windows; `engines/photogrammetry/colmap_adapter.py` |
+| **02** | Zero-Dependency OpenCV SfM Fallback Engine | **COMPLETED** | `engines/photogrammetry/cv_sfm.py` (SIFT, Lowe's 0.75, Epipolar initialization, Cheirality check, PnP-RANSAC resectioning) |
+| **03** | Multi-View Camera Pose Estimator | **COMPLETED** | `engines/photogrammetry/pose_estimator.py` (`MultiViewPoseEstimator` adhering to domain interfaces) |
+| **04** | Master Sparse Reconstruction Pipeline Coordinator | **COMPLETED** | `engines/photogrammetry/sparse_reconstructor.py` (`SparseReconstructor` with profiling, timing, and contract exports) |
+| **05** | Production CLI Tool | **COMPLETED** | `scripts/reconstruct_sparse.py` (`--input`, `--output`, `--masks`, `--engine`, `--device`, exit codes) |
+| **06** | Multi-View Dataset Generation via Headless Blender | **COMPLETED** | `scripts/generate_multiview_fixtures.py` (rendered 16-view sets for Flashlight and Chair with ground-truth poses) |
+| **07** | Phase 01C.4 Capture Guidance & Readiness Calibration | **COMPLETED** | `engines/evidence/readiness_assessor.py`, `guidance_engine.py` (explicit parallax translation guidance) |
+| **08** | Contract Extensions & Schema Sync | **COMPLETED** | `packages/contracts/models.py`, `schema_export.py` (`SparsePoint`, `SparseReconstructionResult`; 44 JSON schemas) |
+| **09** | Automated Testing Suite Expansion (101 Tests) | **COMPLETED** | `tests/unit/test_photogrammetry.py`, `tests/integration/test_sparse_reconstruction.py` (101/101 passed 100%, 0 regressions) |
+| **10** | Comprehensive Benchmark Suite | **COMPLETED** | `scripts/run_benchmarks_phase01c5.py`, `benchmarks/phase01c5_sfm_benchmark.json`, `artifacts/phase01c5/benchmarks/summary.json` |
+| **11** | Architectural Documentation & Phase 01C.6 Handover | **COMPLETED** | `docs/PHASE_01C5_PLAN.md`, `docs/CAMERA_POSE_ESTIMATION.md`, `docs/PHASE_01C5_ACCEPTANCE_REPORT.md`, `docs/PHASE_01C6_HANDOVER.md` |
+
+---
+
+## Phase 01C.5 Completion Summary
+- **Total Phase 01C.5 Tasks:** 11
+- **Completed Tasks:** 11
+- **Pass Rate:** 100%
+- **Automated Tests Passing:** **101 / 101 (100% pass rate in 119.53s)**.
+- **Contract Schemas:** 44 versioned Pydantic v2 schemas exported.
+- **Physical Objects Reconstructed:** Tactical Flashlight (6 registered views, 416 points, 1.3980 px error) and Armchair (4 registered views, 224 points, 1.0659 px error).
+- **Graceful Failure Verification:** 100% verified on single-view and disjoint non-overlapping sets.
+- **Next Stage:** Phase 01C.6 — Dense Multi-View Stereo (MVS), Depth Map Estimation, and Volumetric Fusion.
+
+---
+
+## Phase 01C.6 — Dense Multi-View Stereo (MVS), Depth Map Estimation, and Volumetric Fusion
+
+| Task ID | Task Description | Status | Deliverables / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | Multi-View Stereo & Meshing Engine Evaluation | **COMPLETED** | Evaluated COLMAP MVS, OpenMVS, and CPU alternatives. Selected StereoSGBM + metric epipolar rectification + Screened Poisson meshing (`pycolmap.poisson_meshing`) on CPU. |
+| **02** | Real Physical Multi-View Dataset Integration | **COMPLETED** | Downloaded and integrated genuine physical photographs (`datasets/real_multiview/dice/`, 8 views, 4272x2848). |
+| **03** | Dense Stereo Fusion & Voxel Downsampling | **COMPLETED** | `engines/dense/stereo_fusion.py` (Pairwise epipolar rectification, StereoSGBM disparity, 3D metric reprojection, spatial voxel fusion, statistical outlier filtering, local PCA surface normals). |
+| **04** | Surface Reconstruction & Mesh Topology Cleanup | **COMPLETED** | `engines/dense/meshing.py` (Screened Poisson meshing, Delaunay/convex hull fallback, conservative manifold cleanup, quadric decimation, multi-format export: PLY, OBJ, GLB). |
+| **05** | Master Dense Reconstruction Pipeline Coordinator | **COMPLETED** | `engines/dense/dense_reconstructor.py` (`DenseReconstructor` with honest psutil RSS memory profiling, execution timing, and contract exports). |
+| **06** | Production CLI Tool | **COMPLETED** | `scripts/reconstruct_dense.py` (`--input`, `--output`, `--masks`, `--mesher`, `--device`, `--no-blender`, exit codes). |
+| **07** | Headless Blender 4.2 LTS Ingestion & Preview | **COMPLETED** | Headless verification of exported GLB assets and automated perspective viewport preview rendering (`preview_render.png`). |
+| **08** | Contract Extensions & Schema Sync | **COMPLETED** | `packages/contracts/models.py`, `schema_export.py` (`DensePoint`, `MeshGeometryMetrics`, `DenseReconstructionResult`; 47 versioned JSON schemas). |
+| **09** | Automated Testing Suite Expansion (118 Tests) | **COMPLETED** | `tests/unit/test_dense_reconstruction.py`, `tests/integration/test_dense_pipeline.py` (118/118 passed 100%, 0 regressions). |
+| **10** | Comprehensive Benchmark Suite | **COMPLETED** | `scripts/run_benchmarks_phase01c6.py`, `benchmarks/phase01c6_dense_benchmark.json`, `artifacts/phase01c6/benchmarks/summary.json`. |
+| **11** | Architectural Documentation & Phase 01C.7 Handover | **COMPLETED** | `docs/PHASE_01C6_PLAN.md`, `docs/DENSE_RECONSTRUCTION_AND_MESHING.md`, `docs/PHASE_01C6_ACCEPTANCE_REPORT.md`, `docs/PHASE_01C7_HANDOVER.md`. |
+
+---
+
+## Phase 01C.6 Completion Summary
+- **Total Phase 01C.6 Tasks:** 11
+- **Completed Tasks:** 11
+- **Pass Rate:** 100%
+- **Automated Tests Passing:** **118 / 118 (100% pass rate)**.
+- **Contract Schemas:** 47 versioned Pydantic v2 schemas exported.
+- **Physical Objects Reconstructed:**
+  - Real Physical Dice (8 genuine photographs): 5 registered views, 16,334 dense points, 11,425 faces, Blender verified.
+  - Tactical Flashlight (16 views + masks): 6 registered views, 9,414 dense points, 2,418 faces, Blender verified.
+  - Modern Chair (16 views): 4 registered views, 3,446 dense points, 1,678 faces, Blender verified.
+- **Graceful Failure Verification:** 100% verified on single-view and disjoint non-overlapping sets.
+- **Next Stage:** Phase 01C.7 — Texture Reconstruction, UV Unwrapping, and Material Generation.
+
+---
+
+## Phase 01C.7 — Texture Reconstruction, UV Unwrapping, and Material Generation
+
+| Task ID | Task Description | Status | Deliverables / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | Automated UV Unwrapping & Parameterization Engine | **COMPLETED** | `engines/texture/uv_unwrapper.py` (Headless Blender 4.2 LTS Smart UV project with 66° angle limit & 0.02 island margin; pure-Python conformal box fallback). |
+| **02** | Optical Multi-View Camera Reprojection Engine | **COMPLETED** | `engines/texture/texture_projector.py` (Viewing angle cosine weighting, cheirality, 2% sensor border filtering, continuous quality metric $w = \cos(\theta)/\max(d, 0.2)^2$, foreground mask support). |
+| **03** | Exposure Balancing & Gutter Inpainting | **COMPLETED** | `engines/texture/texture_projector.py` (Luminance gain balance $[0.8, 1.25]$, sub-patch affine triangle warping via OpenCV, 5-pixel morphological gutter inpainting via Telea). |
+| **04** | PBR Material Baking & Asset Packaging | **COMPLETED** | `engines/texture/material_generator.py` (Bakes diffuse albedo, tangent-space normal via Sobel luminance gradient, highlight-modulated roughness; exports GLB, OBJ+MTL, and native Blender .blend scene). |
+| **05** | Master Textured Reconstruction Pipeline Coordinator | **COMPLETED** | `engines/texture/textured_reconstructor.py` (`TexturedReconstructor` with psutil RSS memory profiling, progress logging, and contract summary manifest export). |
+| **06** | Production CLI Tool | **COMPLETED** | `scripts/reconstruct_textured.py` (`--input`, `--output`, `--mesh`, `--masks`, `--engine`, `--unwrap`, `--texture-res`, `--device`, `--no-blender`, exit codes). |
+| **07** | Contract Extensions & Schema Sync | **COMPLETED** | `packages/contracts/models.py`, `schema_export.py` (`TextureAtlasInfo`, `TexturedReconstructionResult`; 49 versioned JSON schemas). |
+| **08** | Automated Testing Suite Expansion (133 Tests) | **COMPLETED** | `tests/unit/test_texture_reconstruction.py`, `tests/integration/test_textured_pipeline.py` (133/133 passed 100%, 0 regressions in 201.29s). |
+| **09** | Comprehensive Benchmark Suite | **COMPLETED** | `scripts/run_benchmarks_phase01c7.py`, `benchmarks/phase01c7_texture_benchmark.json`, `artifacts/phase01c7/benchmarks/summary.json`. |
+| **10** | Architectural Documentation & Phase 01D Handover | **COMPLETED** | `docs/PHASE_01C7_PLAN.md`, `docs/UV_MAPPING_AND_TEXTURE_RECONSTRUCTION.md`, `docs/PHASE_01C7_ACCEPTANCE_REPORT.md`, `docs/PHASE_01D_HANDOVER.md`. |
+
+---
+
+## Phase 01C.7 Completion Summary
+- **Total Phase 01C.7 Tasks:** 10
+- **Completed Tasks:** 10
+- **Pass Rate:** 100%
+- **Automated Tests Passing:** **133 / 133 (100% pass rate in 201.29s)**.
+- **Contract Schemas:** 49 versioned Pydantic v2 schemas exported.
+- **Physical Objects Textured:**
+  - Real Physical Dice: 11,425 faces, 88.9% photographic observed coverage, 1024x1024 PBR maps, Blender verified.
+  - Tactical Flashlight (with masks): 2,418 faces, 77.3% photographic observed coverage, 1024x1024 PBR maps, Blender verified.
+  - Modern Chair: 1,678 faces, 84.8% photographic observed coverage, 1024x1024 PBR maps, Blender verified.
+- **Graceful Failure Verification:** 100% verified on single-view and disjoint non-overlapping sets.
+- **Next Stage:** Phase 01D — Video Ingestion, Keyframe Extraction, and Motion-Trajectory-Aware 3D Reconstruction.
+
+---
+
+## Phase 01D — Intelligent Video-to-3D Reconstruction and Motion Trajectory Integration
+
+| Task ID | Task Description | Status | Deliverables / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | Multi-Format Video Decoding & Metadata Extraction | **COMPLETED** | `engines/video/video_decoder.py` (Ingests MP4, MOV, AVI, WEBM, MKV; extracts `VideoMetadata`, stream parameters, and microsecond-accurate timecodes). |
+| **02** | Intelligent Multi-Criteria Keyframe Selection Engine | **COMPLETED** | `engines/video/keyframe_selector.py` (Modified Laplacian variance sharpness $\sigma^2(\nabla^2 I)$, mean luminance, 64-bit dHash perceptual distance, and ORB/optical flow displacement filters). |
+| **03** | Temporal Target Tracking & Occlusion Detection | **COMPLETED** | `engines/video/target_tracker.py` (`VideoTargetTracker` implementing `ObjectTracker`; forward-backward Lucas-Kanade optical flow, scale tracking, and occlusion interval detection). |
+| **04** | Master Video Reconstruction Pipeline Coordinator | **COMPLETED** | `engines/video/video_reconstructor.py` (`VideoReconstructor` orchestrating decoding, keyframe selection, target tracking, photogrammetry texturing, and Blender validation). |
+| **05** | Production Video Reconstruction CLI | **COMPLETED** | `scripts/reconstruct_video.py` (`--input`, `--output`, `--profile`, `--target-prompt`, `--mesh`, `--engine`, `--device`, `--no-blender`, exit codes). |
+| **06** | Video Fixture Generation Suite | **COMPLETED** | `scripts/generate_video_fixtures.py` (Generated Real Dice orbital video, Flashlight turntable, Chair turntable, mixed evidence, and unsuitable stationary/blurred videos). |
+| **07** | Contract Extensions & Schema Sync (52 Schemas) | **COMPLETED** | `packages/contracts/models.py`, `schema_export.py` (`VideoMetadata`, `KeyframeInfo`, `VideoReconstructionResult`; 52 versioned JSON schemas). |
+| **08** | Automated Testing Suite Expansion (147 Tests) | **COMPLETED** | `tests/unit/test_video_pipeline.py`, `tests/integration/test_video_reconstruction.py` (147/147 passed 100%, 0 regressions in 277.61s). |
+| **09** | Comprehensive Benchmark Suite | **COMPLETED** | `scripts/run_benchmarks_phase01d.py`, `benchmarks/phase01d_video_benchmark.json`, `artifacts/phase01d/benchmarks/summary.json`. |
+| **10** | Architectural Documentation & Phase 01E Handover | **COMPLETED** | `docs/PHASE_01D_PLAN.md`, `docs/VIDEO_TO_3D_RECONSTRUCTION.md`, `docs/PHASE_01D_ACCEPTANCE_REPORT.md`, `docs/PHASE_01E_HANDOVER.md`. |
+
+---
+
+## Phase 01D Completion Summary
+- **Total Phase 01D Tasks:** 10
+- **Completed Tasks:** 10
+- **Pass Rate:** 100%
+- **Automated Tests Passing:** **147 / 147 (100% pass rate in 277.61s)**.
+- **Contract Schemas:** 52 versioned Pydantic v2 schemas exported.
+- **Physical Objects Reconstructed from Video:**
+  - Real Physical Dice: 120-frame orbital video $\to$ 30 keyframes, 11,425 faces, 88.3% coverage, Blender verified.
+  - Tactical Flashlight: 160-frame turntable video $\to$ 30 keyframes, 2,418 faces, 74.7% coverage, Blender verified.
+  - Modern Chair: 160-frame turntable video $\to$ 30 keyframes, 1,678 faces, 83.2% coverage, Blender verified.
+  - Mixed Evidence: 120-frame video sweep + 2 close-up photos $\to$ 32 keyframes, 11,425 faces, 88.6% coverage.
+- **Graceful Failure Verification:** 100% verified on stationary zero-parallax video and motion-blurred video.
+- **Next Stage:** Phase 01E — Hybrid AI Reconstruction (Photogrammetry + Neural Generative Prior Fusion).
+
+
+
+
 

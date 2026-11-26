@@ -1,0 +1,29 @@
+{
+  "contract_version": "1.0.0",
+  "id": "sfm_57c1eacf",
+  "status": "failed",
+  "sparse_ply_path": null,
+  "camera_poses": [],
+  "coverage_report": {
+    "contract_version": "1.0.0",
+    "registered_views_count": 1,
+    "unregistered_views_count": 0,
+    "estimated_coverage_percent": 0.0,
+    "missing_viewpoint_angles": [
+      "all_sectors"
+    ],
+    "is_reconstruction_ready": false
+  },
+  "total_input_views": 1,
+  "registered_views_count": 0,
+  "registration_ratio": 0.0,
+  "point_cloud_size": 0,
+  "mean_reprojection_error": 0.0,
+  "engine_used": "auto",
+  "device_used": "cpu",
+  "execution_duration_seconds": 0.0,
+  "memory_peak_mb": 0.0,
+  "error_messages": [
+    "Failed to register at least 2 camera viewpoints with verified parallax."
+  ]
+}

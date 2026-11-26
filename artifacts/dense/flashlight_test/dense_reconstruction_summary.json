@@ -1,0 +1,33 @@
+{
+  "contract_version": "1.0.0",
+  "id": "dense_b7dfc49e",
+  "status": "completed",
+  "dense_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\dense\\flashlight_test\\dense\\dense_point_cloud.ply",
+  "mesh_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\dense\\flashlight_test\\mesh\\mesh.ply",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\dense\\flashlight_test\\mesh\\mesh.obj",
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\dense\\flashlight_test\\mesh\\mesh.glb",
+  "dense_points_count": 10079,
+  "sparse_points_count": 365,
+  "registered_views_count": 6,
+  "total_input_views": 16,
+  "geometry_metrics": {
+    "contract_version": "1.0.0",
+    "vertex_count": 1723,
+    "face_count": 2886,
+    "is_watertight": false,
+    "is_manifold": false,
+    "volume": null,
+    "surface_area": 4.175357025720041,
+    "bounding_box_extents": [
+      1.55105659365654,
+      2.5414750576019287,
+      0.7641720771789551
+    ]
+  },
+  "meshing_method": "poisson",
+  "engine_used": "stereo_sgbm_poisson",
+  "device_used": "cpu",
+  "execution_duration_seconds": 17.26,
+  "memory_peak_mb": 228.4,
+  "error_messages": []
+}

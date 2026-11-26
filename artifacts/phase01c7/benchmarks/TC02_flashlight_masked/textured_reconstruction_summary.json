@@ -1,0 +1,71 @@
+{
+  "contract_version": "1.0.0",
+  "id": "tex_3f90c975",
+  "status": "completed",
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured.glb",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured.obj",
+  "mesh_mtl_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured.mtl",
+  "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured.blend",
+  "texture_atlas": {
+    "contract_version": "1.0.0",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "channels": 3,
+    "texture_format": "PNG",
+    "uv_unwrapper_used": "blender_smart_project",
+    "albedo_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured_albedo.png",
+    "normal_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured_normal.png",
+    "roughness_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC02_flashlight_masked\\textured_mesh\\mesh_textured_roughness.png",
+    "coverage_ratio": 0.3591
+  },
+  "provenance": {
+    "contract_version": "1.0.0",
+    "percentage_evidence_observed": 77.3,
+    "percentage_surface_interpolated": 6.81,
+    "percentage_ai_estimated": 15.89
+  },
+  "geometry_metrics": {
+    "contract_version": "1.0.0",
+    "vertex_count": 6511,
+    "face_count": 2418,
+    "is_watertight": false,
+    "is_manifold": false,
+    "volume": null,
+    "surface_area": 3.3470035095971813,
+    "bounding_box_extents": [
+      1.937409,
+      1.722349,
+      0.8424699999999996
+    ]
+  },
+  "registered_views_count": 6,
+  "total_input_views": 16,
+  "engine_used": "blender_smart_project_multiview_blend",
+  "device_used": "cpu",
+  "execution_duration_seconds": 11.79,
+  "memory_peak_mb": 238.03,
+  "error_messages": [],
+  "diagnostics": {
+    "total_faces": 2418,
+    "observed_faces": 1869,
+    "unobserved_faces": 549,
+    "camera_contributions": {
+      "view_000.png": 32,
+      "view_011.png": 992,
+      "view_012.png": 168,
+      "view_013.png": 84,
+      "view_014.png": 50,
+      "view_015.png": 543
+    },
+    "exposure_gains": {
+      "view_000.png": 0.924,
+      "view_011.png": 0.907,
+      "view_012.png": 1.008,
+      "view_013.png": 1.091,
+      "view_014.png": 1.09,
+      "view_015.png": 1.011
+    }
+  }
+}

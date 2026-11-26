@@ -1,0 +1,179 @@
+{
+  "timestamp_utc": "2026-11-26T14:57:43.612938+00:00",
+  "phase": "01C.6",
+  "phase_name": "Dense Multi-View Stereo, Depth Map Estimation, and Volumetric Fusion",
+  "benchmark_cases_count": 5,
+  "successful_cases": 3,
+  "rejected_unsuitable_cases": 2,
+  "total_dense_points_fused": 29194,
+  "total_polygonal_faces_generated": 15521,
+  "records": [
+    {
+      "test_id": "TC01",
+      "title": "Real Physical Dice (8 Genuine Photographs)",
+      "status": "completed",
+      "total_input_views": 8,
+      "registered_views": 5,
+      "sparse_points_count": 777,
+      "dense_points_count": 16334,
+      "meshing_method": "poisson",
+      "geometry_metrics": {
+        "vertex_count": 6544,
+        "face_count": 11425,
+        "is_watertight": false,
+        "is_manifold": false,
+        "surface_area": 17.1777,
+        "volume": null,
+        "bounding_box_extents": [
+          4.4275,
+          5.3191,
+          1.2196
+        ]
+      },
+      "engine_used": "stereo_sgbm_poisson",
+      "device_used": "cpu",
+      "execution_time_seconds": 33.3,
+      "peak_ram_mb": 284.35,
+      "blender_preview_verified": true,
+      "exported_assets": {
+        "dense_ply": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC01_real_dice\\dense\\dense_point_cloud.ply",
+        "mesh_ply": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC01_real_dice\\mesh\\mesh.ply",
+        "mesh_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC01_real_dice\\mesh\\mesh.obj",
+        "mesh_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC01_real_dice\\mesh\\mesh.glb",
+        "preview_render": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC01_real_dice\\mesh\\preview_render.png",
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC01_real_dice\\dense_reconstruction_summary.json"
+      },
+      "errors": []
+    },
+    {
+      "test_id": "TC02",
+      "title": "Tactical Flashlight (16 Views + Foreground Masks)",
+      "status": "completed",
+      "total_input_views": 16,
+      "registered_views": 6,
+      "sparse_points_count": 365,
+      "dense_points_count": 9414,
+      "meshing_method": "poisson",
+      "geometry_metrics": {
+        "vertex_count": 1466,
+        "face_count": 2418,
+        "is_watertight": false,
+        "is_manifold": false,
+        "surface_area": 3.347,
+        "volume": null,
+        "bounding_box_extents": [
+          1.9374,
+          1.7223,
+          0.8425
+        ]
+      },
+      "engine_used": "stereo_sgbm_poisson",
+      "device_used": "cpu",
+      "execution_time_seconds": 17.58,
+      "peak_ram_mb": 294.29,
+      "blender_preview_verified": true,
+      "exported_assets": {
+        "dense_ply": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC02_flashlight_masked\\dense\\dense_point_cloud.ply",
+        "mesh_ply": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC02_flashlight_masked\\mesh\\mesh.ply",
+        "mesh_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC02_flashlight_masked\\mesh\\mesh.obj",
+        "mesh_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC02_flashlight_masked\\mesh\\mesh.glb",
+        "preview_render": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC02_flashlight_masked\\mesh\\preview_render.png",
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC02_flashlight_masked\\dense_reconstruction_summary.json"
+      },
+      "errors": []
+    },
+    {
+      "test_id": "TC03",
+      "title": "Modern Chair (16 Views, SFM Fallback)",
+      "status": "completed",
+      "total_input_views": 16,
+      "registered_views": 4,
+      "sparse_points_count": 224,
+      "dense_points_count": 3446,
+      "meshing_method": "poisson",
+      "geometry_metrics": {
+        "vertex_count": 1060,
+        "face_count": 1678,
+        "is_watertight": false,
+        "is_manifold": false,
+        "surface_area": 3.4294,
+        "volume": null,
+        "bounding_box_extents": [
+          1.6971,
+          2.6084,
+          0.8228
+        ]
+      },
+      "engine_used": "stereo_sgbm_poisson",
+      "device_used": "cpu",
+      "execution_time_seconds": 19.41,
+      "peak_ram_mb": 303.08,
+      "blender_preview_verified": true,
+      "exported_assets": {
+        "dense_ply": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC03_chair\\dense\\dense_point_cloud.ply",
+        "mesh_ply": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC03_chair\\mesh\\mesh.ply",
+        "mesh_obj": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC03_chair\\mesh\\mesh.obj",
+        "mesh_glb": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC03_chair\\mesh\\mesh.glb",
+        "preview_render": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC03_chair\\mesh\\preview_render.png",
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC03_chair\\dense_reconstruction_summary.json"
+      },
+      "errors": []
+    },
+    {
+      "test_id": "TC04",
+      "title": "Unsuitable Single-View Capture (Rejection)",
+      "status": "failed",
+      "total_input_views": 1,
+      "registered_views": 0,
+      "sparse_points_count": 0,
+      "dense_points_count": 0,
+      "meshing_method": "poisson",
+      "geometry_metrics": {},
+      "engine_used": "stereo_sgbm_poisson",
+      "device_used": "cpu",
+      "execution_time_seconds": 0.01,
+      "peak_ram_mb": 303.16,
+      "blender_preview_verified": false,
+      "exported_assets": {
+        "dense_ply": null,
+        "mesh_ply": null,
+        "mesh_obj": null,
+        "mesh_glb": null,
+        "preview_render": null,
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC04_unsuitable_single\\dense_reconstruction_summary.json"
+      },
+      "errors": [
+        "Camera pose estimation failed to register sufficient views for dense stereopsis.",
+        "Failed to register at least 2 camera viewpoints with verified parallax."
+      ]
+    },
+    {
+      "test_id": "TC05",
+      "title": "Unsuitable Disjoint-Views Capture (Rejection)",
+      "status": "failed",
+      "total_input_views": 3,
+      "registered_views": 0,
+      "sparse_points_count": 0,
+      "dense_points_count": 0,
+      "meshing_method": "poisson",
+      "geometry_metrics": {},
+      "engine_used": "stereo_sgbm_poisson",
+      "device_used": "cpu",
+      "execution_time_seconds": 0.42,
+      "peak_ram_mb": 309.2,
+      "blender_preview_verified": false,
+      "exported_assets": {
+        "dense_ply": null,
+        "mesh_ply": null,
+        "mesh_obj": null,
+        "mesh_glb": null,
+        "preview_render": null,
+        "summary_manifest": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c6\\benchmarks\\TC05_unsuitable_disjoint\\dense_reconstruction_summary.json"
+      },
+      "errors": [
+        "Camera pose estimation failed to register sufficient views for dense stereopsis.",
+        "Failed to register at least 2 camera viewpoints with verified parallax."
+      ]
+    }
+  ]
+}

@@ -194,25 +194,35 @@ class ReadinessAssessor:
                     estimated_photogrammetry_registration_rate=est_reg_rate,
                 )
 
-            # Sub-case 3C: Small collection (< 6 images) -> Approximate single-view fallback
+            # Sub-case 3C: Small collection (< 6 images) -> Partial / Pairwise SfM or Single-View Prior
             if n_images < self.borderline_photogrammetry_images:
+                has_two_view_pair = (n_edges >= 1) and (largest_comp >= 2)
                 reasons.append(
-                    f"Collection contains {n_images} images, which is below the minimum threshold for reliable photogrammetry "
+                    f"Collection contains {n_images} images, which is below the recommended threshold for complete 360-degree photogrammetry "
                     f"(>= {self.min_photogrammetry_images} recommended, >= {self.borderline_photogrammetry_images} minimum)."
                 )
-                reasons.append("Routing to single-view neural generation using best-quality primary reference frame.")
-                actionable_steps.append("Capture full 360-degree orbital sequence (>= 24 images) for physical photogrammetric reconstruction.")
+                if has_two_view_pair:
+                    reasons.append(
+                        f"Partial pairwise covisibility detected ({n_edges} verified edge(s) connecting {largest_comp} frames). "
+                        "Sparse two-view or multi-view triangulation can be attempted, but full 360-degree closed-loop surface coverage requires additional orbital viewpoints."
+                    )
+                    est_rate = float(round(largest_comp / n_images * 0.75, 3))
+                else:
+                    reasons.append("Zero verified pairwise connections with valid parallax found among frames.")
+                    est_rate = 0.0
+
+                actionable_steps.append("Capture full 360-degree orbital sequence (>= 24 images with 10-15 degree spacing) for physical photogrammetric reconstruction.")
 
                 return ReconstructionReadinessReport(
-                    readiness_status=ReadinessStatus.APPROXIMATE_GENERATION_ONLY,
-                    recommended_mode=ReconstructionReadinessMode.SINGLE_VIEW_NEURAL,
+                    readiness_status=ReadinessStatus.APPROXIMATE_GENERATION_ONLY if not has_two_view_pair else ReadinessStatus.ATTEMPT_REGISTRATION,
+                    recommended_mode=ReconstructionReadinessMode.SINGLE_VIEW_NEURAL if not has_two_view_pair else ReconstructionReadinessMode.MULTI_VIEW_PHOTOGRAMMETRY,
                     is_single_view_feasible=True,
-                    is_photogrammetry_feasible=False,
-                    is_hybrid_feasible=False,
+                    is_photogrammetry_feasible=has_two_view_pair,
+                    is_hybrid_feasible=has_two_view_pair,
                     readiness_reasons=reasons,
                     blockers=[],
                     actionable_user_steps=actionable_steps,
-                    estimated_photogrammetry_registration_rate=0.0,
+                    estimated_photogrammetry_registration_rate=est_rate,
                 )
 
             # Sub-case 3D: Severe fragmentation / disconnected clusters

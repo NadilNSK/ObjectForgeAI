@@ -1,0 +1,273 @@
+{
+  "$defs": {
+    "CameraPose": {
+      "description": "Estimated external and internal camera parameters for an evidence frame.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "evidence_id": {
+          "description": "Evidence item UUID.",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "rotation_matrix": {
+          "description": "3x3 world-to-camera rotation matrix.",
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Rotation Matrix",
+          "type": "array"
+        },
+        "translation_vector": {
+          "description": "3-element translation vector [tx, ty, tz].",
+          "items": {
+            "type": "number"
+          },
+          "title": "Translation Vector",
+          "type": "array"
+        },
+        "focal_length_pixels": {
+          "description": "Calibrated focal length in pixels.",
+          "minimum": 1.0,
+          "title": "Focal Length Pixels",
+          "type": "number"
+        },
+        "principal_point": {
+          "description": "(cx, cy) optical center coordinates.",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Principal Point",
+          "type": "array"
+        },
+        "reprojection_error_pixels": {
+          "description": "Mean reprojection error in pixels.",
+          "minimum": 0.0,
+          "title": "Reprojection Error Pixels",
+          "type": "number"
+        },
+        "matched_features_count": {
+          "default": 0,
+          "description": "Number of registered inlier keypoints.",
+          "minimum": 0,
+          "title": "Matched Features Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "rotation_matrix",
+        "translation_vector",
+        "focal_length_pixels",
+        "principal_point",
+        "reprojection_error_pixels"
+      ],
+      "title": "CameraPose",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "CoverageReport": {
+      "description": "3D spherical camera coverage and spatial viewpoint density.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "registered_views_count": {
+          "description": "Number of cameras successfully registered.",
+          "minimum": 0,
+          "title": "Registered Views Count",
+          "type": "integer"
+        },
+        "unregistered_views_count": {
+          "description": "Number of rejected / dropped cameras.",
+          "minimum": 0,
+          "title": "Unregistered Views Count",
+          "type": "integer"
+        },
+        "estimated_coverage_percent": {
+          "description": "Estimated 360-degree surface coverage percentage.",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Estimated Coverage Percent",
+          "type": "number"
+        },
+        "missing_viewpoint_angles": {
+          "description": "Angles with sparse or zero coverage (e.g. 'underside', 'top_zenith').",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Viewpoint Angles",
+          "type": "array"
+        },
+        "is_reconstruction_ready": {
+          "description": "Whether coverage is sufficient for requested mode.",
+          "title": "Is Reconstruction Ready",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "registered_views_count",
+        "unregistered_views_count",
+        "estimated_coverage_percent",
+        "is_reconstruction_ready"
+      ],
+      "title": "CoverageReport",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "ProcessingStatus": {
+      "enum": [
+        "pending",
+        "processing",
+        "completed",
+        "failed",
+        "cancelled",
+        "needs_review"
+      ],
+      "title": "ProcessingStatus",
+      "type": "string"
+    }
+  },
+  "description": "Output artifacts and metrics from a Structure-from-Motion (SfM) camera pose estimation run.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Unique result UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/ProcessingStatus",
+      "description": "SfM execution completion status."
+    },
+    "sparse_ply_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Path to exported sparse point cloud .ply file.",
+      "title": "Sparse Ply Path"
+    },
+    "camera_poses": {
+      "description": "Calibrated camera poses.",
+      "items": {
+        "$ref": "#/$defs/CameraPose"
+      },
+      "title": "Camera Poses",
+      "type": "array"
+    },
+    "coverage_report": {
+      "$ref": "#/$defs/CoverageReport",
+      "description": "Spherical camera coverage and view density."
+    },
+    "total_input_views": {
+      "default": 0,
+      "description": "Total input images provided to SfM.",
+      "minimum": 0,
+      "title": "Total Input Views",
+      "type": "integer"
+    },
+    "registered_views_count": {
+      "default": 0,
+      "description": "Total cameras successfully registered.",
+      "minimum": 0,
+      "title": "Registered Views Count",
+      "type": "integer"
+    },
+    "registration_ratio": {
+      "default": 0.0,
+      "description": "Fraction of registered cameras.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Registration Ratio",
+      "type": "number"
+    },
+    "point_cloud_size": {
+      "default": 0,
+      "description": "Number of triangulated 3D tie points.",
+      "minimum": 0,
+      "title": "Point Cloud Size",
+      "type": "integer"
+    },
+    "mean_reprojection_error": {
+      "default": 0.0,
+      "description": "Global mean reprojection error in pixels.",
+      "minimum": 0.0,
+      "title": "Mean Reprojection Error",
+      "type": "number"
+    },
+    "engine_used": {
+      "default": "pycolmap",
+      "description": "SfM engine implementation ('pycolmap', 'opencv_sfm').",
+      "title": "Engine Used",
+      "type": "string"
+    },
+    "device_used": {
+      "default": "cpu",
+      "description": "Compute device ('cpu', 'cuda').",
+      "title": "Device Used",
+      "type": "string"
+    },
+    "execution_duration_seconds": {
+      "default": 0.0,
+      "description": "Processing runtime in seconds.",
+      "minimum": 0.0,
+      "title": "Execution Duration Seconds",
+      "type": "number"
+    },
+    "memory_peak_mb": {
+      "default": 0.0,
+      "description": "Peak memory consumption during SfM in MB.",
+      "minimum": 0.0,
+      "title": "Memory Peak Mb",
+      "type": "number"
+    },
+    "error_messages": {
+      "description": "Errors or blockers encountered.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Error Messages",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "status",
+    "coverage_report"
+  ],
+  "title": "SparseReconstructionResult",
+  "type": "object",
+  "version": "1.0.0"
+}

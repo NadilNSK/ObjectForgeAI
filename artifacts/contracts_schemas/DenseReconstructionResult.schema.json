@@ -1,0 +1,261 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "MeshGeometryMetrics": {
+      "description": "Topological and geometric metrics for reconstructed 3D surface mesh.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "vertex_count": {
+          "default": 0,
+          "description": "Total indexed polygonal vertices.",
+          "minimum": 0,
+          "title": "Vertex Count",
+          "type": "integer"
+        },
+        "face_count": {
+          "default": 0,
+          "description": "Total triangular polygonal faces.",
+          "minimum": 0,
+          "title": "Face Count",
+          "type": "integer"
+        },
+        "is_watertight": {
+          "default": false,
+          "description": "Whether mesh forms a closed manifold with no boundary edges.",
+          "title": "Is Watertight",
+          "type": "boolean"
+        },
+        "is_manifold": {
+          "default": false,
+          "description": "Whether every edge is shared by at most two faces.",
+          "title": "Is Manifold",
+          "type": "boolean"
+        },
+        "volume": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Enclosed metric volume in cubic units.",
+          "title": "Volume"
+        },
+        "surface_area": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total surface area in square units.",
+          "title": "Surface Area"
+        },
+        "bounding_box_extents": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[dx, dy, dz] bounding box dimensions.",
+          "title": "Bounding Box Extents"
+        }
+      },
+      "title": "MeshGeometryMetrics",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "ProcessingStatus": {
+      "enum": [
+        "pending",
+        "processing",
+        "completed",
+        "failed",
+        "cancelled",
+        "needs_review"
+      ],
+      "title": "ProcessingStatus",
+      "type": "string"
+    }
+  },
+  "description": "Consolidated results, metrics, and artifact paths from dense MVS and mesh reconstruction (Phase 01C.6).",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Unique result UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/ProcessingStatus",
+      "description": "Dense reconstruction execution status."
+    },
+    "dense_ply_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Exported dense point cloud with normals (.ply).",
+      "title": "Dense Ply Path"
+    },
+    "mesh_ply_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Exported surface mesh in PLY format.",
+      "title": "Mesh Ply Path"
+    },
+    "mesh_obj_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Exported surface mesh in Wavefront OBJ format.",
+      "title": "Mesh Obj Path"
+    },
+    "mesh_glb_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Exported surface mesh in binary glTF GLB format.",
+      "title": "Mesh Glb Path"
+    },
+    "dense_points_count": {
+      "default": 0,
+      "description": "Total fused dense 3D points.",
+      "minimum": 0,
+      "title": "Dense Points Count",
+      "type": "integer"
+    },
+    "sparse_points_count": {
+      "default": 0,
+      "description": "Initial sparse tie points from SfM.",
+      "minimum": 0,
+      "title": "Sparse Points Count",
+      "type": "integer"
+    },
+    "registered_views_count": {
+      "default": 0,
+      "description": "Registered camera views used for stereo fusion.",
+      "minimum": 0,
+      "title": "Registered Views Count",
+      "type": "integer"
+    },
+    "total_input_views": {
+      "default": 0,
+      "description": "Total input views.",
+      "minimum": 0,
+      "title": "Total Input Views",
+      "type": "integer"
+    },
+    "geometry_metrics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MeshGeometryMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Topological and mesh metrics."
+    },
+    "meshing_method": {
+      "default": "poisson",
+      "description": "Surface reconstruction method ('poisson', 'delaunay', 'alpha_shape').",
+      "title": "Meshing Method",
+      "type": "string"
+    },
+    "engine_used": {
+      "default": "stereo_sgbm_poisson",
+      "description": "Engine identifiers used in pipeline.",
+      "title": "Engine Used",
+      "type": "string"
+    },
+    "device_used": {
+      "default": "cpu",
+      "description": "Compute device ('cpu', 'cuda').",
+      "title": "Device Used",
+      "type": "string"
+    },
+    "execution_duration_seconds": {
+      "default": 0.0,
+      "description": "Total processing time in seconds.",
+      "minimum": 0.0,
+      "title": "Execution Duration Seconds",
+      "type": "number"
+    },
+    "memory_peak_mb": {
+      "default": 0.0,
+      "description": "Peak RAM usage during dense reconstruction.",
+      "minimum": 0.0,
+      "title": "Memory Peak Mb",
+      "type": "number"
+    },
+    "error_messages": {
+      "description": "Diagnostic blockers or failure causes.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Error Messages",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "status"
+  ],
+  "title": "DenseReconstructionResult",
+  "type": "object",
+  "version": "1.0.0"
+}

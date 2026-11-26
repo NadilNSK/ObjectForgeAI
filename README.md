@@ -76,7 +76,60 @@ ObjectForgeAI/
 - **Reconstruction Readiness Assessment:** Transparent routing between single-view neural prior, multi-view photogrammetry, and hybrid fusion without silent approximations.
 - **Automated Test Expansion:** **87 automated tests passing 100% in 55.21 s** (`python -m pytest`).
 
-## 9. Quickstart & CLI Execution
+## 9. Phase 01C.5: Multi-View Camera Pose Estimation & Sparse Point Cloud Generation
+- **Dual-Engine SfM Architecture:** Production PyCOLMAP 4.2.1 (BSD-3-Clause) with Google Ceres Solver bundle adjustment, paired with a zero-dependency OpenCV SfM fallback engine (`engines/photogrammetry/`).
+- **6DoF Pose & Intrinsics Calibration:** Recovers calibrated camera rotation matrices $\mathbf{R}$, translation vectors $\mathbf{t}$, focal lengths, and principal points strictly adhering to `CameraPose` domain contracts.
+- **Epipolar Verification & Parallax Safeguards:** Two-view initial pair selection verifying homography vs fundamental matrix inlier ratio ($H/F < 0.88$) and positive depth (cheirality condition) to prevent zero-parallax rotational failures.
+- **Sparse 3D Point Cloud Export:** Triangulates multi-view 3D points and exports standard ASCII `.ply` point clouds with vertex coordinates, RGB vertex coloration, and reprojection error statistics.
+- **Foreground Mask Filtering:** Suppresses background clutter and turntable pedestal noise using binary foreground silhouette masks during SIFT feature detection.
+- **Unsuitable Evidence Rejection:** Gracefully handles single-image and disjoint non-overlapping image sets with status `FAILED` and transparent diagnostic reporting.
+
+## 10. Phase 01C.6: Dense Multi-View Stereo (MVS) & Surface Mesh Generation
+- **Dense Stereo Fusion & Metric Rectification:** Resilient CPU-bounded multi-view stereo engine (`engines/dense/stereo_fusion.py`) executing pairwise metric epipolar rectification (`cv2.stereoRectify`), Semi-Global Block Matching (StereoSGBM), and metric 3D reprojection via perspective matrix $Q$.
+- **Spatial Voxel Grid Downsampling & Outlier Filtering:** Quantizes point clouds to 3D uniform spatial voxel grids for memory-bounded operation and executes statistical outlier removal (SOR) based on local $k$-NN distance distributions.
+- **Local PCA Surface Normal Estimation:** Computes local covariance matrices across spatial neighborhoods, disambiguating outward normal orientation via line-of-sight checks to recording camera centers.
+- **Surface Mesh Reconstruction & Manifold Cleanup:** Screened Poisson surface reconstruction via `pycolmap.poisson_meshing` with automatic fallback to 3D Delaunay / convex hull meshing, manifold repair, and quadric decimation simplification (`engines/dense/meshing.py`).
+- **Multi-Format Asset Export & Headless Blender Validation:** Exports `.ply`, `.obj`, and `.glb` assets; validates polygon geometry and renders perspective previews with headless Blender 4.2 LTS.
+- **Automated Test Expansion:** **118 automated tests passing 100%** (`python -m pytest`).
+
+## 11. Phase 01C.7: UV Mapping, Multi-View Texture Reconstruction & Material Generation
+- **Automated UV Parameterization:** Headless Blender 4.2 LTS Smart UV project (`bpy.ops.uv.smart_project(angle_limit=66, island_margin=0.02)`) producing non-overlapping charts with pure-Python conformal box fallback.
+- **Calibrated Multi-View Optical Projection:** Angle of incidence cosine weighting ($\cos(\theta) > 0.2588$), cheirality filtering ($z_{cam} > 0.05$), sensor boundary margin checks ($2\%$), distance falloff ($1/d^2$), and optional foreground mask testing.
+- **Exposure Balancing & Gutter Padding:** Cross-camera luminance gain balance ($[0.8, 1.25]$), sub-patch affine triangle warping via OpenCV, and 5-pixel morphological gutter inpainting via Telea to eliminate dark mipmap seams.
+- **PBR Material Map Baking:** Bakes diffuse Albedo atlas (`albedo.png`), tangent-space Normal map via Sobel gradients (`normal.png`), and surface Roughness map modulated by specular highlights (`roughness.png`).
+- **Production Asset Export & Blender Ingestion:** Exports textured `.glb` (glTF 2.0 with embedded texture), `.obj`/`.mtl`, and native Blender `.blend` scenes with Principled BSDF shader networks; verifies scene rendering (`preview_render.png`).
+- **Surface Provenance Tracking:** Explicitly tracks directly observed photographic evidence vs interpolated vs AI-estimated regions.
+- **Automated Test Expansion:** **133 automated tests passing 100%** (`python -m pytest`).
+
+## 12. Phase 01D: Intelligent Video-to-3D Reconstruction & Motion Trajectory Integration
+- **Multi-Format Video Decoding:** High-framerate stream decoding (`.mp4`, `.mov`, `.avi`, `.webm`, `.mkv`) with microsecond timestamp fidelity ($t = \text{frame\_idx} / \text{fps}$) and stream property extraction (`VideoMetadata`).
+- **Multi-Criteria Intelligent Keyframe Selection:** Real-time frame filtering based on modified Laplacian variance sharpness ($\sigma^2(\nabla^2 I) \ge 20.0$), luminance exposure bounds, perceptual 64-bit dHash distance, and feature baseline displacement ($\ge 15.0\text{px}$). Demonstrably eliminates motion blur and redundant stationary frames.
+- **Temporal Target Object Tracking:** `VideoTargetTracker` (implementing `ObjectTracker`) using forward-backward Lucas-Kanade optical flow (`cv2.calcOpticalFlowPyrLK`), scale drift auditing, and occlusion interval detection.
+- **Mixed Modality Support:** Unifies continuous video recordings with high-resolution close-up photographs into a cohesive keyframe sequence.
+- **Production Video CLI:** `scripts/reconstruct_video.py` supports quality profiles (`QUICK`, `STANDARD`, `PROFESSIONAL`), target prompts, SfM engines, and headless Blender validation.
+- **Automated Test Expansion:** **147 automated tests passing 100%** (`python -m pytest`).
+
+## 13. Quickstart & CLI Execution
+Execute complete 3D reconstruction directly from a video recording:
+```bash
+python scripts/reconstruct_video.py --input datasets/videos/dice_orbital.mp4 --output artifacts/phase01d/dice_video --profile STANDARD --device cpu
+```
+
+Execute complete textured 3D reconstruction from multi-view photographs:
+```bash
+python scripts/reconstruct_textured.py --input datasets/real_multiview/dice --output artifacts/phase01c7/dice_textured --texture-res 1024 --device cpu
+```
+
+Execute dense 3D reconstruction and surface mesh generation from multi-view photographs:
+```bash
+python scripts/reconstruct_dense.py --input datasets/real_multiview/dice --output artifacts/dense/dice --device cpu
+```
+
+Execute multi-view Structure-from-Motion (SfM) camera pose estimation:
+```bash
+python scripts/reconstruct_sparse.py --input datasets/multiview/flashlight/images --output artifacts/phase01c5/flashlight_sfm --engine pycolmap --device cpu
+```
+
 Audit an evidence collection or single image with the Phase 01C.4 CLI:
 ```bash
 python scripts/analyze_evidence.py --input datasets/custom/flashlight/ --profile STANDARD --output artifacts/phase01c4/audit/
@@ -97,7 +150,7 @@ Reconstruct any 2D image into an optimized 3D mesh with Blender validation and p
 python scripts/reconstruct.py --input datasets/custom/flashlight/"images (4).jpg" --output artifacts/phase01b/flashlight --profile FAST_LOW_VRAM --render-views --validate-blender
 ```
 
-Execute full automated test suite (75 tests):
+Execute full automated test suite (147 tests):
 ```bash
-python -m pytest tests/ -v
+python -m pytest
 ```

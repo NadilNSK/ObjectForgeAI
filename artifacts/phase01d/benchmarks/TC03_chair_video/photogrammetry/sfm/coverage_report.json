@@ -1,0 +1,10 @@
+{
+  "contract_version": "1.0.0",
+  "registered_views_count": 2,
+  "unregistered_views_count": 28,
+  "estimated_coverage_percent": 6.7,
+  "missing_viewpoint_angles": [
+    "peripheral_angles"
+  ],
+  "is_reconstruction_ready": false
+}

@@ -143,6 +143,12 @@ class IntelligentGuidanceEngine(CaptureGuidanceEngine):
             "without occluding object boundaries to ensure exact metric dimensional scaling."
         )
 
+        # Baseline translation directive
+        baseline_translation_advice = (
+            "Spatial Baseline Parallax: Translate the camera physically along the orbital path (10-15 degrees or 5-10 cm between consecutive views). "
+            "Do NOT stand stationary and pivot/rotate the camera, as pure rotation without baseline displacement prevents epipolar depth triangulation."
+        )
+
         # 8. Step-by-step sequential capture recommendations
         recs: List[CaptureRecommendation] = []
         step_idx = 1

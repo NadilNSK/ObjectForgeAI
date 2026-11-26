@@ -1,0 +1,67 @@
+{
+  "contract_version": "1.0.0",
+  "id": "tex_906fe5e7",
+  "status": "completed",
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured.glb",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured.obj",
+  "mesh_mtl_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured.mtl",
+  "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured.blend",
+  "texture_atlas": {
+    "contract_version": "1.0.0",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "channels": 3,
+    "texture_format": "PNG",
+    "uv_unwrapper_used": "blender_smart_project",
+    "albedo_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured_albedo.png",
+    "normal_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured_normal.png",
+    "roughness_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01c7\\benchmarks\\TC03_chair\\textured_mesh\\mesh_textured_roughness.png",
+    "coverage_ratio": 0.3847
+  },
+  "provenance": {
+    "contract_version": "1.0.0",
+    "percentage_evidence_observed": 84.8,
+    "percentage_surface_interpolated": 4.56,
+    "percentage_ai_estimated": 10.64
+  },
+  "geometry_metrics": {
+    "contract_version": "1.0.0",
+    "vertex_count": 4483,
+    "face_count": 1678,
+    "is_watertight": false,
+    "is_manifold": false,
+    "volume": null,
+    "surface_area": 3.429406835984399,
+    "bounding_box_extents": [
+      1.697053,
+      2.608404,
+      0.8228059999999999
+    ]
+  },
+  "registered_views_count": 4,
+  "total_input_views": 16,
+  "engine_used": "blender_smart_project_multiview_blend",
+  "device_used": "cpu",
+  "execution_duration_seconds": 14.4,
+  "memory_peak_mb": 240.15,
+  "error_messages": [],
+  "diagnostics": {
+    "total_faces": 1678,
+    "observed_faces": 1423,
+    "unobserved_faces": 255,
+    "camera_contributions": {
+      "view_000.png": 203,
+      "view_001.png": 608,
+      "view_014.png": 506,
+      "view_015.png": 106
+    },
+    "exposure_gains": {
+      "view_000.png": 0.931,
+      "view_001.png": 0.881,
+      "view_014.png": 1.195,
+      "view_015.png": 1.048
+    }
+  }
+}
