@@ -44,7 +44,7 @@ export default function StudioPage() {
       <main className="flex-1 flex flex-col p-3 overflow-hidden">
         <ThreeViewport
           modelUrl={modelDownloadUrl}
-          modelName={activeAsset ? activeAsset.name : 'Physical Calibration Form'}
+          modelName={activeAsset ? activeAsset.name : 'Calibration Target (No Model Selected)'}
           polygonCount={activeAsset?.polygon_count ?? 8420}
           vertexCount={activeAsset?.vertex_count ?? 4212}
           observedPercent={activeAsset?.provenance_summary?.percentage_evidence_observed ?? 91.2}

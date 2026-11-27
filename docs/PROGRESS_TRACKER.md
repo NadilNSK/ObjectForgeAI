@@ -551,3 +551,31 @@
 - **Automated Tests Passing:** **207 / 207 backend tests + 5 / 5 frontend tests**.
 - **Frontend Build Status:** Certified Next.js 15 production build (`npm run build` exit code 0).
 - **Next Stage:** Phase 05 — Intelligent Capture and Evidence Guidance.
+
+---
+
+# Phase 05 — Intelligent Capture and Evidence Guidance
+
+| Task # | Task Description | Status | Evidence / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | Guided Onboarding Workflow | **COMPLETED** | `CaptureOnboardingModal.tsx` supporting multi-view photos, turntable video, mixed evidence, and future live camera preview ("Coming in Phase 06"). |
+| **02** | Capture Profiles & Interactive Instructions | **COMPLETED** | Quick AI (16-24 photos, 1 ring), Accurate Scan (32-48 photos, 2 rings), and Professional (60-100+ photos, 3 rings, studio diffuse) with 60% overlap visual directives. |
+| **03** | Material & Scale Calibration Guidance | **COMPLETED** | Actionable guidelines for specular/metallic, transparent glass, dark rubber surfaces, and metric scale markers (ruler, coin, calibration card). |
+| **04** | Viewing Hemisphere Coverage & Gap API | **COMPLETED** | `apps/api/routes/evidence_analysis.py` (`GET /coverage`), computing azimuth sectors and elevation rings (eye level, 45°, zenith), detecting blind spots. |
+| **05** | Real Evidence Quality Feedback & Recapture | **COMPLETED** | `apps/api/routes/evidence_analysis.py` (`POST /analyze`), calculating genuine Laplacian sharpness, exposure, usability status, and actionable recapture steps. |
+| **06** | Detected Target Object Review & Correction | **COMPLETED** | `apps/api/routes/vision.py` (`PUT /target`) & `EvidenceReviewDrawer.tsx`, allowing users to review proposal, edit label/category, and confirm without fake metrics. |
+| **07** | Camera Trajectory & Arc Guidance in 3D Viewport | **COMPLETED** | `ThreeViewport.tsx` rendered with concentric orbital rings (10°, 45°, 75°) and camera frustum glyphs with toggle control. |
+| **08** | Procedural Model Safety & Constraint Enforcement | **COMPLETED** | Explicit badge `STAGE REFERENCE ONLY — NOT RECONSTRUCTED ASSET` in viewport; removed production demo credentials auto-fill in `login/page.tsx`. |
+| **09** | Playwright E2E & Multi-Viewport Verification | **COMPLETED** | `apps/web/e2e/capture_guidance.spec.ts` (10/10 tests passed on Desktop Edge & Mobile Edge viewports) with 8 captured screenshots in `artifacts/phase05/screenshots/`. |
+| **10** | Backend Unit & Regression Suite Verification | **COMPLETED** | `tests/unit/test_phase05_evidence_guidance.py` added; all 210 backend tests passing 100% in 373s with zero regressions. |
+| **11** | Acceptance Reporting & Handover | **COMPLETED** | `docs/PHASE_05_ACCEPTANCE_REPORT.md`, `docs/PHASE_06_HANDOVER.md`. |
+
+---
+
+## Phase 05 Completion Summary
+- **Total Phase 05 Tasks:** 11
+- **Completed Tasks:** 11
+- **Pass Rate:** 100%
+- **Automated Tests Passing:** **210 / 210 backend tests + 5 / 5 frontend unit tests + 10 / 10 Playwright E2E tests (225 total passing tests)**.
+- **Frontend Build Status:** Certified Next.js 15 production build (`npm run build` exit code 0).
+- **Next Stage:** Phase 06 — Live Camera Capture.

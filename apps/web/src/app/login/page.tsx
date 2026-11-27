@@ -25,11 +25,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoFill = () => {
-    setEmail('engineer@objectforge.ai');
-    setPassword('objectforge123');
-  };
-
   return (
     <div className="flex-1 flex items-center justify-center p-6 bg-background">
       <div className="w-full max-w-md bg-surface border border-border p-8 rounded-2xl shadow-2xl space-y-6">
@@ -90,14 +85,8 @@ export default function LoginPage() {
         </form>
 
         <div className="border-t border-border pt-4 flex items-center justify-between text-xs text-foreground-muted">
-          <button
-            type="button"
-            onClick={handleDemoFill}
-            className="text-secondary hover:underline"
-          >
-            Use Demo Credentials
-          </button>
-          <Link href="/register" className="text-primary-light hover:underline">
+          <span>Need an account?</span>
+          <Link href="/register" className="text-primary-light hover:underline font-medium">
             Create an Account &rarr;
           </Link>
         </div>

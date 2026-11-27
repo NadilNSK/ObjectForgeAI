@@ -59,6 +59,7 @@ export default function ThreeViewport({
   const [polyCount, setPolyCount] = useState<number>(initialPolyCount);
   const [vertCount, setVertCount] = useState<number>(initialVertexCount);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showOrbitArcs, setShowOrbitArcs] = useState(true);
   const [cameraCoords, setCameraCoords] = useState<{ x: string; y: string; z: string }>({
     x: '0.00',
     y: '1.20',
@@ -73,6 +74,7 @@ export default function ThreeViewport({
     controls: OrbitControls;
     gridHelper: THREE.GridHelper;
     axesHelper: THREE.AxesHelper;
+    orbitArcsGroup: THREE.Group;
     loadedModel: THREE.Group | null;
     originalMaterials: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
     animationId: number | null;
@@ -144,6 +146,47 @@ export default function ThreeViewport({
     axesHelper.position.set(0, 0.01, 0);
     scene.add(axesHelper);
 
+    // 7. Camera Trajectory & Orbital Arc Guidance Group
+    const orbitArcsGroup = new THREE.Group();
+
+    // Ring 1: Eye Level (10° elevation, radius 2.6)
+    const ring1Geom = new THREE.TorusGeometry(2.6, 0.015, 12, 64);
+    const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.5 });
+    const ring1 = new THREE.Mesh(ring1Geom, ring1Mat);
+    ring1.rotation.x = Math.PI / 2;
+    ring1.position.y = 0.5;
+    orbitArcsGroup.add(ring1);
+
+    // Ring 2: High Angle (45° elevation, radius 2.1)
+    const ring2Geom = new THREE.TorusGeometry(2.1, 0.015, 12, 64);
+    const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.5 });
+    const ring2 = new THREE.Mesh(ring2Geom, ring2Mat);
+    ring2.rotation.x = Math.PI / 2;
+    ring2.position.y = 1.6;
+    orbitArcsGroup.add(ring2);
+
+    // Ring 3: Top Zenith (75° elevation, radius 1.2)
+    const ring3Geom = new THREE.TorusGeometry(1.2, 0.015, 12, 64);
+    const ring3Mat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.5 });
+    const ring3 = new THREE.Mesh(ring3Geom, ring3Mat);
+    ring3.rotation.x = Math.PI / 2;
+    ring3.position.y = 2.4;
+    orbitArcsGroup.add(ring3);
+
+    // Camera Frustum Glyphs around Ring 1 and 2
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const camGeom = new THREE.ConeGeometry(0.08, 0.18, 4);
+      const camMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true });
+      const cam = new THREE.Mesh(camGeom, camMat);
+      cam.position.set(Math.cos(angle) * 2.6, 0.5, Math.sin(angle) * 2.6);
+      cam.lookAt(0, 1.0, 0);
+      cam.rotateX(-Math.PI / 2);
+      orbitArcsGroup.add(cam);
+    }
+
+    scene.add(orbitArcsGroup);
+
     // Store state
     threeState.current = {
       scene,
@@ -152,6 +195,7 @@ export default function ThreeViewport({
       controls,
       gridHelper,
       axesHelper,
+      orbitArcsGroup,
       loadedModel: null,
       originalMaterials: new Map(),
       animationId: null,
@@ -203,7 +247,8 @@ export default function ThreeViewport({
     if (!threeState.current) return;
     threeState.current.gridHelper.visible = showGrid;
     threeState.current.axesHelper.visible = showAxes;
-  }, [showGrid, showAxes]);
+    threeState.current.orbitArcsGroup.visible = showOrbitArcs;
+  }, [showGrid, showAxes, showOrbitArcs]);
 
   // Load Model or Procedural Artifact
   const loadArtifact = useCallback(() => {
@@ -488,12 +533,30 @@ export default function ThreeViewport({
 
       {/* Top Header HUD */}
       <div className="absolute top-4 left-4 z-20 flex items-center space-x-3 bg-surface/90 backdrop-blur-md border border-border px-3.5 py-2 rounded-xl text-xs text-foreground shadow-lg">
-        <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse" />
-        <span className="font-mono font-medium tracking-tight text-white">{modelName}</span>
-        <span className="text-border">|</span>
-        <span className="text-foreground-muted font-mono">{polyCount.toLocaleString()} Polys</span>
-        <span className="text-border">|</span>
-        <span className="text-foreground-muted font-mono">{vertCount.toLocaleString()} Verts</span>
+        <span className={`w-2.5 h-2.5 rounded-full ${modelUrl ? 'bg-secondary animate-pulse' : 'bg-amber-400'}`} />
+        <div className="flex flex-col">
+          <div className="flex items-center space-x-2">
+            <span className="font-mono font-medium tracking-tight text-white">
+              {modelUrl ? modelName : 'Calibration Target (No Model Selected)'}
+            </span>
+            {!modelUrl && (
+              <span className="text-[9px] font-sans font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded">
+                STAGE REFERENCE ONLY — NOT RECONSTRUCTED ASSET
+              </span>
+            )}
+          </div>
+          <div className="flex items-center space-x-2 text-foreground-muted font-mono text-[10px] mt-0.5">
+            <span>{polyCount.toLocaleString()} Polys</span>
+            <span className="text-border">|</span>
+            <span>{vertCount.toLocaleString()} Verts</span>
+            {!modelUrl && (
+              <>
+                <span className="text-border">|</span>
+                <span className="text-amber-400 font-sans">Awaiting evidence upload &amp; reconstruction</span>
+              </>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Shading Mode Quick Toggle (Top Right) */}
@@ -612,6 +675,17 @@ export default function ThreeViewport({
           }`}
         >
           <Grid className="w-4 h-4" />
+        </button>
+
+        {/* Orbit Arcs Toggle */}
+        <button
+          onClick={() => setShowOrbitArcs(!showOrbitArcs)}
+          title={showOrbitArcs ? 'Hide Camera Orbit Arcs' : 'Show Camera Orbit Arcs'}
+          className={`p-2 rounded-xl transition ${
+            showOrbitArcs ? 'text-primary-light bg-surface-elevated' : 'text-foreground-muted hover:text-white'
+          }`}
+        >
+          <Compass className="w-4 h-4" />
         </button>
 
         {/* Take Snapshot */}

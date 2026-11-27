@@ -39,6 +39,92 @@ export interface EvidenceItem {
   created_at: string;
 }
 
+export interface EvidenceQualityItem {
+  evidence_id: string;
+  filename: string;
+  resolution: number[];
+  sharpness_score: number;
+  exposure_score: number;
+  is_usable: boolean;
+  rejection_reasons: string[];
+}
+
+export interface EvidenceAnalysisFullResponse {
+  project_id: string;
+  total_files: number;
+  usable_files: number;
+  overall_readiness: 'READY' | 'MARGINAL' | 'UNREADY';
+  overall_readiness_score: number;
+  average_sharpness: number;
+  average_exposure: number;
+  lighting_consistency_score: number;
+  duplicate_groups_count: number;
+  capture_guidance: string[];
+  items: EvidenceQualityItem[];
+  coverage_percent: number;
+  overlap_score: number;
+  missing_views: string[];
+  difficult_material_warnings: string[];
+  scale_calibration_guidance: string[];
+}
+
+export interface CoverageSector {
+  name: string;
+  angle_min_deg: number;
+  angle_max_deg: number;
+  count: number;
+  status: 'ADEQUATE' | 'SPARSE' | 'MISSING';
+}
+
+export interface CoverageReportResponse {
+  project_id: string;
+  total_files: number;
+  usable_files: number;
+  coverage_percent: number;
+  elevation_rings: Record<string, { count: number; status: string }>;
+  azimuth_sectors: CoverageSector[];
+  detected_gaps: string[];
+  recommended_next_views: string[];
+}
+
+export interface CaptureGuidanceResponse {
+  profile: 'quick' | 'accurate' | 'professional';
+  profile_label: string;
+  target_object_label: string;
+  detected_category: string;
+  min_photos: number;
+  max_photos: number;
+  elevation_rings: number;
+  material_advice: string[];
+  lighting_instructions: string[];
+  scale_calibration_instructions: string[];
+  difficult_material_warnings: string[];
+  sequential_steps: string[];
+}
+
+export interface ObjectRecognitionResponse {
+  evidence_id: string;
+  detections: Array<{
+    label: string;
+    confidence: number;
+    bbox: number[];
+    attributes?: Record<string, any>;
+  }>;
+  primary_target?: {
+    label: string;
+    confidence: number;
+    bbox: number[];
+    attributes?: Record<string, any>;
+  };
+  components: Array<{
+    name: string;
+    confidence: number;
+    bbox: number[];
+  }>;
+  dominant_colors: string[];
+  estimated_materials: Record<string, number>;
+}
+
 export interface ReconstructionJob {
   id: string;
   project_id: string;
@@ -234,12 +320,46 @@ class ApiClient {
     );
   }
 
-  async recognizeObject(projectId: string, evidenceId: string): Promise<{
-    primary_label: string;
-    confidence: number;
-    bounding_box?: number[];
-  }> {
-    return this.request<{ primary_label: string; confidence: number; bounding_box?: number[] }>(
+  async analyzeEvidenceFull(projectId: string): Promise<EvidenceAnalysisFullResponse> {
+    return this.request<EvidenceAnalysisFullResponse>(
+      `/api/v1/projects/${projectId}/evidence/analyze`,
+      { method: 'POST' }
+    );
+  }
+
+  async getCoverageReport(projectId: string): Promise<CoverageReportResponse> {
+    return this.request<CoverageReportResponse>(
+      `/api/v1/projects/${projectId}/evidence/coverage`
+    );
+  }
+
+  async getCaptureGuidance(
+    projectId: string,
+    profile = 'accurate',
+    category = 'tools',
+    inputType = 'photos'
+  ): Promise<CaptureGuidanceResponse> {
+    return this.request<CaptureGuidanceResponse>(
+      `/api/v1/projects/${projectId}/evidence/guidance?profile=${profile}&category=${category}&input_type=${inputType}`
+    );
+  }
+
+  async updateTargetObject(
+    projectId: string,
+    evidenceId: string,
+    data: { label: string; category?: string; bbox?: number[]; notes?: string }
+  ): Promise<ObjectRecognitionResponse> {
+    return this.request<ObjectRecognitionResponse>(
+      `/api/v1/projects/${projectId}/evidence/${evidenceId}/target`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }
+    );
+  }
+
+  async recognizeObject(projectId: string, evidenceId: string): Promise<ObjectRecognitionResponse> {
+    return this.request<ObjectRecognitionResponse>(
       `/api/v1/projects/${projectId}/evidence/${evidenceId}/recognize`,
       { method: 'POST' }
     );

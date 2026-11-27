@@ -76,5 +76,5 @@ Every development phase delivery must conclude with this standard 8-section repo
 
 ## 6. Current Implementation State & Next Phase
 
-- **Current Completed Implementation:** Phase 04 (*Frontend and Premium UI Design System: Three.js 3D Viewport with Provenance Heatmaps, Multimodal Evidence Dropzone, Real-Time Progress, Asset Inspection & Export*) with **207 passing automated backend tests**, **5 passing frontend tests**, and **zero production build warnings**.
-- **Next Approved Phase:** **Phase 05 — Intelligent Capture and Evidence Guidance (Real-Time Coverage Heatmaps, Blurriness/Parallax Assessment, Dynamic Camera Arc Guides, Live Capture Feedback)**.
+- **Current Completed Implementation:** Phase 05 (*Intelligent Capture and Evidence Guidance: Interactive Onboarding, Viewing Dome Coverage & Gaps, Blur/Exposure Analytics, Target Review/Correction, Camera Arc Trajectories, Playwright Tests*) with **210 passing automated backend tests**, **5 passing frontend unit tests**, **10 passing Playwright E2E tests**, and **zero production build warnings**.
+- **Next Approved Phase:** **Phase 06 — Live Camera Capture (WebRTC / Camera API, Real-Time Edge Processing, Live AR Guidance, Auto-Shutter Triggering)**.
