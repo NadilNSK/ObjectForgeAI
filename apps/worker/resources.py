@@ -11,11 +11,17 @@ import os
 import psutil
 from typing import Dict, Any, Optional
 
+try:
+    import pynvml
+    _PYNVML_AVAILABLE = True
+except ImportError:
+    _PYNVML_AVAILABLE = False
+
 
 def detect_cuda_device() -> Dict[str, Any]:
     """
-    Honest CUDA/GPU detection.
-    Verifies actual torch CUDA initialization rather than assuming availability.
+    Honest CUDA/GPU detection using direct NVML hardware telemetry and PyTorch checking.
+    Never fabricates metrics. If PyTorch CUDA is unavailable, explicitly reports NVML hardware state.
     """
     result: Dict[str, Any] = {
         "available": False,
@@ -24,9 +30,47 @@ def detect_cuda_device() -> Dict[str, Any]:
         "allocated_vram_mb": 0.0,
         "reserved_vram_mb": 0.0,
         "total_vram_mb": 0.0,
+        "free_vram_mb": 0.0,
+        "temperature_c": None,
         "cuda_version": None,
+        "is_low_vram": True,
+        "status": "CPU_ONLY",
     }
 
+    # 1. Hardware-level physical detection via NVML
+    if _PYNVML_AVAILABLE:
+        try:
+            pynvml.nvmlInit()
+            count = pynvml.nvmlDeviceGetCount()
+            if count > 0:
+                handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+                name = pynvml.nvmlDeviceGetName(handle)
+                if isinstance(name, bytes):
+                    name = name.decode("utf-8")
+
+                mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
+                total_mb = round(mem.total / (1024 * 1024), 2)
+                free_mb = round(mem.free / (1024 * 1024), 2)
+                used_mb = round(mem.used / (1024 * 1024), 2)
+
+                try:
+                    temp = pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU)
+                except Exception:
+                    temp = None
+
+                result.update({
+                    "device_name": name,
+                    "physical_device_count": count,
+                    "total_vram_mb": total_mb,
+                    "free_vram_mb": free_mb,
+                    "temperature_c": temp,
+                    "is_low_vram": total_mb <= 4096.0,
+                    "status": "HARDWARE_DETECTED_NVML_MONITORED",
+                })
+        except Exception:
+            pass
+
+    # 2. PyTorch CUDA Runtime verification (Honest Reporting)
     try:
         import torch
         if torch.cuda.is_available():
@@ -47,7 +91,13 @@ def detect_cuda_device() -> Dict[str, Any]:
                     "reserved_vram_mb": reserved_vram_mb,
                     "total_vram_mb": total_vram_mb,
                     "cuda_version": torch.version.cuda,
+                    "status": "CUDA_ACCELERATED",
                 })
+        else:
+            result["device_count"] = 0
+            result["allocated_vram_mb"] = 0.0
+            if result.get("device_name"):
+                result["status"] = "NATIVE_GPU_PRESENT_PYTORCH_CPU"
     except Exception as e:
         result["error"] = str(e)
 
@@ -56,11 +106,11 @@ def detect_cuda_device() -> Dict[str, Any]:
 
 def get_system_telemetry() -> Dict[str, Any]:
     """
-    Collects full system resource telemetry (CPU, RAM, Disk, GPU).
+    Collects full system resource telemetry (CPU, RAM, Disk, GPU, and Queue Concurrency).
     """
-    cpu_count = psutil.cpu_count(logical=True)
+    cpu_count = psutil.cpu_count(logical=True) or 1
     cpu_physical = psutil.cpu_count(logical=False) or cpu_count
-    cpu_percent = psutil.cpu_percent(interval=0.1)
+    cpu_percent = psutil.cpu_percent(interval=None)
 
     virtual_mem = psutil.virtual_memory()
     disk_usage = psutil.disk_usage(os.path.abspath(os.sep))
@@ -85,4 +135,13 @@ def get_system_telemetry() -> Dict[str, Any]:
             "percent_used": disk_usage.percent,
         },
         "gpu": gpu_telemetry,
+        "queues": {
+            "gpu_queue": {
+                "concurrency": 1 if gpu_telemetry.get("total_vram_mb", 0) > 0 else 0,
+                "safe_memory_limit_mb": min(3000.0, gpu_telemetry.get("free_vram_mb", 0)),
+            },
+            "cpu_queue": {
+                "concurrency": max(1, min(cpu_count - 2, 8)),
+            },
+        },
     }

@@ -723,6 +723,63 @@ class ApiClient {
     );
   }
 
+  async getHardwareTelemetry(): Promise<HardwareTelemetry> {
+    return this.request<HardwareTelemetry>('/api/v1/telemetry/hardware');
+  }
+
+  async disambiguateScene(projectId: string): Promise<MultiObjectDisambiguationReport> {
+    return this.request<MultiObjectDisambiguationReport>(
+      `/api/v1/projects/${projectId}/evidence/disambiguate`,
+      { method: 'POST' }
+    );
+  }
+
+  async getPhysicalTraits(projectId: string, evidenceId?: string): Promise<PhysicalTraitAuditReport> {
+    const url = `/api/v1/projects/${projectId}/evidence/physical-traits${
+      evidenceId ? `?evidence_id=${encodeURIComponent(evidenceId)}` : ''
+    }`;
+    return this.request<PhysicalTraitAuditReport>(url);
+  }
+
+  async submitMultiInstanceJobs(
+    projectId: string,
+    instances: DisambiguatedInstance[],
+    options?: { quality_profile?: string; engine_mode?: string; device_preference?: string }
+  ): Promise<ReconstructionJob[]> {
+    return this.request<ReconstructionJob[]>(
+      `/api/v1/projects/${projectId}/jobs/multi-instance`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          instances,
+          quality_profile: options?.quality_profile || 'balanced',
+          engine_mode: options?.engine_mode || 'single_image',
+          device_preference: options?.device_preference || 'auto',
+        }),
+      }
+    );
+  }
+
+  async getAssetCoverage(projectId: string, assetId: string): Promise<MissingSurfaceReport> {
+    return this.request<MissingSurfaceReport>(
+      `/api/v1/projects/${projectId}/assets/${assetId}/coverage`
+    );
+  }
+
+  async correctAssetMaterials(
+    projectId: string,
+    assetId: string,
+    request: MaterialCorrectionRequest
+  ): Promise<Record<string, any>> {
+    return this.request<Record<string, any>>(
+      `/api/v1/projects/${projectId}/assets/${assetId}/materials/correct`,
+      {
+        method: 'POST',
+        body: JSON.stringify(request),
+      }
+    );
+  }
+
   getExportDownloadUrl(projectId: string, assetId: string, exportId: string): string {
     const token = this.getToken();
     return `${API_BASE}/api/v1/projects/${projectId}/assets/${assetId}/exports/${exportId}/download${
@@ -761,6 +818,102 @@ export interface ExportPresetsResponse {
   supported_formats: string[];
   unit_scales: string[];
   coordinate_conventions: string[];
+}
+
+export interface HardwareTelemetry {
+  timestamp: string;
+  host_cpu: {
+    cpu_count_logical: number;
+    cpu_count_physical: number;
+    cpu_usage_pct: number;
+    ram_total_mb: number;
+    ram_available_mb: number;
+    ram_used_pct: number;
+  };
+  gpu: {
+    available: boolean;
+    device_name?: string;
+    device_count: number;
+    total_vram_mb: number;
+    free_vram_mb: number;
+    used_vram_mb: number;
+    vram_used_pct: number;
+    gpu_utilization_pct: number;
+    memory_utilization_pct: number;
+    temperature_c?: number;
+    power_watts?: number;
+    power_limit_watts?: number;
+    is_low_vram: boolean;
+    driver_version?: string;
+  };
+  system: {
+    device_recommendation: string;
+    low_vram_safeguard: boolean;
+    active_queues: string[];
+    concurrency_limits: Record<string, number>;
+  };
+}
+
+export interface DisambiguatedInstance {
+  instance_id: string;
+  label: string;
+  category?: string;
+  bounding_box_2d: [number, number, number, number];
+  confidence: number;
+  evidence_ids: string[];
+  cross_view_bboxes?: Record<string, [number, number, number, number]>;
+  spatial_isolation_score?: number;
+  is_primary_target?: boolean;
+}
+
+export interface MultiObjectDisambiguationReport {
+  id: string;
+  project_id: string;
+  total_instances_found: number;
+  instances: DisambiguatedInstance[];
+  scene_complexity: string;
+  cross_view_consistency_score: number;
+}
+
+export interface PhysicalTraitAuditReport {
+  id: string;
+  evidence_id?: string;
+  is_reflective: boolean;
+  reflectivity_score: number;
+  is_transparent: boolean;
+  transparency_score: number;
+  is_flexible_or_moving: boolean;
+  non_rigid_motion_score: number;
+  processing_strategy: string;
+  capture_warnings: string[];
+  recommended_interventions: string[];
+}
+
+export interface RecaptureRecommendationItem {
+  direction_label: string;
+  azimuth_degrees: number;
+  elevation_degrees: number;
+  recommended_shots: number;
+  actionable_tip: string;
+}
+
+export interface MissingSurfaceReport {
+  id: string;
+  asset_id: string;
+  total_surface_area_cm2: number;
+  observed_surface_area_cm2: number;
+  unobserved_surface_area_cm2: number;
+  unobserved_ratio: number;
+  occluded_regions_count: number;
+  recommendations: RecaptureRecommendationItem[];
+  selective_refinement_eligible: boolean;
+}
+
+export interface MaterialCorrectionRequest {
+  roughness_override?: number;
+  metallic_override?: number;
+  normal_strength_override?: number;
+  ao_strength_override?: number;
 }
 
 export const apiClient = new ApiClient();

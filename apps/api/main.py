@@ -23,6 +23,7 @@ from apps.api.routes import (
     jobs,
     assets,
     exports,
+    telemetry,
 )
 
 
@@ -72,6 +73,8 @@ app.include_router(reconstruction_config.router, prefix=settings.API_V1_PREFIX)
 app.include_router(jobs.router, prefix=settings.API_V1_PREFIX)
 app.include_router(assets.router, prefix=settings.API_V1_PREFIX)
 app.include_router(exports.router, prefix=settings.API_V1_PREFIX)
+app.include_router(telemetry.router, prefix=settings.API_V1_PREFIX)
+app.include_router(telemetry.router)  # Also expose /metrics directly at root
 
 
 @app.get("/")

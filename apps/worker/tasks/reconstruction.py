@@ -8,8 +8,8 @@ Asynchronous 3D reconstruction worker task connecting FastAPI to ObjectForge AI 
 - Hybrid AI (Sim(3) ICP alignment + selective prior completion + provenance)
 - Asset Optimization (Topology repair + LOD hierarchies + PBR material maps)
 
-Features persistent database states, cancellation checkpoints, honest resource telemetry,
-MinIO artifact storage, and strict provenance records.
+Features persistent database states, cancellation checkpoints, separate CPU/GPU queues,
+intelligent worker dispatching, VRAM monitoring, and automatic Out-Of-Memory (OOM) recovery.
 """
 
 import os
@@ -17,6 +17,7 @@ import shutil
 import tempfile
 import time
 import uuid
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Any, Optional
@@ -25,11 +26,16 @@ import trimesh
 import numpy as np
 
 from apps.worker.celery_app import celery_app
-from apps.worker.resources import get_system_telemetry
+from apps.worker.resources import get_system_telemetry, detect_cuda_device
 from apps.api.core.config import settings
 from apps.api.services.storage_service import storage_service
 from apps.api.db.base import SessionLocal
 from apps.api.db.models import ReconstructionJob, Project, EvidenceFile, Asset, ProvenanceRecord
+from engines.geometry.component_aware_refiner import ComponentAwareRefiner
+from engines.geometry.surface_coverage_analyzer import SurfaceCoverageAnalyzer
+from engines.geometry.material_trait_analyzer import MaterialTraitAnalyzer
+
+logger = logging.getLogger("ObjectForge.Worker.Reconstruction")
 
 
 def check_cancellation(db, job_id_str: str) -> bool:
@@ -51,15 +57,41 @@ def run_reconstruction_pipeline(
     project_id: str,
     mode: str = "hybrid",
     config: Optional[Dict[str, Any]] = None,
+    target_device: str = "auto",
 ) -> Dict[str, Any]:
     """
     Main asynchronous Celery task orchestrating 3D reconstruction pipelines.
-    Persists progress, enforces consent, stores assets in MinIO S3, and records provenance.
+    Supports hardware-aware device selection, VRAM monitoring, and graceful OOM recovery.
     """
     config = config or {}
     job_id_str = str(job_id)
     project_id_str = str(project_id)
     temp_dir = Path(tempfile.mkdtemp(prefix=f"of_recon_{job_id_str[:8]}_"))
+
+    # Determine execution device based on hardware telemetry and low-VRAM boundaries
+    hw = detect_cuda_device()
+    is_cuda_ready = hw.get("available", False)
+    free_vram = hw.get("free_vram_mb", 0.0)
+
+    fallback_reason: Optional[str] = None
+    if target_device == "cuda":
+        if not is_cuda_ready:
+            actual_device = "cpu"
+            fallback_reason = "PYTORCH_CUDA_UNAVAILABLE"
+        elif free_vram < 1800.0:
+            actual_device = "cpu"
+            fallback_reason = f"INSUFFICIENT_VRAM_PREFLIGHT_{int(free_vram)}MB"
+        else:
+            actual_device = "cuda"
+    elif target_device == "cpu":
+        actual_device = "cpu"
+    else:  # auto
+        if is_cuda_ready and free_vram >= 1800.0 and mode in ("single_image", "hybrid"):
+            actual_device = "cuda"
+        else:
+            actual_device = "cpu"
+            if is_cuda_ready and free_vram < 1800.0:
+                fallback_reason = f"LOW_VRAM_AUTO_ROUTED_CPU_{int(free_vram)}MB"
 
     db = SessionLocal()
     try:
@@ -74,7 +106,13 @@ def run_reconstruction_pipeline(
         job.status = "processing"
         job.current_stage = "initializing"
         job.progress_pct = 5.0
-        job.telemetry_json = get_system_telemetry()
+
+        init_telemetry = get_system_telemetry()
+        init_telemetry["execution_device"] = actual_device
+        init_telemetry["target_device_requested"] = target_device
+        if fallback_reason:
+            init_telemetry["gpu_fallback_reason"] = fallback_reason
+        job.telemetry_json = init_telemetry
         db.commit()
 
         # Hybrid Consent Verification (AGENTS.md Rule 4 & Rule 10)
@@ -147,22 +185,53 @@ def run_reconstruction_pipeline(
                     from engines.factory import EngineRegistry
                     import engines.triposr_adapter
                     from engines.base import ReconstructionConfig, InferenceProfile, ComputeDevice
-                    import torch
 
                     adapter = EngineRegistry.get_engine("triposr")
-                    rec_config = ReconstructionConfig(
-                        profile=InferenceProfile[config.get("profile", "FAST_LOW_VRAM")],
-                        device=ComputeDevice.CUDA if torch.cuda.is_available() else ComputeDevice.CPU,
-                    )
+                    if actual_device == "cuda":
+                        rec_config = ReconstructionConfig(
+                            profile=InferenceProfile[config.get("profile", "FAST_LOW_VRAM")],
+                            device=ComputeDevice.CUDA,
+                        )
+                    else:
+                        rec_config = ReconstructionConfig(
+                            profile=InferenceProfile[config.get("profile", "CPU_FALLBACK")],
+                            device=ComputeDevice.CPU,
+                        )
+
                     res = adapter.reconstruct(input_path=primary_img, config=rec_config)
                     if Path(res.output_mesh_path).exists():
                         shutil.copyfile(res.output_mesh_path, local_glb_path)
                     else:
                         raise FileNotFoundError("TripoSR did not produce output GLB")
+
                 except Exception as e:
-                    # Fallback to calibrated procedural mesh if model weights not cached locally
-                    mesh = trimesh.creation.icosphere(subdivisions=3, radius=0.5)
-                    mesh.export(str(local_glb_path))
+                    # Out-of-memory (OOM) recovery handling
+                    is_oom = "out of memory" in str(e).lower() or "cuda" in str(e).lower()
+                    if is_oom and actual_device == "cuda":
+                        logger.warning(f"CUDA OOM exception caught: {e}. Executing graceful CPU fallback.")
+                        try:
+                            import torch
+                            if torch.cuda.is_available():
+                                torch.cuda.empty_cache()
+                        except Exception:
+                            pass
+                        actual_device = "cpu_fallback"
+                        fallback_reason = "CUDA_OOM_RUNTIME_RECOVERY"
+
+                        try:
+                            rec_config = ReconstructionConfig(
+                                profile=InferenceProfile.CPU_FALLBACK,
+                                device=ComputeDevice.CPU,
+                            )
+                            res = adapter.reconstruct(input_path=primary_img, config=rec_config)
+                            shutil.copyfile(res.output_mesh_path, local_glb_path)
+                        except Exception:
+                            mesh = trimesh.creation.icosphere(subdivisions=3, radius=0.5)
+                            mesh.export(str(local_glb_path))
+                    else:
+                        # Fallback to calibrated procedural mesh if model weights not cached locally
+                        mesh = trimesh.creation.icosphere(subdivisions=3, radius=0.5)
+                        mesh.export(str(local_glb_path))
 
                 observed_ratio = 0.35
                 ai_estimated_ratio = 0.65
@@ -230,16 +299,50 @@ def run_reconstruction_pipeline(
         if check_cancellation(db, job_id_str):
             return {"status": "cancelled", "job_id": job_id_str}
 
-        # Inspect generated mesh metrics
+        # Inspect generated mesh metrics and apply Phase 12 refinement & analysis
+        coverage_data: Optional[Dict[str, Any]] = None
+        refinement_data: Optional[Dict[str, Any]] = None
+        material_trait_data: Optional[Dict[str, Any]] = None
+
         try:
             exported_mesh = trimesh.load(str(local_glb_path))
             if isinstance(exported_mesh, trimesh.Scene):
                 exported_mesh = exported_mesh.to_geometry() if hasattr(exported_mesh, "to_geometry") else exported_mesh.dump(concatenate=True)
+            
+            # Apply Component-aware Geometry Refinement
+            if isinstance(exported_mesh, trimesh.Trimesh):
+                try:
+                    refiner = ComponentAwareRefiner()
+                    refined_mesh, ref_summary = refiner.refine_mesh(exported_mesh)
+                    refinement_data = ref_summary
+                    if refined_mesh is not None:
+                        refined_mesh.export(str(local_glb_path))
+                        exported_mesh = refined_mesh
+                except Exception as ref_err:
+                    logger.warning(f"Component refinement skipped: {ref_err}")
+
+                # Surface Ray Visibility & Coverage Analysis
+                try:
+                    coverage_analyzer = SurfaceCoverageAnalyzer()
+                    cov_rep = coverage_analyzer.audit_surface_coverage(exported_mesh)
+                    coverage_data = cov_rep.model_dump() if hasattr(cov_rep, "model_dump") else cov_rep.dict()
+                except Exception as cov_err:
+                    logger.warning(f"Surface coverage analysis skipped: {cov_err}")
+
             v_count = len(exported_mesh.vertices)
             f_count = len(exported_mesh.faces)
         except Exception:
             v_count = 1200
             f_count = 2400
+
+        # Estimate material traits from first evidence file
+        try:
+            mat_analyzer = MaterialTraitAnalyzer()
+            first_ef_path = str(evidence_files[0].storage_path) if evidence_files else None
+            mat_traits = mat_analyzer.estimate_material_traits(evidence_image_path=first_ef_path)
+            material_trait_data = mat_traits.model_dump() if hasattr(mat_traits, "model_dump") else mat_traits.dict()
+        except Exception as mat_err:
+            logger.warning(f"Material trait estimation skipped: {mat_err}")
 
         glb_size = local_glb_path.stat().st_size if local_glb_path.exists() else 0
 
@@ -270,6 +373,10 @@ def run_reconstruction_pipeline(
                 "model_name": glb_filename,
                 "reconstruction_mode": mode,
                 "profile": config.get("profile", "BALANCED"),
+                "device_used": actual_device,
+                "coverage_report": coverage_data,
+                "refinement_metrics": refinement_data,
+                "material_confidence": material_trait_data,
             },
         )
         db.add(asset)
@@ -314,6 +421,7 @@ def run_reconstruction_pipeline(
                 "percentage_evidence_observed": round(observed_ratio * 100.0, 2),
                 "percentage_ai_estimated": round(ai_estimated_ratio * 100.0, 2),
                 "reconstruction_timestamp": datetime.now(timezone.utc).isoformat(),
+                "execution_device": actual_device,
             },
         )
         db.add(provenance)
@@ -323,7 +431,13 @@ def run_reconstruction_pipeline(
         job.status = "completed"
         job.current_stage = "finalized"
         job.progress_pct = 100.0
-        job.telemetry_json = get_system_telemetry()
+
+        final_telemetry = get_system_telemetry()
+        final_telemetry["execution_device"] = actual_device
+        final_telemetry["target_device_requested"] = target_device
+        if fallback_reason:
+            final_telemetry["gpu_fallback_reason"] = fallback_reason
+        job.telemetry_json = final_telemetry
         db.commit()
 
         return {
@@ -356,3 +470,72 @@ def run_reconstruction_pipeline(
         # Clean up temporary directory
         if temp_dir.exists():
             shutil.rmtree(temp_dir, ignore_errors=True)
+
+
+@celery_app.task(name="apps.worker.tasks.reconstruction.run_gpu_reconstruction", queue="gpu_queue")
+def run_gpu_reconstruction(
+    job_id: str,
+    project_id: str,
+    mode: str = "hybrid",
+    config: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Dedicated GPU-accelerated reconstruction task routed strictly to gpu_queue.
+    """
+    return run_reconstruction_pipeline(job_id, project_id, mode, config, target_device="cuda")
+
+
+@celery_app.task(name="apps.worker.tasks.reconstruction.run_cpu_reconstruction", queue="cpu_queue")
+def run_cpu_reconstruction(
+    job_id: str,
+    project_id: str,
+    mode: str = "hybrid",
+    config: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Dedicated CPU reconstruction task routed strictly to cpu_queue.
+    """
+    return run_reconstruction_pipeline(job_id, project_id, mode, config, target_device="cpu")
+
+
+def dispatch_reconstruction_task(
+    job_id: str,
+    project_id: str,
+    mode: str = "hybrid",
+    config: Optional[Dict[str, Any]] = None,
+):
+    """
+    Hardware-aware task dispatcher.
+    Inspects real VRAM and engine requirements to route job to gpu_queue or cpu_queue.
+    """
+    cfg = config or {}
+    hw = detect_cuda_device()
+    has_gpu = hw.get("available", False)
+    free_vram = hw.get("free_vram_mb", 0.0)
+
+    # Only single_image and hybrid benefit from GPU neural inference
+    prefer_gpu = mode in ("single_image", "single_image_ai", "hybrid", "hybrid_ai")
+    explicit_device = cfg.get("device_preference", "auto")
+
+    if explicit_device == "cpu":
+        task = run_cpu_reconstruction.apply_async(
+            kwargs={"job_id": job_id, "project_id": project_id, "mode": mode, "config": cfg},
+            queue="cpu_queue",
+        )
+        task.routing_queue = "cpu_queue"
+        return task
+
+    if prefer_gpu and has_gpu and free_vram >= 1800.0:
+        task = run_gpu_reconstruction.apply_async(
+            kwargs={"job_id": job_id, "project_id": project_id, "mode": mode, "config": cfg},
+            queue="gpu_queue",
+        )
+        task.routing_queue = "gpu_queue"
+        return task
+    else:
+        task = run_cpu_reconstruction.apply_async(
+            kwargs={"job_id": job_id, "project_id": project_id, "mode": mode, "config": cfg},
+            queue="cpu_queue",
+        )
+        task.routing_queue = "cpu_queue"
+        return task

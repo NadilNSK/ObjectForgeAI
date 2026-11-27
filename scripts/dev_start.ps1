@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     ObjectForge AI Local Development Startup Script.
 .DESCRIPTION

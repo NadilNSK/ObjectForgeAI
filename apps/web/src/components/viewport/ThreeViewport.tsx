@@ -31,6 +31,7 @@ import {
   MapPin,
   Check,
   AlertCircle,
+  Sparkles,
 } from 'lucide-react';
 import {
   useWorkspaceStore,
@@ -42,6 +43,8 @@ import {
 import { apiClient } from '@/lib/api-client';
 import UvInspectorModal from './UvInspectorModal';
 import EvidenceComparisonSplit from './EvidenceComparisonSplit';
+import SurfaceCoverageInspector from './SurfaceCoverageInspector';
+import MaterialCorrectionDrawer from './MaterialCorrectionDrawer';
 
 interface ThreeViewportProps {
   modelUrl?: string | null;
@@ -119,6 +122,8 @@ export default function ThreeViewport({
   const [vertCount, setVertCount] = useState<number>(initialVertexCount);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showOrbitArcs, setShowOrbitArcs] = useState(true);
+  const [coverageInspectorOpen, setCoverageInspectorOpen] = useState(false);
+  const [materialDrawerOpen, setMaterialDrawerOpen] = useState(false);
   const [manualEditedPercent, setManualEditedPercent] = useState<number>(0.0);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
   const [cameraCoords, setCameraCoords] = useState<{ x: string; y: string; z: string }>({
@@ -1116,6 +1121,36 @@ export default function ThreeViewport({
           <MapPin className="w-4 h-4 text-secondary" />
           <span>UVs</span>
         </button>
+
+        {/* Surface Coverage & Recapture Guidance Toggle */}
+        <button
+          onClick={() => setCoverageInspectorOpen(!coverageInspectorOpen)}
+          title="Audit 3D Camera Ray Coverage & Directional Recapture"
+          className={`px-3 py-2 rounded-xl border border-border backdrop-blur-md transition flex items-center space-x-1.5 text-xs font-semibold ${
+            coverageInspectorOpen
+              ? 'bg-secondary/20 text-secondary border-secondary/50 shadow-glow-secondary'
+              : 'bg-surface/90 text-foreground-muted hover:text-white'
+          }`}
+          data-testid="toggle-coverage-btn"
+        >
+          <Compass className="w-4 h-4 text-secondary" />
+          <span>Coverage</span>
+        </button>
+
+        {/* Material Estimation & PBR Overrides Toggle */}
+        <button
+          onClick={() => setMaterialDrawerOpen(!materialDrawerOpen)}
+          title="Evidence-Based Material Traits & PBR Re-bake"
+          className={`px-3 py-2 rounded-xl border border-border backdrop-blur-md transition flex items-center space-x-1.5 text-xs font-semibold ${
+            materialDrawerOpen
+              ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-glow-primary'
+              : 'bg-surface/90 text-foreground-muted hover:text-white'
+          }`}
+          data-testid="toggle-materials-btn"
+        >
+          <Sparkles className="w-4 h-4 text-amber-400" />
+          <span>Materials</span>
+        </button>
       </div>
 
       {/* Calibrated 3D Measurement Readout (When Measure Tool Active) */}
@@ -1427,6 +1462,29 @@ export default function ThreeViewport({
         onClose={() => setEvidenceComparison(false)}
         modelName={modelName}
       />
+
+      {/* Surface Coverage Inspector Floating Overlay */}
+      {coverageInspectorOpen && activeProject && activeAsset && (
+        <div className="absolute top-20 right-4 z-30 w-96 max-h-[80vh] overflow-y-auto animate-fade-in shadow-2xl">
+          <SurfaceCoverageInspector
+            projectId={activeProject.id}
+            assetId={activeAsset.id}
+          />
+        </div>
+      )}
+
+      {/* Material Correction Drawer Floating Overlay */}
+      {materialDrawerOpen && activeProject && activeAsset && (
+        <div className="absolute top-20 right-4 z-30 w-96 max-h-[80vh] overflow-y-auto animate-fade-in shadow-2xl">
+          <MaterialCorrectionDrawer
+            projectId={activeProject.id}
+            assetId={activeAsset.id}
+            onMaterialsUpdated={() => {
+              // Update local state if needed
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

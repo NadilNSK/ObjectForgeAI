@@ -25,8 +25,9 @@ from apps.api.schemas.job import (
     JobEvent,
 )
 from apps.worker.celery_app import celery_app
-from apps.worker.tasks.reconstruction import run_reconstruction_pipeline
+from apps.worker.tasks.reconstruction import run_reconstruction_pipeline, dispatch_reconstruction_task
 from apps.worker.resources import get_system_telemetry
+from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/projects/{project_id}/jobs", tags=["Reconstruction Jobs"])
 
@@ -146,15 +147,20 @@ def submit_reconstruction_job(
     db.commit()
     db.refresh(job)
 
-    # Enqueue task in Celery
+    # Enqueue task in Celery via hardware-aware queue dispatcher
     try:
-        task = run_reconstruction_pipeline.delay(
+        task = dispatch_reconstruction_task(
             job_id=str(job.id),
             project_id=proj_id_str,
             mode=effective_mode,
             config=job_config,
         )
-        job.telemetry_json = {"celery_task_id": task.id}
+        target_queue = getattr(task, "routing_queue", getattr(task, "target_queue", "cpu_queue"))
+        job.telemetry_json = {
+            "celery_task_id": getattr(task, "id", str(task)),
+            "enqueued_queue": target_queue,
+            "device_preference": job_config.get("device_preference", "auto"),
+        }
         db.commit()
     except Exception as exc:
         job.telemetry_json = {"dispatch_note": f"Enqueued without live broker confirmation: {str(exc)}"}
@@ -254,13 +260,18 @@ def retry_reconstruction_job(
     db.refresh(new_job)
 
     try:
-        task = run_reconstruction_pipeline.delay(
+        task = dispatch_reconstruction_task(
             job_id=str(new_job.id),
             project_id=proj_id_str,
             mode=new_job.mode,
             config=config,
         )
-        new_job.telemetry_json = {"celery_task_id": task.id}
+        target_queue = getattr(task, "routing_queue", getattr(task, "target_queue", "cpu_queue"))
+        new_job.telemetry_json = {
+            "celery_task_id": getattr(task, "id", str(task)),
+            "enqueued_queue": target_queue,
+            "device_preference": config.get("device_preference", "auto"),
+        }
         db.commit()
     except Exception as exc:
         new_job.telemetry_json = {"dispatch_note": f"Retry enqueued: {str(exc)}"}
@@ -402,3 +413,85 @@ async def stream_job_progress(
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "Connection": "keep-alive"},
     )
+
+
+class MultiInstanceJobSubmitRequest(BaseModel):
+    """Batch submission for separated multi-object instances (Phase 12 Task 1)."""
+    instances: List[Dict[str, Any]] = Field(default_factory=list, description="List of separated instances from disambiguation.")
+    engine_mode: Optional[str] = Field(default="single_image", description="Reconstruction mode per instance.")
+    quality_profile: Optional[str] = Field(default="balanced", description="Target quality profile.")
+    consent_approximate_completion: bool = Field(default=False, description="Consent for hybrid mode.")
+    device_preference: Optional[str] = Field(default="auto", description="'auto', 'cuda', 'cpu'.")
+
+
+@router.post("/multi-instance", response_model=List[JobStatusResponse], status_code=status.HTTP_202_ACCEPTED)
+def submit_multi_instance_reconstruction_jobs(
+    project_id: Union[str, UUID],
+    request: MultiInstanceJobSubmitRequest,
+    project: Project = Depends(verify_project_access),
+    db: Session = Depends(get_db),
+):
+    """
+    Dispatches separate, independent 3D reconstruction jobs for each isolated object instance
+    detected in a cluttered scene (Phase 12 Task 1). Prevents cross-object geometry bleeding.
+    """
+    proj_id_str = str(project_id)
+    if not request.instances:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No object instances provided for multi-instance dispatch.",
+        )
+
+    effective_mode = request.engine_mode or "single_image"
+    effective_profile = request.quality_profile or "balanced"
+    dispatched_jobs = []
+
+    for inst in request.instances:
+        inst_id = inst.get("instance_id") or inst.get("id") or str(uuid.uuid4())[:8]
+        inst_label = inst.get("label", "isolated_object")
+        inst_bbox = inst.get("bounding_box_2d", [0.0, 0.0, 1.0, 1.0])
+        inst_evidence = inst.get("evidence_ids", [])
+
+        job_config = {
+            "quality_profile": effective_profile,
+            "target_instance_id": inst_id,
+            "target_instance_label": inst_label,
+            "bounding_box_2d": inst_bbox,
+            "evidence_snapshot": inst_evidence,
+            "device_preference": request.device_preference or "auto",
+            "consent_approximate_completion": request.consent_approximate_completion,
+        }
+
+        job = ReconstructionJob(
+            project_id=proj_id_str,
+            status="pending",
+            mode=effective_mode,
+            progress_pct=0.0,
+            current_stage="queued",
+            config_json=job_config,
+        )
+        db.add(job)
+        db.commit()
+        db.refresh(job)
+
+        try:
+            task = dispatch_reconstruction_task(
+                job_id=str(job.id),
+                project_id=proj_id_str,
+                mode=effective_mode,
+                config=job_config,
+            )
+            target_queue = getattr(task, "routing_queue", getattr(task, "target_queue", "cpu_queue"))
+            job.telemetry_json = {
+                "celery_task_id": getattr(task, "id", str(task)),
+                "enqueued_queue": target_queue,
+                "target_instance": inst_id,
+            }
+            db.commit()
+        except Exception as exc:
+            job.telemetry_json = {"dispatch_note": f"Multi-instance enqueued: {str(exc)}"}
+            db.commit()
+
+        dispatched_jobs.append(job)
+
+    return dispatched_jobs

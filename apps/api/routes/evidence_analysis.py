@@ -18,6 +18,7 @@ import cv2
 from apps.api.db.base import get_db
 from apps.api.db.models import Project, EvidenceFile
 from apps.api.core.dependencies import verify_project_access
+from apps.api.core.config import settings
 from apps.api.services.storage_service import storage_service
 from apps.api.schemas.evidence_analysis import (
     EvidenceAnalysisRequest,
@@ -28,7 +29,10 @@ from apps.api.schemas.evidence_analysis import (
     CaptureGuidanceResponse,
 )
 from engines.evidence.guidance_engine import IntelligentGuidanceEngine
+from engines.vision.multi_object_disambiguator import MultiObjectDisambiguator
+from engines.geometry.material_trait_analyzer import MaterialTraitAnalyzer
 from packages.contracts.enums import CaptureQualityProfile, ObjectCategory, MaterialType
+from packages.contracts.models import MultiObjectDisambiguationReport, PhysicalTraitAuditReport
 
 router = APIRouter(prefix="/projects/{project_id}/evidence", tags=["Evidence Analysis"])
 
@@ -351,3 +355,114 @@ def get_capture_guidance(
         difficult_material_warnings=difficult_warnings,
         sequential_steps=steps,
     )
+
+
+@router.post("/disambiguate", response_model=MultiObjectDisambiguationReport)
+def disambiguate_scene_instances(
+    project_id: Union[str, UUID],
+    project: Project = Depends(verify_project_access),
+    db: Session = Depends(get_db),
+):
+    """
+    Detects multiple physical objects, isolates instance bounding boxes,
+    and associates instances across multi-view evidence frames (Phase 12 Task 1).
+    """
+    proj_id_str = str(project_id)
+    evidence_files = (
+        db.query(EvidenceFile)
+        .filter(EvidenceFile.project_id == proj_id_str)
+        .order_by(EvidenceFile.created_at.asc())
+        .all()
+    )
+    if not evidence_files:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No evidence files available in this project to disambiguate.",
+        )
+
+    disambiguator = MultiObjectDisambiguator()
+    frames_data = []
+
+    for ev in evidence_files[:12]:  # Sample up to first 12 views for cross-view association
+        obj_key = ev.storage_path.replace(f"s3://{settings.S3_BUCKET_EVIDENCE}/", "")
+        img_bytes = storage_service.download_file(settings.S3_BUCKET_EVIDENCE, obj_key)
+        if not img_bytes:
+            continue
+
+        nparr = np.frombuffer(img_bytes, np.uint8)
+        img_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+        if img_bgr is None:
+            continue
+
+        # Save temporary image for open-vocabulary detection
+        temp_path = Path(f"temp_disambiguate_{ev.id}.jpg")
+        try:
+            cv2.imwrite(str(temp_path), img_bgr)
+            instances = disambiguator.detect_scene_instances(temp_path)
+            frames_data.append({
+                "evidence_id": str(ev.id),
+                "image_path": temp_path,
+                "instances": instances,
+            })
+        finally:
+            if temp_path.exists():
+                temp_path.unlink()
+
+    report = disambiguator.associate_across_views(frames_data, project_id=proj_id_str)
+    return report
+
+
+@router.get("/physical-traits", response_model=PhysicalTraitAuditReport)
+def audit_evidence_physical_traits(
+    project_id: Union[str, UUID],
+    evidence_id: Optional[str] = Query(None, description="Specific evidence file to audit"),
+    project: Project = Depends(verify_project_access),
+    db: Session = Depends(get_db),
+):
+    """
+    Audits physical traits: reflective surfaces, transparent glass, and non-rigid motion (Phase 12 Task 4).
+    Returns actionable capture warnings and adaptive processing strategies.
+    """
+    proj_id_str = str(project_id)
+    query = db.query(EvidenceFile).filter(EvidenceFile.project_id == proj_id_str)
+    if evidence_id:
+        query = query.filter(EvidenceFile.id == evidence_id)
+
+    evidence_files = query.order_by(EvidenceFile.created_at.asc()).all()
+    if not evidence_files:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No evidence files found for physical trait audit.",
+        )
+
+    # Load up to 3 frames to assess motion and appearance
+    analyzer = MaterialTraitAnalyzer()
+    loaded_frames = []
+
+    for ev in evidence_files[:3]:
+        obj_key = ev.storage_path.replace(f"s3://{settings.S3_BUCKET_EVIDENCE}/", "")
+        img_bytes = storage_service.download_file(settings.S3_BUCKET_EVIDENCE, obj_key)
+        if img_bytes:
+            nparr = np.frombuffer(img_bytes, np.uint8)
+            img_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+            if img_bgr is not None:
+                loaded_frames.append(img_bgr)
+
+    if not loaded_frames:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to decode evidence frames for physical trait analysis.",
+        )
+
+    primary_frame = loaded_frames[0]
+    multiview_frames = loaded_frames if len(loaded_frames) >= 2 else None
+
+    report = analyzer.audit_physical_traits(
+        image_bgr=primary_frame,
+        mask=None,
+        multiview_frames=multiview_frames,
+    )
+    if evidence_id:
+        report.evidence_id = evidence_id
+
+    return report

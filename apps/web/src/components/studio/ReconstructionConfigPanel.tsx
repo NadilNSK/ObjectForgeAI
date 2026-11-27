@@ -18,8 +18,13 @@ import {
   RotateCw,
   Zap,
   Info,
+  Gauge,
+  Server,
+  Activity,
 } from 'lucide-react';
-import { apiClient, EvidenceItem, ReconstructionJob } from '@/lib/api-client';
+import { apiClient, EvidenceItem, ReconstructionJob, HardwareTelemetry } from '@/lib/api-client';
+import MultiObjectDisambiguationModal from './MultiObjectDisambiguationModal';
+import PhysicalTraitsBadge from './PhysicalTraitsBadge';
 
 interface ReconstructionConfigPanelProps {
   projectId: string;
@@ -52,6 +57,11 @@ export default function ReconstructionConfigPanel({
   // Hybrid Consent
   const [consentHybrid, setConsentHybrid] = useState(false);
 
+  // Device Preference & Telemetry
+  const [devicePreference, setDevicePreference] = useState<'auto' | 'cuda' | 'cpu'>('auto');
+  const [hardwareTelemetry, setHardwareTelemetry] = useState<HardwareTelemetry | null>(null);
+  const [showDisambiguateModal, setShowDisambiguateModal] = useState(false);
+
   // Hardware Telemetry & Estimates
   const [hardwareInfo, setHardwareInfo] = useState<{
     compute_device: string;
@@ -75,25 +85,39 @@ export default function ReconstructionConfigPanel({
   // Fetch Hardware Capabilities
   useEffect(() => {
     apiClient
-      .getProfiles()
-      .then((data: any) => {
+      .getHardwareTelemetry()
+      .then((telemetry) => {
+        setHardwareTelemetry(telemetry);
         setHardwareInfo({
-          compute_device: data.compute_device || 'cpu',
-          cuda_available: Boolean(data.cuda_available),
-          vram_mb: Number(data.vram_mb || 0),
-          cpu_cores: Number(data.cpu_cores || 4),
-          ram_gb: Number(data.ram_gb || 8),
+          compute_device: telemetry.gpu.available ? 'cuda' : 'cpu',
+          cuda_available: telemetry.gpu.available,
+          vram_mb: telemetry.gpu.total_vram_mb,
+          cpu_cores: telemetry.host_cpu.cpu_count_logical,
+          ram_gb: Math.round(telemetry.host_cpu.ram_total_mb / 1024),
         });
       })
       .catch(() => {
-        // Fallback safe telemetry
-        setHardwareInfo({
-          compute_device: 'cpu',
-          cuda_available: false,
-          vram_mb: 0,
-          cpu_cores: 4,
-          ram_gb: 8,
-        });
+        apiClient
+          .getProfiles()
+          .then((data: any) => {
+            setHardwareInfo({
+              compute_device: data.compute_device || 'cpu',
+              cuda_available: Boolean(data.cuda_available),
+              vram_mb: Number(data.vram_mb || 0),
+              cpu_cores: Number(data.cpu_cores || 4),
+              ram_gb: Number(data.ram_gb || 8),
+            });
+          })
+          .catch(() => {
+            // Fallback safe telemetry
+            setHardwareInfo({
+              compute_device: 'cpu',
+              cuda_available: false,
+              vram_mb: 0,
+              cpu_cores: 4,
+              ram_gb: 8,
+            });
+          });
       });
   }, []);
 
@@ -146,6 +170,7 @@ export default function ReconstructionConfigPanel({
       uv_resolution: uvResolution,
       pbr_estimation: pbrEstimation,
       target_category: targetCategory,
+      device_preference: devicePreference,
     };
 
     try {
@@ -173,30 +198,77 @@ export default function ReconstructionConfigPanel({
 
   return (
     <div className="space-y-5 text-xs text-foreground select-none" data-testid="reconstruction-config-panel">
-      {/* Hardware Telemetry Strip (NeuroFox style) */}
-      <div className="bg-surface-elevated/80 border border-border rounded-xl p-3 flex items-center justify-between">
-        <div className="flex items-center space-x-2">
-          <Cpu className="w-4 h-4 text-secondary" />
-          <div>
-            <span className="font-semibold text-foreground text-[11px] block">
-              {hardwareInfo?.cuda_available
-                ? `CUDA GPU (${Math.round(hardwareInfo.vram_mb / 1024)} GB VRAM)`
-                : 'CPU Compute Engine'}
-            </span>
-            <span className="text-[10px] text-foreground-muted">
-              {hardwareInfo?.cpu_cores} Cores • {hardwareInfo?.ram_gb} GB RAM
-            </span>
+      {/* Hardware Telemetry Strip (Phase 11 NVML & Celery Queue Observability) */}
+      <div className="bg-surface-elevated/80 border border-border rounded-xl p-3 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Cpu className="w-4 h-4 text-secondary" />
+            <div>
+              <span className="font-semibold text-foreground text-[11px] block">
+                {hardwareTelemetry?.gpu.device_name || (hardwareInfo?.cuda_available ? `NVIDIA CUDA GPU (${Math.round((hardwareInfo?.vram_mb || 0) / 1024)} GB)` : 'Multi-Core CPU Engine')}
+              </span>
+              <span className="text-[10px] text-foreground-muted font-mono">
+                {hardwareTelemetry ? (
+                  <>VRAM: {hardwareTelemetry.gpu.free_vram_mb.toFixed(0)}MB free / {hardwareTelemetry.gpu.total_vram_mb.toFixed(0)}MB • CPU: {hardwareTelemetry.host_cpu.cpu_count_logical} Cores • RAM: {(hardwareTelemetry.host_cpu.ram_total_mb / 1024).toFixed(0)}GB</>
+                ) : (
+                  <>{hardwareInfo?.cpu_cores} Cores • {hardwareInfo?.ram_gb} GB RAM</>
+                )}
+              </span>
+            </div>
           </div>
+          <span
+            className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${
+              hardwareTelemetry?.gpu.available || hardwareInfo?.cuda_available
+                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+            }`}
+          >
+            {hardwareTelemetry?.gpu.available || hardwareInfo?.cuda_available ? 'GPU READY' : 'CPU FALLBACK'}
+          </span>
         </div>
-        <span
-          className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${
-            hardwareInfo?.cuda_available
-              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-              : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-          }`}
-        >
-          {hardwareInfo?.cuda_available ? 'ACCELERATED' : 'CPU FALLBACK'}
-        </span>
+
+        {/* Worker Queue Status */}
+        <div className="flex items-center justify-between pt-1 border-t border-border/50 text-[10px] font-mono text-foreground-muted">
+          <span className="flex items-center space-x-1">
+            <Server className="w-3 h-3 text-secondary" />
+            <span>Queues: <span className="text-foreground">gpu_queue</span> (max 1) • <span className="text-foreground">cpu_queue</span> (max 16)</span>
+          </span>
+          {hardwareTelemetry?.gpu.temperature_c && (
+            <span className="text-secondary">{hardwareTelemetry.gpu.temperature_c}°C</span>
+          )}
+        </div>
+      </div>
+
+      {/* Device Preference Selector */}
+      <div className="space-y-1.5">
+        <div className="flex justify-between items-center text-[11px]">
+          <label className="font-semibold text-foreground-muted uppercase tracking-wider">
+            Execution Queue & Device
+          </label>
+          <span className="font-mono text-[10px] text-secondary uppercase">
+            {devicePreference === 'auto' ? 'Adaptive Routing' : devicePreference === 'cuda' ? 'GPU Queue (CUDA)' : 'CPU Queue (Safe)'}
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
+          {[
+            { id: 'auto', label: 'Auto (Recommended)' },
+            { id: 'cuda', label: 'GPU Queue' },
+            { id: 'cpu', label: 'CPU Queue' },
+          ].map((dev) => (
+            <button
+              key={dev.id}
+              type="button"
+              onClick={() => setDevicePreference(dev.id as any)}
+              className={`py-1.5 px-1 rounded-lg border text-center transition ${
+                devicePreference === dev.id
+                  ? 'bg-secondary/15 border-secondary text-secondary font-bold shadow-sm'
+                  : 'bg-surface border-border text-foreground-muted hover:text-foreground'
+              }`}
+            >
+              {dev.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Low VRAM Warning Banner (Constraint Rule 6) */}
@@ -212,6 +284,30 @@ export default function ReconstructionConfigPanel({
           </div>
         </div>
       )}
+
+      {/* Difficult Physical Traits Alert (Phase 12 Task 4) */}
+      <PhysicalTraitsBadge projectId={projectId} />
+
+      {/* Multi-Object Disambiguation Trigger (Phase 12 Task 1) */}
+      <div className="bg-surface-elevated/60 border border-border rounded-xl p-2.5 flex items-center justify-between">
+        <div>
+          <span className="font-semibold text-foreground text-[11px] block">
+            Cluttered Scene / Multi-Object Capture
+          </span>
+          <span className="text-[10px] text-foreground-muted">
+            Separate and reconstruct co-located items independently.
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowDisambiguateModal(true)}
+          className="px-2.5 py-1 bg-secondary/15 hover:bg-secondary/25 border border-secondary/30 text-secondary rounded-lg font-semibold text-[10px] flex items-center space-x-1 transition"
+          data-testid="open-disambiguation-btn"
+        >
+          <Layers className="w-3 h-3" />
+          <span>Isolate Instances</span>
+        </button>
+      </div>
 
       {/* Mode Selector (Project Alpha & Resfort Style) */}
       <div className="space-y-2">
@@ -557,6 +653,16 @@ export default function ReconstructionConfigPanel({
           </>
         )}
       </button>
+      <MultiObjectDisambiguationModal
+        projectId={projectId}
+        isOpen={showDisambiguateModal}
+        onClose={() => setShowDisambiguateModal(false)}
+        onJobsDispatched={(jobs) => {
+          if (jobs.length > 0 && onJobSubmitted) {
+            onJobSubmitted(jobs[0]);
+          }
+        }}
+      />
     </div>
   );
 }

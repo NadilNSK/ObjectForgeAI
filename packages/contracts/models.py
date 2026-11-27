@@ -1140,6 +1140,104 @@ class AccuracyBenchmarkReport(BaseContract):
     memory_peak_mb: float = Field(default=0.0, ge=0.0, description="Peak memory across all runs.")
 
 
+# =============================================================================
+# Phase 12 — Advanced Intelligent Features Contracts
+# =============================================================================
+
+class DisambiguatedInstance(BaseContract):
+    """Separated physical object instance detected across evidence frames."""
+    instance_id: str = Field(..., description="Unique instance identifier within project scene.")
+    label: str = Field(..., description="Identified object class name.")
+    category: ObjectCategory = Field(default=ObjectCategory.UNKNOWN, description="Semantic object classification.")
+    bounding_box_2d: Tuple[float, float, float, float] = Field(..., description="Primary reference normalized bbox (ymin, xmin, ymax, xmax).")
+    confidence: float = Field(..., ge=0.0, le=1.0, description="Detection confidence score.")
+    evidence_ids: List[str] = Field(default_factory=list, description="Evidence files containing this instance.")
+    cross_view_bboxes: Dict[str, Tuple[float, float, float, float]] = Field(default_factory=dict, description="Mapped bbox per evidence frame.")
+    mask_storage_path: Optional[str] = Field(default=None, description="Storage key for isolated foreground mask.")
+    spatial_isolation_score: float = Field(default=1.0, ge=0.0, le=1.0, description="Degree of spatial separation from neighboring clutter.")
+    is_primary_target: bool = Field(default=False, description="Whether designated as default reconstruction target.")
+
+
+class MultiObjectDisambiguationReport(BaseContract):
+    """Result of multi-object detection, instance separation, and cross-view tracking."""
+    id: str = Field(..., description="Unique disambiguation report UUID.")
+    project_id: str = Field(..., description="Parent project identifier.")
+    total_instances_found: int = Field(default=0, ge=0, description="Number of distinct physical instances separated.")
+    instances: List[DisambiguatedInstance] = Field(default_factory=list, description="Catalog of separated instances.")
+    scene_complexity: str = Field(default="simple", description="'isolated', 'moderate_clutter', 'severe_occlusion'.")
+    cross_view_consistency_score: float = Field(default=1.0, ge=0.0, le=1.0, description="Overall tracking stability across viewpoints.")
+
+
+class PhysicalTraitAuditReport(BaseContract):
+    """Detection of challenging physical traits (reflective, transparent, flexible, moving)."""
+    id: str = Field(..., description="Unique trait audit UUID.")
+    evidence_id: Optional[str] = Field(default=None, description="Specific evidence file audited (or None for project-level).")
+    is_reflective: bool = Field(default=False, description="Whether object exhibits strong specular/metallic reflection.")
+    reflectivity_score: float = Field(default=0.0, ge=0.0, le=1.0, description="Normalized specular reflection score.")
+    is_transparent: bool = Field(default=False, description="Whether object is transparent, translucent, or refractive.")
+    transparency_score: float = Field(default=0.0, ge=0.0, le=1.0, description="Normalized transparency score.")
+    is_flexible_or_moving: bool = Field(default=False, description="Whether object has moved or deformed across capture sequence.")
+    non_rigid_motion_score: float = Field(default=0.0, ge=0.0, le=1.0, description="Residual epipolar variance / deformation score.")
+    processing_strategy: str = Field(default="standard", description="Adaptive reconstruction strategy to deploy.")
+    capture_warnings: List[str] = Field(default_factory=list, description="Actionable warnings regarding difficult material traits.")
+    recommended_interventions: List[str] = Field(default_factory=list, description="User guidance to improve physical capture suitability.")
+
+
+class MaterialConfidenceSet(BaseContract):
+    """PBR material estimates with explicit evidence-based confidence and uncertainty intervals."""
+    roughness_mean: float = Field(default=0.5, ge=0.0, le=1.0, description="Estimated microfacet roughness.")
+    roughness_uncertainty: float = Field(default=0.1, ge=0.0, le=1.0, description="Uncertainty range (± delta).")
+    roughness_confidence: float = Field(default=0.8, ge=0.0, le=1.0, description="Estimation confidence score.")
+    metallic_mean: float = Field(default=0.0, ge=0.0, le=1.0, description="Estimated metalness.")
+    metallic_uncertainty: float = Field(default=0.1, ge=0.0, le=1.0, description="Uncertainty range (± delta).")
+    metallic_confidence: float = Field(default=0.8, ge=0.0, le=1.0, description="Estimation confidence score.")
+    specular_spike_ratio: float = Field(default=0.0, ge=0.0, le=1.0, description="Fraction of surface demonstrating directional specular spikes.")
+    is_user_corrected: bool = Field(default=False, description="Whether parameters were overridden by user correction.")
+    user_overrides: Dict[str, float] = Field(default_factory=dict, description="Active user-corrected material overrides.")
+
+
+class MaterialCorrectionRequest(BaseContract):
+    """User-supplied overrides for PBR material properties."""
+    roughness_override: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="User-specified roughness [0.0 - 1.0].")
+    metallic_override: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="User-specified metalness [0.0 - 1.0].")
+    normal_strength_override: Optional[float] = Field(default=None, ge=0.1, le=5.0, description="User-specified normal map relief strength.")
+    ao_strength_override: Optional[float] = Field(default=None, ge=0.0, le=2.0, description="User-specified ambient occlusion multiplier.")
+
+
+class RecaptureRecommendationItem(BaseContract):
+    """Specific directional camera recommendation to capture unobserved geometry."""
+    direction_label: str = Field(..., description="e.g. 'Underside / Base', 'Top Aperture', 'Obscured Handle Cavity'.")
+    azimuth_degrees: float = Field(..., description="Recommended horizontal viewing angle [0, 360).")
+    elevation_degrees: float = Field(..., description="Recommended vertical viewing angle [-90, +90].")
+    recommended_shots: int = Field(default=3, ge=1, description="Recommended number of supplementary photographs.")
+    actionable_tip: str = Field(..., description="Prescriptive instructions for physical camera placement.")
+
+
+class MissingSurfaceReport(BaseContract):
+    """Analysis of unobserved, occluded, or missing surface regions on reconstructed 3D mesh."""
+    id: str = Field(..., description="Unique coverage report UUID.")
+    asset_id: str = Field(..., description="Reconstructed 3D asset identifier.")
+    total_surface_area_cm2: float = Field(default=0.0, ge=0.0, description="Total mesh surface area in cm².")
+    observed_surface_area_cm2: float = Field(default=0.0, ge=0.0, description="Area visible to calibrated cameras.")
+    unobserved_surface_area_cm2: float = Field(default=0.0, ge=0.0, description="Area with zero or grazing camera visibility.")
+    unobserved_ratio: float = Field(default=0.0, ge=0.0, le=1.0, description="Fraction of unobserved surface geometry.")
+    occluded_regions_count: int = Field(default=0, ge=0, description="Number of distinct unobserved surface clusters.")
+    recommendations: List[RecaptureRecommendationItem] = Field(default_factory=list, description="Targeted recapture guidance.")
+    selective_refinement_eligible: bool = Field(default=True, description="Whether mesh can be refined selectively without full re-run.")
+
+
+class HarmonizedHybridReport(BaseContract):
+    """Validation report for hybrid alignment, surface visibility, and per-facet provenance."""
+    sim3_alignment_scale: float = Field(default=1.0, gt=0.0, description="Sim(3) spatial scale factor.")
+    alignment_residual_rmse: float = Field(default=0.0, ge=0.0, description="Root-mean-square alignment residual.")
+    alignment_validated: bool = Field(default=True, description="Whether alignment error is within safe geometric bounds.")
+    observed_facets_pct: float = Field(default=0.0, ge=0.0, le=100.0, description="Percentage of facets directly supported by multi-view rays.")
+    interpolated_facets_pct: float = Field(default=0.0, ge=0.0, le=100.0, description="Percentage of facets locally interpolated between observed tracks.")
+    ai_completed_facets_pct: float = Field(default=0.0, ge=0.0, le=100.0, description="Percentage of facets generated by neural prior completion.")
+    mean_geometric_uncertainty: float = Field(default=0.0, ge=0.0, le=1.0, description="Average surface uncertainty score.")
+
+
+
 
 
 

@@ -167,6 +167,21 @@ export default function JobProgressCard({ job, projectId, onRefreshNeeded }: Job
               <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-surface-elevated border border-border text-primary-light">
                 {currentJob.quality_profile || 'BALANCED'}
               </span>
+              {currentJob.telemetry_json?.execution_device === 'cuda' && (
+                <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold">
+                  CUDA GPU
+                </span>
+              )}
+              {currentJob.telemetry_json?.gpu_fallback_reason && (
+                <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold" title={currentJob.telemetry_json.gpu_fallback_reason}>
+                  CPU FALLBACK
+                </span>
+              )}
+              {currentJob.telemetry_json?.enqueued_queue && (
+                <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-surface-elevated border border-border text-secondary">
+                  {currentJob.telemetry_json.enqueued_queue}
+                </span>
+              )}
             </div>
             <p className="text-[11px] text-foreground-muted mt-0.5">
               Initiated: {formatDate(currentJob.created_at)}
@@ -329,6 +344,24 @@ export default function JobProgressCard({ job, projectId, onRefreshNeeded }: Job
             <span>Job ID:</span>
             <span className="text-foreground">{currentJob.id}</span>
           </div>
+          {currentJob.telemetry_json?.enqueued_queue && (
+            <div className="flex justify-between text-foreground-muted">
+              <span>Celery Queue:</span>
+              <span className="text-secondary">{currentJob.telemetry_json.enqueued_queue}</span>
+            </div>
+          )}
+          {currentJob.telemetry_json?.execution_device && (
+            <div className="flex justify-between text-foreground-muted">
+              <span>Execution Device:</span>
+              <span className="text-foreground">{currentJob.telemetry_json.execution_device.toUpperCase()}</span>
+            </div>
+          )}
+          {currentJob.telemetry_json?.gpu_fallback_reason && (
+            <div className="flex justify-between text-foreground-muted">
+              <span>GPU Fallback Reason:</span>
+              <span className="text-amber-400">{currentJob.telemetry_json.gpu_fallback_reason}</span>
+            </div>
+          )}
           {currentJob.telemetry_json?.celery_task_id && (
             <div className="flex justify-between text-foreground-muted">
               <span>Celery Task:</span>

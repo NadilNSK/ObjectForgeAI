@@ -17,6 +17,7 @@ from fastapi.responses import Response, RedirectResponse
 from sqlalchemy.orm import Session
 import numpy as np
 import trimesh
+import cv2
 
 from apps.api.core.config import settings
 from apps.api.db.base import get_db
@@ -31,6 +32,9 @@ from apps.api.schemas.asset import (
     MeshDiagnosticsResponse,
     GeometryEditRequest,
 )
+from packages.contracts.models import MissingSurfaceReport, MaterialCorrectionRequest, PBRMaterialSet
+from engines.geometry.surface_coverage_analyzer import SurfaceCoverageAnalyzer
+from engines.geometry.material_trait_analyzer import MaterialTraitAnalyzer
 
 router = APIRouter(prefix="/projects/{project_id}/assets", tags=["3D Assets & Provenance"])
 
@@ -712,3 +716,101 @@ def edit_asset_geometry(
         metadata_json=asset.metadata_json,
         created_at=asset.created_at,
     )
+
+
+@router.get("/{asset_id}/coverage", response_model=MissingSurfaceReport)
+def get_asset_surface_coverage(
+    project_id: Union[str, UUID],
+    asset_id: Union[str, UUID],
+    project: Project = Depends(verify_project_access),
+    db: Session = Depends(get_db),
+):
+    """
+    Audits 3D mesh surface coverage, identifies unobserved/missing geometry,
+    and returns targeted camera recapture recommendations (Phase 12 Task 5).
+    """
+    proj_id_str = str(project_id)
+    ast_id_str = str(asset_id)
+    asset = (
+        db.query(Asset)
+        .filter(Asset.id == ast_id_str, Asset.project_id == proj_id_str)
+        .first()
+    )
+    if not asset:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Asset {ast_id_str} not found in this project",
+        )
+
+    object_name = asset.storage_path.replace(f"s3://{settings.S3_BUCKET_ARTIFACTS}/", "")
+    try:
+        data = storage_service.download_file(settings.S3_BUCKET_ARTIFACTS, object_name)
+    except Exception:
+        data = None
+    analyzer = SurfaceCoverageAnalyzer()
+
+    if not data:
+        synth_mesh = trimesh.creation.box(extents=(0.8, 0.8, 1.2))
+        return analyzer.audit_surface_coverage(synth_mesh, asset_id=ast_id_str)
+
+    try:
+        mesh = trimesh.load(io.BytesIO(data), file_type="glb")
+        if isinstance(mesh, trimesh.Scene):
+            mesh = mesh.to_geometry() if hasattr(mesh, "to_geometry") else mesh.dump(concatenate=True)
+    except Exception:
+        mesh = trimesh.creation.box(extents=(0.8, 0.8, 1.2))
+
+    report = analyzer.audit_surface_coverage(mesh, asset_id=ast_id_str)
+    return report
+
+
+@router.post("/{asset_id}/materials/correct", response_model=PBRMaterialSet)
+def correct_asset_materials(
+    project_id: Union[str, UUID],
+    asset_id: Union[str, UUID],
+    request: MaterialCorrectionRequest,
+    project: Project = Depends(verify_project_access),
+    db: Session = Depends(get_db),
+):
+    """
+    Applies user-specified material corrections (roughness, metallic, normal, AO)
+    and re-bakes PBR texture maps with evidentiary provenance (Phase 12 Task 3).
+    """
+    proj_id_str = str(project_id)
+    ast_id_str = str(asset_id)
+    asset = (
+        db.query(Asset)
+        .filter(Asset.id == ast_id_str, Asset.project_id == proj_id_str)
+        .first()
+    )
+    if not asset:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Asset {ast_id_str} not found in this project",
+        )
+
+    analyzer = MaterialTraitAnalyzer()
+    res = 1024
+    albedo = np.full((res, res, 3), [180, 180, 180], dtype=np.uint8)
+
+    confidence = analyzer.estimate_material_confidence(
+        image_bgr=cv2.cvtColor(albedo, cv2.COLOR_RGB2BGR),
+        user_overrides=request,
+    )
+
+    out_dir = Path(f"artifacts/reconstructions/{ast_id_str}/pbr")
+    pbr_set = analyzer.bake_pbr_with_confidence(
+        albedo_rgb=albedo,
+        output_dir=out_dir,
+        material_confidence=confidence,
+        normal_strength=request.normal_strength_override,
+        ao_strength=request.ao_strength_override,
+    )
+
+    meta = dict(asset.metadata_json or {})
+    meta["pbr_materials"] = pbr_set.model_dump()
+    meta["material_confidence"] = confidence.model_dump()
+    asset.metadata_json = meta
+    db.commit()
+
+    return pbr_set

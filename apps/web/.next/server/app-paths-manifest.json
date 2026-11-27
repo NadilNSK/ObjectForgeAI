@@ -1,9 +1,9 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
-  "/login/page": "app/login/page.js",
   "/embed/[id]/page": "app/embed/[id]/page.js",
+  "/register/page": "app/register/page.js",
   "/jobs/page": "app/jobs/page.js",
-  "/projects/page": "app/projects/page.js",
+  "/login/page": "app/login/page.js",
   "/page": "app/page.js",
-  "/register/page": "app/register/page.js"
+  "/projects/page": "app/projects/page.js"
 }
