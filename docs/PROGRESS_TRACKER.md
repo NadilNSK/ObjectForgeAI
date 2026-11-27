@@ -468,3 +468,86 @@
 
 
 
+
+---
+
+# Phase 02 — Full-Stack Web Application Infrastructure
+
+| Task # | Task Description | Status | Evidence / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | Architecture, Port Mapping & Plan | **COMPLETED** | `docs/PHASE_02_PLAN.md`, host port isolation (`5433` PostgreSQL, `6380` Redis, `9010/9011` MinIO) preventing collision with external projects. |
+| **02** | Docker Compose Infrastructure Configuration | **COMPLETED** | `docker-compose.yml`, `.env.example`, `.env`, `Dockerfile.api`, `Dockerfile.worker` (PostgreSQL 16 Alpine, Redis 7 Alpine, MinIO S3). |
+| **03** | Centralized Pydantic v2 Environment Validation | **COMPLETED** | `apps/api/core/config.py` with typed Settings, CORS parsing, SQLite test fallback, and secure defaults. |
+| **04** | PostgreSQL Database Models & Alembic Migrations | **COMPLETED** | `apps/api/db/models.py` (`User`, `Project`, `EvidenceFile`, `ReconstructionJob`, `Asset`, `ProvenanceRecord`), `migrations/versions/22375b8eec5d_initial_schema.py`, verified with `alembic upgrade head`. |
+| **05** | Security & OWASP-Compliant Authentication | **COMPLETED** | `apps/api/core/security.py` (Argon2id hashing, PyJWT access & refresh tokens), `apps/api/services/auth_service.py` (registration, credential validation). |
+| **06** | Strict Per-User Project Isolation | **COMPLETED** | `apps/api/core/dependencies.py` (`verify_project_access` enforcing 403 Forbidden cross-user access barriers). |
+| **07** | MinIO S3 Storage Service & Local Fallback | **COMPLETED** | `apps/api/services/storage_service.py` (bucket provisioning, streaming upload/download, presigned URLs, SHA-256 checksums, transparent local fallback). |
+| **08** | Celery Worker, Tasks & Honest Device Profiling | **COMPLETED** | `apps/worker/celery_app.py`, `apps/worker/tasks/ping.py`, `apps/worker/tasks/reconstruction.py`, `apps/worker/resources.py` (AGENTS.md Rule 6 honest CPU/CUDA reporting). |
+| **09** | FastAPI Gateway & Comprehensive API Routes | **COMPLETED** | `apps/api/main.py`, `apps/api/routes/health.py` (`/api/health`), `routes/auth.py`, `routes/projects.py`, `routes/evidence.py`, `routes/jobs.py`. |
+| **10** | Next.js 15 / React 19 Frontend Foundation | **COMPLETED** | `apps/web/` (`package.json`, `tsconfig.json`, `tailwind.config.ts`), `src/lib/api.ts`, `src/components/SystemHealthWidget.tsx`, `src/components/viewport/ViewportPlaceholder.tsx`, `src/app/page.tsx`, `src/app/login/page.tsx`, `src/app/register/page.tsx`, verified with `npm run build`. |
+| **11** | Local Diagnostics & Developer Launcher | **COMPLETED** | `scripts/check_services.py` (verifies DB, Redis, MinIO, Hardware), `scripts/dev_start.ps1`. |
+| **12** | Automated Testing Suite (197 Tests, 0 Regressions)| **COMPLETED** | 14 new tests (`tests/unit/test_api_auth.py`, `test_api_projects.py`, `test_api_evidence_and_jobs.py`, `test_worker_and_storage.py`, `tests/integration/test_full_stack_smoke.py`). Suite passes 100%. |
+| **13** | Documentation & Handover Specifications | **COMPLETED** | `docs/PHASE_02_ACCEPTANCE_REPORT.md`, `docs/PHASE_03_HANDOVER.md`. |
+
+---
+
+## Phase 02 Completion Summary
+- **Total Phase 02 Tasks:** 13
+- **Completed Tasks:** 13
+- **Pass Rate:** 100%
+- **Automated Tests Passing:** **197 / 197 (100% pass rate)**.
+- **Frontend Build:** Next.js 15.5.29 production build certified (`npm run build` exit code 0).
+- **Next Stage:** Phase 03 — Backend APIs and Reconstruction Worker Integration.
+
+---
+
+# Phase 03 — Backend APIs and Reconstruction Worker Integration
+
+| Task # | Task Description | Status | Evidence / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | Evidence Quality Analysis & Capture Guidance API | **COMPLETED** | `apps/api/routes/evidence_analysis.py` (`POST /api/v1/projects/{id}/evidence/analyze`), measuring Laplacian sharpness, exposure, and multi-view readiness. |
+| **02** | Object Recognition & Component Decomposition API | **COMPLETED** | `apps/api/routes/vision.py` (`POST /api/v1/projects/{id}/evidence/{id}/recognize`), open-vocabulary detection, components, and dominant colors. |
+| **03** | Automated Foreground Segmentation API | **COMPLETED** | `apps/api/routes/segmentation.py` (`POST /api/v1/projects/{id}/evidence/{id}/segment`), binary mask generation, MinIO upload, and suitability evaluation. |
+| **04** | Reconstruction Capability Discovery & Estimation | **COMPLETED** | `apps/api/routes/reconstruction_config.py` (`GET /reconstruction/profiles`, `POST /projects/{id}/jobs/estimate`), honest device discovery and runtime/RAM estimation. |
+| **05** | Hybrid Mode Consent Gating & Protocol Enforcement | **COMPLETED** | Rejection of hybrid jobs without consent (400 Bad Request) complying with AGENTS.md Rule 4 & Rule 10. |
+| **06** | Persistent Job States, Cancellation & SSE Streaming | **COMPLETED** | `apps/api/routes/jobs.py` (`POST /{id}/cancel`, `GET /{id}/stream` Server-Sent Events). |
+| **07** | Celery Worker Reconstruction Engine Integration | **COMPLETED** | `apps/worker/tasks/reconstruction.py` routing single-image AI, photogrammetry, video, hybrid, and optimized asset pipelines. |
+| **08** | MinIO S3 3D Asset Packaging & Authorized Downloads | **COMPLETED** | `apps/api/routes/assets.py` (`GET /projects/{id}/assets`, `GET /{id}/download`, `GET /{id}/provenance`), streaming binary GLB with 403 isolation barrier. |
+| **09** | Strict Geometric Surface Provenance Attribution | **COMPLETED** | PostgreSQL `provenance_records` table tracking observed vs AI-estimated surface ratios per AGENTS.md Rule 4. |
+| **10** | End-to-End Integration Testing & Regression Pass | **COMPLETED** | 10 new unit and integration tests (`tests/unit/test_api_analysis_and_vision.py`, `test_api_reconstruction_config.py`, `test_job_cancellation_and_consent.py`, `test_api_assets_and_provenance.py`, `tests/integration/test_end_to_end_reconstruction_worker.py`). All 207 tests pass 100%. |
+| **11** | Documentation & Handover Specifications | **COMPLETED** | `docs/PHASE_03_ACCEPTANCE_REPORT.md`, `docs/PHASE_04_HANDOVER.md`. |
+
+---
+
+## Phase 03 Completion Summary
+- **Total Phase 03 Tasks:** 11
+- **Completed Tasks:** 11
+- **Pass Rate:** 100%
+- **Automated Tests Passing:** **207 / 207 (100% pass rate)**.
+- **Frontend Build Status:** Certified Next.js 15 production build (`npm run build` exit code 0).
+- **Next Stage:** Phase 04 — Frontend and UI Design System (Three.js 3D Viewport, Evidence Dropzones, Real-Time Progress, Asset Inspection).
+
+---
+
+# Phase 04 — Frontend and Premium UI Design System
+
+| Task # | Task Description | Status | Evidence / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | Design Tokens & Theme Configuration | **COMPLETED** | `tailwind.config.ts`, `globals.css` with exact brand palette (Background `#09090B`, Surface `#18181B`, Border `#27272A`, Primary `#7C3AED`, Secondary `#06B6D4`, Typography Inter and Space Grotesk). |
+| **02** | Typed API Client & Server State Layer | **COMPLETED** | `apps/web/src/lib/api-client.ts`, `apps/web/src/providers/QueryProvider.tsx`, typed integration for Auth, Projects, Evidence, Reconstruction, and Assets. |
+| **03** | Client State Stores (Auth & Workspace) | **COMPLETED** | `apps/web/src/stores/authStore.ts`, `apps/web/src/stores/workspaceStore.ts` managing active projects, assets, transforms, and shading modes. |
+| **04** | Interactive Three.js 3D Viewport | **COMPLETED** | `apps/web/src/components/viewport/ThreeViewport.tsx` with GLTFLoader, OrbitControls, auto-framing, studio lighting, camera presets, and 4 shading modes (Solid, Wireframe, Normals, Provenance Heatmap). |
+| **05** | Studio Shell, Left Panel & Right Inspector | **COMPLETED** | `apps/web/src/components/studio/LeftPanel.tsx`, `RightInspector.tsx`, `Navbar.tsx` (Reference 1, 2, 3 designs with evidence dropzone, estimation preview, transforms, and export). |
+| **06** | Studio, Projects, Queue & Auth Pages | **COMPLETED** | `apps/web/src/app/page.tsx` (Studio), `apps/web/src/app/projects/page.tsx` (Projects & Assets), `apps/web/src/app/jobs/page.tsx` (Queue & SSE Monitor), `apps/web/src/app/login/page.tsx`, `apps/web/src/app/register/page.tsx`. |
+| **07** | Automated Verification & Zero Regression | **COMPLETED** | `node --test apps/web/tests/frontend_suite.test.mjs` (5 passed), `npm run build` (certified 0 errors), `pytest -q` (207 passed, 0 failed). |
+| **08** | Acceptance Reporting & Handover | **COMPLETED** | `docs/PHASE_04_ACCEPTANCE_REPORT.md`, `docs/PHASE_05_HANDOVER.md`. |
+
+---
+
+## Phase 04 Completion Summary
+- **Total Phase 04 Tasks:** 8
+- **Completed Tasks:** 8
+- **Pass Rate:** 100%
+- **Automated Tests Passing:** **207 / 207 backend tests + 5 / 5 frontend tests**.
+- **Frontend Build Status:** Certified Next.js 15 production build (`npm run build` exit code 0).
+- **Next Stage:** Phase 05 — Intelligent Capture and Evidence Guidance.

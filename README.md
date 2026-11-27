@@ -190,7 +190,24 @@ Reconstruct any 2D image into an optimized 3D mesh with Blender validation and p
 python scripts/reconstruct.py --input datasets/custom/flashlight/"images (4).jpg" --output artifacts/phase01b/flashlight --profile FAST_LOW_VRAM --render-views --validate-blender
 ```
 
-Execute full automated test suite (183 tests):
+Execute full-stack web application development launcher:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/dev_start.ps1
+```
+
+Or run individual services:
+```bash
+# 1. FastAPI Gateway (Port 8000)
+uvicorn apps.api.main:app --reload --port 8000
+
+# 2. Celery Reconstruction Worker
+celery -A apps.worker.celery_app worker -l info
+
+# 3. Next.js 15 Web Application (Port 3000)
+cd apps/web && npm run dev
+```
+
+Execute full automated test suite (207 tests):
 ```bash
 python -m pytest
 ```

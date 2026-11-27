@@ -1,0 +1,154 @@
+services:
+  # ----------------------------------------------------------------------------
+  # PostgreSQL Database
+  # ----------------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: objectforge-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-objectforge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-objectforge_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-objectforge_db}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-objectforge} -d ${POSTGRES_DB:-objectforge_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ----------------------------------------------------------------------------
+  # Redis Broker & Cache
+  # ----------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: objectforge-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6380}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ----------------------------------------------------------------------------
+  # MinIO Object Storage (S3 API & Console)
+  # ----------------------------------------------------------------------------
+  minio:
+    image: elestio/minio:latest
+    container_name: objectforge-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
+    ports:
+      - "${S3_PORT:-9010}:9000"
+      - "${S3_CONSOLE_PORT:-9011}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ----------------------------------------------------------------------------
+  # FastAPI Application Gateway
+  # ----------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: objectforge-api
+    restart: unless-stopped
+    environment:
+      - ENVIRONMENT=development
+      - DEBUG=true
+      - DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-objectforge}:${POSTGRES_PASSWORD:-objectforge_secret}@db:5432/${POSTGRES_DB:-objectforge_db}
+      - REDIS_URL=redis://redis:6379/0
+      - S3_ENDPOINT=minio:9000
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY:-minioadmin}
+      - S3_SECRET_KEY=${S3_SECRET_KEY:-minioadmin}
+      - S3_USE_SSL=false
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - SECRET_KEY=${SECRET_KEY:-objectforge_dev_secret_key_minimum_32_characters_for_jwt_signing_2026}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./apps:/app/apps
+      - ./packages:/app/packages
+      - ./artifacts:/app/artifacts
+      - ./datasets:/app/datasets
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+
+  # ----------------------------------------------------------------------------
+  # Celery Reconstruction Worker (CPU / Optional GPU)
+  # ----------------------------------------------------------------------------
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: objectforge-worker
+    restart: unless-stopped
+    environment:
+      - ENVIRONMENT=development
+      - DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-objectforge}:${POSTGRES_PASSWORD:-objectforge_secret}@db:5432/${POSTGRES_DB:-objectforge_db}
+      - REDIS_URL=redis://redis:6379/0
+      - S3_ENDPOINT=minio:9000
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY:-minioadmin}
+      - S3_SECRET_KEY=${S3_SECRET_KEY:-minioadmin}
+      - S3_USE_SSL=false
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - WORKER_CONCURRENCY=2
+      - WORKER_DEVICE=cpu
+    volumes:
+      - ./apps:/app/apps
+      - ./engines:/app/engines
+      - ./packages:/app/packages
+      - ./artifacts:/app/artifacts
+      - ./datasets:/app/datasets
+      - ./models:/app/models
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+
+  # ----------------------------------------------------------------------------
+  # Next.js Frontend
+  # ----------------------------------------------------------------------------
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: objectforge-web
+    restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
