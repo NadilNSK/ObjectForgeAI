@@ -1,0 +1,33 @@
+{
+  "contract_version": "1.0.0",
+  "id": "dense_640bbf3b",
+  "status": "completed",
+  "dense_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\dense_geometry\\dense\\dense_point_cloud.ply",
+  "mesh_ply_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\dense_geometry\\mesh\\mesh.ply",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\dense_geometry\\mesh\\mesh.obj",
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\dense_geometry\\mesh\\mesh.glb",
+  "dense_points_count": 57,
+  "sparse_points_count": 83,
+  "registered_views_count": 4,
+  "total_input_views": 12,
+  "geometry_metrics": {
+    "contract_version": "1.0.0",
+    "vertex_count": 25,
+    "face_count": 46,
+    "is_watertight": true,
+    "is_manifold": true,
+    "volume": 804.8890832180494,
+    "surface_area": 504.020803738826,
+    "bounding_box_extents": [
+      11.823806285858154,
+      11.742265224456787,
+      16.280144214630127
+    ]
+  },
+  "meshing_method": "delaunay_alpha",
+  "engine_used": "stereo_sgbm_delaunay_alpha",
+  "device_used": "cpu",
+  "execution_duration_seconds": 10.88,
+  "memory_peak_mb": 5789.17,
+  "error_messages": []
+}

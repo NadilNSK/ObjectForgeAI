@@ -430,6 +430,38 @@
   - Incompatible Prior Rejection: Verified rejection of incompatible Chair prior on Flashlight target (`is_compatible: False`).
 - **Next Stage:** Phase 01G — Reconstruction Accuracy Benchmarking Against Ground-Truth CAD and LiDAR Geometry.
 
+---
+
+# Phase 01G — Reconstruction Accuracy Benchmarking Against Ground-Truth CAD and LiDAR Geometry
+
+| Task # | Task Description | Status | Evidence / Artifacts |
+| :---: | :--- | :---: | :--- |
+| **01** | Ground-Truth CAD References & Specs | **COMPLETED** | `scripts/generate_ground_truth_references.py`, `datasets/ground_truth/dice_cad_reference.glb` (16mm Mitutoyo Caliper D6), `flashlight_cad_reference.glb` (WFL2403 Blueprint), `chair_cad_reference.glb`, `ground_truth_manifest.json`. |
+| **02** | Evaluation Data Contracts & Schemas | **COMPLETED** | Registered `AccuracyMetricSet`, `PhotometricMetricSet`, `ReconstructionModeBenchmarkResult`, `AccuracyBenchmarkReport` in `packages/contracts/models.py`. Exported **63 JSON schemas**. |
+| **03** | 3D Accuracy Evaluation Engine | **COMPLETED** | `engines/evaluation/accuracy_evaluator.py`: Scale-invariant radial RMS alignment, rigid KD-tree ICP, symmetric Chamfer (observed vs AI-estimated), 95th% Hausdorff ($H_{95}$), Precision/Recall/$F_1$ ($\tau$), dimensional extents & diagonal error %. |
+| **04** | 2D Photometric & Silhouette Evaluator | **COMPLETED** | `engines/evaluation/photometric_evaluator.py`: Orthographic silhouette rasterization, binary mask IoU, PSNR (dB), SSIM, photographic texture coverage %. |
+| **05** | Master Benchmarking Suite CLI | **COMPLETED** | `scripts/benchmark_accuracy.py`: Executes multi-modal evaluations across all 5 modalities, evaluates failure modes, renders side-by-side comparison images, exports `summary.json`. |
+| **06** | Modality 1: Single-Image AI Benchmarking | **COMPLETED** | Real Dice vs 16mm CAD: Chamfer 3.03mm, $H_{95}$ 11.39mm, $F_1$@2% 0.1214, DiagErr 31.42%, Time 36.7s, Peak RAM 5.5GB, Blender verified. |
+| **07** | Modality 2: Multi-View Photogrammetry | **COMPLETED** | Real Dice vs 16mm CAD: Chamfer 3.66mm, $H_{95}$ 13.11mm, 100% photographic texture coverage (89.3% visibility), Time 50.4s, Blender verified. |
+| **08** | Modality 3: Video-to-3D Benchmarking | **COMPLETED** | Dice Video: Chamfer 1.77mm, $H_{95}$ 5.26mm, Time 15.7s. Flashlight Video: Chamfer 9.89mm, $H_{95}$ 25.24mm, Time 28.9s. Chair Video: DiagErr 0.39%, Time 23.0s. |
+| **09** | Modality 4: Hybrid AI Benchmarking | **COMPLETED** | Real Dice Hybrid: Chamfer 3.05mm, $H_{95}$ 11.28mm, Time 103.1s, Blender verified. |
+| **10** | Modality 5: Optimized Asset Benchmarking | **COMPLETED** | Real Dice Optimized: Chamfer **0.2543 mm**, $H_{95}$ **0.5019 mm**, $F_1$@2% **97.57%**, DiagErr **0.47%**. Flashlight Optimized: Chamfer **0.8456 mm**, $H_{95}$ **1.6805 mm**, $F_1$@2% **99.98%**, DiagErr **0.33%**. |
+| **11** | System Boundary & Negative Failure Testing | **COMPLETED** | Stationary video zero-parallax rejection (`ERR_ZERO_PARALLAX_STATIONARY`), motion blur rejection (`ERR_SEVERE_MOTION_BLUR`), incompatible generative prior safeguard (`ERR_INCOMPATIBLE_PRIOR_MISMATCH`). |
+| **12** | Visual Comparative Contact Sheets | **COMPLETED** | 8 high-resolution side-by-side renders in `artifacts/phase01g/benchmarks/renders/`. |
+| **13** | Automated Unit & Integration Test Suite | **COMPLETED** | 14 new tests added. Full project test suite: **183 / 183 passing automated tests (100% pass rate in 352.65s)**. |
+| **14** | Architectural Documentation & Phase 02 Handover | **COMPLETED** | `docs/PHASE_01G_PLAN.md`, `docs/RECONSTRUCTION_ACCURACY_BENCHMARK.md`, `docs/PHASE_01G_ACCEPTANCE_REPORT.md`, `docs/PHASE_02_HANDOVER.md`. |
+
+---
+
+## Phase 01G Completion Summary
+- **Total Phase 01G Tasks:** 14
+- **Completed Tasks:** 14
+- **Pass Rate:** 100%
+- **Automated Tests Passing:** **183 / 183 (100% pass rate in 352.65s)**.
+- **Contract Schemas:** 63 versioned Pydantic v2 schemas exported.
+- **Master Benchmark Record:** `artifacts/phase01g/benchmarks/summary.json` & `benchmarks/phase01g_accuracy_benchmark.json`.
+- **Next Stage:** Phase 02 — Full-Stack Web Application Infrastructure (FastAPI, Celery/Redis, PostgreSQL, React + Three.js).
+
 
 
 

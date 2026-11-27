@@ -127,7 +127,19 @@ ObjectForgeAI/
 - **Headless Blender 4.2 LTS Ingestion:** Generates verified native `.blend` files with Principled BSDF node networks and renders studio viewport previews.
 - **Automated Test Expansion:** **169 automated tests passing 100% in 348.85s** (`python -m pytest`).
 
-## 15. Quickstart & CLI Execution
+## 15. Phase 01G: Reconstruction Accuracy Benchmarking Against Ground-Truth CAD Geometry
+- **Calibrated Reference CAD Models:** Sealed ground-truth models with physical measurement tolerances: Calibrated 16.0 mm D6 Dice (Mitutoyo Caliper $\pm 0.02\text{mm}$), Tactical Flashlight (Manufacturer Technical Blueprint), and Scandinavian Modern Chair (Architectural Parametric CAD).
+- **Scale-Invariant 3D Metric Engine:** Rotation-invariant radial RMS scale alignment and rigid point-to-point ICP via `scipy.spatial.cKDTree` (100% CPU, pure NumPy/SciPy). Computes symmetric Chamfer distance (partitioning observed vs AI-estimated regions), 95th-percentile Hausdorff distance ($H_{95}$), Precision/Recall/$F_1$ across distance thresholds $\tau \in \{1\%, 2\%, 5\%\}$, and physical dimensional bounding errors ($\Delta X, \Delta Y, \Delta Z, \Delta\text{diag}\%$) invariant to 3D orientation.
+- **2D Photometric & Consistency Evaluator:** Orthographic silhouette rasterization with binary mask IoU, PSNR, SSIM, and photographic texture coverage %.
+- **Multi-Modal Comparative Benchmarking:** Fresh comparative executions across all 5 modalities (Single-Image AI, Multi-View Photogrammetry, Video-to-3D, Hybrid AI, and Optimized Production Assets) plus system boundary failure cases (stationary video zero-parallax, motion blur, and incompatible generative prior rejection).
+- **Automated Test Expansion:** **183 automated tests passing 100% in 352.65s** (`python -m pytest`).
+
+## 16. Quickstart & CLI Execution
+Execute Phase 01G multi-modal accuracy benchmarking against ground-truth CAD:
+```bash
+python scripts/benchmark_accuracy.py --sample-count 6000
+```
+
 Optimize any 3D reconstructed mesh (topology repair, multi-LOD, and PBR baking):
 ```bash
 python scripts/optimize_asset.py --input artifacts/phase01c6/benchmarks/TC01_real_dice/mesh/mesh.glb --output artifacts/phase01f/dice_optimized --lods --bake-pbr
@@ -178,7 +190,7 @@ Reconstruct any 2D image into an optimized 3D mesh with Blender validation and p
 python scripts/reconstruct.py --input datasets/custom/flashlight/"images (4).jpg" --output artifacts/phase01b/flashlight --profile FAST_LOW_VRAM --render-views --validate-blender
 ```
 
-Execute full automated test suite (169 tests):
+Execute full automated test suite (183 tests):
 ```bash
 python -m pytest
 ```

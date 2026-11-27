@@ -1,0 +1,319 @@
+{
+  "$defs": {
+    "AccuracyMetricSet": {
+      "description": "Rigorous 3D geometric accuracy metrics evaluated against verified ground-truth reference geometry (Phase 01G).",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "symmetric_chamfer_distance": {
+          "description": "Symmetric point-to-point Chamfer distance.",
+          "minimum": 0.0,
+          "title": "Symmetric Chamfer Distance",
+          "type": "number"
+        },
+        "hausdorff_distance_95": {
+          "description": "95th percentile two-sided Hausdorff distance.",
+          "minimum": 0.0,
+          "title": "Hausdorff Distance 95",
+          "type": "number"
+        },
+        "precision_tau": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Surface precision at distance thresholds (e.g. '1mm', '2mm', '5mm').",
+          "title": "Precision Tau",
+          "type": "object"
+        },
+        "recall_completeness_tau": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Surface recall/completeness at distance thresholds.",
+          "title": "Recall Completeness Tau",
+          "type": "object"
+        },
+        "f_score_tau": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Harmonic mean F-score at distance thresholds.",
+          "title": "F Score Tau",
+          "type": "object"
+        },
+        "dimensional_error_x": {
+          "default": 0.0,
+          "description": "Absolute bounding error along X axis (mm or metric units).",
+          "minimum": 0.0,
+          "title": "Dimensional Error X",
+          "type": "number"
+        },
+        "dimensional_error_y": {
+          "default": 0.0,
+          "description": "Absolute bounding error along Y axis.",
+          "minimum": 0.0,
+          "title": "Dimensional Error Y",
+          "type": "number"
+        },
+        "dimensional_error_z": {
+          "default": 0.0,
+          "description": "Absolute bounding error along Z axis.",
+          "minimum": 0.0,
+          "title": "Dimensional Error Z",
+          "type": "number"
+        },
+        "dimensional_error_diag_pct": {
+          "default": 0.0,
+          "description": "Percentage error on 3D bounding diagonal.",
+          "minimum": 0.0,
+          "title": "Dimensional Error Diag Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "symmetric_chamfer_distance",
+        "hausdorff_distance_95"
+      ],
+      "title": "AccuracyMetricSet",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    },
+    "PhotometricMetricSet": {
+      "description": "2D multi-view photometric similarity and silhouette consistency metrics.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "silhouette_iou": {
+          "default": 0.0,
+          "description": "Mean silhouette Intersection-over-Union against held-out masks.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Silhouette Iou",
+          "type": "number"
+        },
+        "psnr": {
+          "default": 0.0,
+          "description": "Peak Signal-to-Noise Ratio (dB) on held-out camera projections.",
+          "minimum": 0.0,
+          "title": "Psnr",
+          "type": "number"
+        },
+        "ssim": {
+          "default": 0.0,
+          "description": "Structural Similarity Index on held-out views.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Ssim",
+          "type": "number"
+        },
+        "texture_coverage_pct": {
+          "default": 0.0,
+          "description": "Photographic texture coverage percentage.",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Texture Coverage Pct",
+          "type": "number"
+        }
+      },
+      "title": "PhotometricMetricSet",
+      "type": "object",
+      "version": "1.0.0"
+    },
+    "ProcessingStatus": {
+      "enum": [
+        "pending",
+        "processing",
+        "completed",
+        "failed",
+        "cancelled",
+        "needs_review"
+      ],
+      "title": "ProcessingStatus",
+      "type": "string"
+    },
+    "ReconstructionModeBenchmarkResult": {
+      "description": "Comparative benchmarking record for a single reconstruction modality against ground truth.",
+      "properties": {
+        "contract_version": {
+          "$ref": "#/$defs/ContractVersion",
+          "default": "1.0.0",
+          "description": "Semantic version of this contract schema."
+        },
+        "mode": {
+          "description": "Reconstruction mode (e.g. 'single_image_ai', 'multiview_photogrammetry', 'video_to_3d', 'hybrid_ai', 'optimized_asset').",
+          "title": "Mode",
+          "type": "string"
+        },
+        "dataset_name": {
+          "description": "Evaluation dataset identifier.",
+          "title": "Dataset Name",
+          "type": "string"
+        },
+        "ground_truth_source": {
+          "description": "Origin of reference geometry (e.g. 'calibrated_dice_cad', 'wfl2403_blueprint_cad', 'lidar_scan').",
+          "title": "Ground Truth Source",
+          "type": "string"
+        },
+        "vertex_count": {
+          "description": "Final vertex count.",
+          "minimum": 0,
+          "title": "Vertex Count",
+          "type": "integer"
+        },
+        "face_count": {
+          "description": "Final face count.",
+          "minimum": 0,
+          "title": "Face Count",
+          "type": "integer"
+        },
+        "geometric_accuracy": {
+          "$ref": "#/$defs/AccuracyMetricSet",
+          "description": "Geometric accuracy metrics."
+        },
+        "photometric_fidelity": {
+          "$ref": "#/$defs/PhotometricMetricSet",
+          "description": "Photometric and silhouette consistency metrics."
+        },
+        "observed_chamfer": {
+          "default": 0.0,
+          "description": "Chamfer distance specifically over verified observed surface regions.",
+          "minimum": 0.0,
+          "title": "Observed Chamfer",
+          "type": "number"
+        },
+        "ai_estimated_chamfer": {
+          "default": 0.0,
+          "description": "Chamfer distance specifically over AI-estimated surface regions.",
+          "minimum": 0.0,
+          "title": "Ai Estimated Chamfer",
+          "type": "number"
+        },
+        "execution_time_seconds": {
+          "default": 0.0,
+          "description": "End-to-end execution wall time in seconds.",
+          "minimum": 0.0,
+          "title": "Execution Time Seconds",
+          "type": "number"
+        },
+        "peak_ram_mb": {
+          "default": 0.0,
+          "description": "Peak resident memory in MB.",
+          "minimum": 0.0,
+          "title": "Peak Ram Mb",
+          "type": "number"
+        },
+        "device_used": {
+          "default": "cpu",
+          "description": "Actual compute device utilized ('cpu' or 'cuda').",
+          "title": "Device Used",
+          "type": "string"
+        },
+        "blender_verified": {
+          "default": true,
+          "description": "Whether asset passed headless Blender 4.2 LTS ingestion.",
+          "title": "Blender Verified",
+          "type": "boolean"
+        },
+        "export_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to generated 3D asset file.",
+          "title": "Export Path"
+        }
+      },
+      "required": [
+        "mode",
+        "dataset_name",
+        "ground_truth_source",
+        "vertex_count",
+        "face_count",
+        "geometric_accuracy",
+        "photometric_fidelity"
+      ],
+      "title": "ReconstructionModeBenchmarkResult",
+      "type": "object",
+      "version": "1.0.0"
+    }
+  },
+  "description": "Consolidated master accuracy benchmark report comparing all reconstruction modes (Phase 01G).",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "id": {
+      "description": "Unique benchmark execution UUID.",
+      "title": "Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/ProcessingStatus",
+      "description": "Overall benchmark completion status."
+    },
+    "results": {
+      "description": "Per-mode benchmarking records.",
+      "items": {
+        "$ref": "#/$defs/ReconstructionModeBenchmarkResult"
+      },
+      "title": "Results",
+      "type": "array"
+    },
+    "failure_cases": {
+      "description": "Explicit documentation of failure modes and boundaries.",
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Failure Cases",
+      "type": "array"
+    },
+    "summary_tables": {
+      "additionalProperties": true,
+      "description": "Aggregated comparative accuracy statistics.",
+      "title": "Summary Tables",
+      "type": "object"
+    },
+    "execution_duration_seconds": {
+      "default": 0.0,
+      "description": "Total benchmarking duration in seconds.",
+      "minimum": 0.0,
+      "title": "Execution Duration Seconds",
+      "type": "number"
+    },
+    "memory_peak_mb": {
+      "default": 0.0,
+      "description": "Peak memory across all runs.",
+      "minimum": 0.0,
+      "title": "Memory Peak Mb",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "status"
+  ],
+  "title": "AccuracyBenchmarkReport",
+  "type": "object",
+  "version": "1.0.0"
+}

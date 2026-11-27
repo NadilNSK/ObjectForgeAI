@@ -1,101 +1,89 @@
 # ObjectForge AI — Phase 02 Engineering Handover
-
-**Project:** ObjectForge AI — Intelligent Multimodal 3D Object Reconstruction and Asset Generation Platform  
-**Document Type:** Phase Transition & Engineering Handover Specification  
-**Source Phase:** Phase 01 (Technical Feasibility & Baseline Reconstruction)  
-**Target Phase:** Phase 02 (Multi-View Reconstruction, Photogrammetry & Mesh Optimization)  
-**Author:** ObjectForge AI Architecture Team  
-**Date:** 2026-11-26  
+## Transition to Full-Stack Web Application Infrastructure & Cloud Architecture
 
 ---
 
-## 1. Phase 01 & 01B Accomplishments & Baseline State
+## 1. Project Milestone Overview
 
-ObjectForge AI Phase 01 and Phase 01B have established a production-grade foundation:
-1. **Engine Adapter Framework:** `BaseReconstructionEngine` interface and `EngineRegistry` factory fully operational in `engines/`.
-2. **Pretrained Neural Weights:** Official 1.67 GB `models/triposr/model.ckpt` downloaded, verified, and mapped with legacy-to-modern Transformers ViT state_dict compatibility.
-3. **Geometry Remediation:** Eliminated 40-face under-dense meshes and 17.5M-face over-dense explosions; all assets now consistently reconstruct within an optimized 10,000–20,000 polygon budget.
-4. **Post-Processing Mesh Optimizer:** `engines/mesh_optimizer.py` implements degenerate face removal, noise cluster filtering, and quadric decimation with vertex color retention.
-5. **Headless Blender Integration:** Portable Blender 4.2.0 (LTS) deployed in `tools/blender/`, providing automated headless GLB import, `.blend` native saving and integrity reopening, and viewport rendering.
-6. **Independent Quality Evaluation:** `scripts/evaluate_quality.py` computes silhouette IoU, precision, recall, and topology health, achieving 100% `EXCELLENT` ratings across all assets.
-7. **Custom Flashlight Reconstruction:** Reconstructed user-supplied studio photograph (`datasets/custom/flashlight/images (4).jpg`) into a watertight 15,340-face mesh with native `.blend` and 6 canonical perspective renders.
-8. **Automated Test Suite:** Expanded to 32 automated tests passing 100% in 8.17 s (`python -m pytest tests/ -v`).
+With the completion of **Phase 01G**, the foundational AI and 3D reconstruction algorithmic core of **ObjectForge AI** is verified, production-hardened, and benchmarked:
+- **Phase 01A–01B:** Baseline environment, TripoSR adapter, and Blender 4.2 LTS validation.
+- **Phase 01C.1–01C.3B:** Real object understanding, YOLO-World open-vocabulary detection, SAM2 / FastSAM segmentation, and adaptive foreground extraction.
+- **Phase 01C.4:** Intelligent evidence quality analysis and capture guidance.
+- **Phase 01C.5:** Multi-view camera pose estimation (COLMAP / PyCOLMAP SfM).
+- **Phase 01C.6:** Dense 3D reconstruction, multi-view stereo, and Poisson surface meshing.
+- **Phase 01C.7:** UV unwrapping, photographic texture projection, and PBR packaging.
+- **Phase 01D:** Video-to-3D keyframe selection and orbital reconstruction.
+- **Phase 01E:** Hybrid AI reconstruction combining photogrammetric evidence with generative priors.
+- **Phase 01F:** Topology repair, watertight manifold generation, multi-LOD generation, and PBR estimation.
+- **Phase 01G:** Rigorous geometric accuracy benchmarking against ground-truth CAD geometry.
 
----
-
-## 2. Status of Phase 01 External Dependencies
-
-### 2.1 Custom Flashlight Dataset — RESOLVED IN PHASE 01B
-- **Location:** `datasets/custom/flashlight/`
-- **Status:** **Resolved.** Evaluated 4 user-supplied images with `scripts/inspect_flashlight.py`. Reconstructed `images (4).jpg` into `artifacts/phase01b/flashlight/model.glb` (7,670 V, 15,340 F, watertight, Blender verified, EXCELLENT rating).
-
-### 2.2 Blender Headless Integration — RESOLVED IN PHASE 01B
-- **Location:** `tools/blender/blender-4.2.0-windows-x64/blender.exe`
-- **Status:** **Resolved.** Sourced standalone portable Blender 4.2.0 from Clarkson University mirror. Automated headless validation script `scripts/blender_validate.py` executes seamlessly on every reconstruction.
-
-### 2.3 PyTorch CUDA Acceleration Environment — PREPARED
-- **Status:** Hardware verified (NVIDIA RTX 3050 Laptop GPU, 4 GB VRAM, Driver 537.70). Python 3.12 GPU environment initialized (`.venv_gpu`). PyTorch CUDA wheel cached commands prepared for offline acceleration. Direct CPU execution remains verified as a robust fallback.
+**Automated Test Baseline:** **183 passing tests (100% pass rate in 352.65s)**.
+**Contract Schemas:** **63 versioned JSON schemas**.
 
 ---
 
-## 3. Phase 02 Architecture Roadmap
+## 2. Phase 02 Objectives & Scope
 
-Phase 02 shifts the platform from single-image baseline generation to **high-fidelity multi-view reconstruction, photogrammetry fusion, and automated mesh post-processing**:
+Phase 02 transitions ObjectForge AI from a Python CLI engine into a professional, distributed, full-stack web application:
 
-```
-                                  PHASE 02 ARCHITECTURE
-                                  
-      [ Single Image ]      [ Multi-View Photographs ]      [ Video Capture ]
-             │                          │                           │
-             ▼                          ▼                           ▼
-    ┌─────────────────┐       ┌───────────────────┐       ┌───────────────────┐
-    │  TripoSR Single │       │ COLMAP / Feature  │       │ Keyframe Extractor│
-    │  Image Adapter  │       │ Extraction Engine │       │  (OpenCV / FFmpeg)│
-    └────────┬────────┘       └─────────┬─────────┘       └─────────┬─────────┘
-             │                          │                           │
-             │                          └─────────────┬─────────────┘
-             │                                        │
-             ▼                                        ▼
-    ┌─────────────────┐                     ┌───────────────────┐
-    │ Rapid Geometry  │                     │ Dense MVS / Point │
-    │ Preview (Mesh)  │                     │ Cloud Generation  │
-    └────────┬────────┘                     └─────────┬─────────┘
-             │                                        │
-             └──────────────────┬─────────────────────┘
-                                │
-                                ▼
-                    ┌───────────────────────┐
-                    │  Mesh Processing &    │
-                    │  Optimization Engine  │
-                    │  - Quadric Decimation │
-                    │  - Watertight Repair  │
-                    │  - UV Unwrapping      │
-                    │  - PBR Texture Baking │
-                    └───────────┬───────────┘
-                                │
-                                ▼
-                    ┌───────────────────────┐
-                    │ Production 3D Assets  │
-                    │ (GLB, OBJ, BLEND, USD)│
-                    └───────────────────────┘
+```mermaid
+flowchart TD
+    Client["React + Three.js Web Client\n(Desktop & Mobile Web)"] -->|REST / Multipart Upload| API["FastAPI Gateway & Orchestrator\n(Auth, Ingestion, Task Scheduling)"]
+    API -->|Async Job Queue| Redis[("Redis Message Broker & Cache")]
+    API -->|Metadata & Provenance| DB[("PostgreSQL Database")]
+    Redis --> Worker1["Reconstruction Worker 1\n(Photogrammetry / Video / SfM)"]
+    Redis --> Worker2["Reconstruction Worker 2\n(Neural Prior / TripoSR)"]
+    Redis --> Worker3["Optimization Worker 3\n(Topology Repair / LODs / PBR)"]
+    Worker1 --> Storage[("Object Storage\nArtifacts & Glb Models")]
+    Worker2 --> Storage
+    Worker3 --> Storage
+    API -->|WebSocket / SSE Stream| Client
+    Storage -->|CDN / Presigned URL| Client
 ```
 
 ---
 
-## 4. Key Engineering Deliverables for Phase 02
+## 3. Phase 02 Module Breakdown
 
-### Workstream 1: Multi-View Photogrammetry Integration
-- Implement `engines/colmap_adapter.py` adhering to `BaseReconstructionEngine`.
-- Enable feature extraction (SIFT), feature matching, sparse SfM, and dense stereo matching (MVS).
-- Support input directories containing 10–50 overlapping photographs.
+### 2.1 Backend Architecture (FastAPI & Async Worker Fabric)
+1. **API Gateway (`apps/api/`):**
+   - RESTful endpoints for evidence upload (photos, videos, archives).
+   - Async task submission with configurable reconstruction profiles (Fast Low-VRAM, Balanced, High Quality, Ultra).
+   - Real-time job progress streaming via WebSockets and Server-Sent Events (SSE).
+   - Provenance attribution and quality report endpoints.
+2. **Distributed Task Queue (`workers/`):**
+   - Celery / ARQ worker architecture with Redis broker.
+   - Resource isolation for heavy CUDA / CPU reconstruction jobs.
+   - Graceful job cancellation, timeout enforcement, and memory reclamation.
+3. **Database & Persistence:**
+   - PostgreSQL / SQLAlchemy async ORM models capturing project workspaces, evidence items, reconstruction jobs, and asset metadata.
+   - S3-compatible object storage abstraction (MinIO / AWS S3 / GCS) for raw evidence, intermediate point clouds, and exported assets.
 
-### Workstream 2: Automated Mesh Post-Processing & Decimation
-- **Problem observed in Phase 01:** Resolution 256 generated 17.5 million triangles (349 MB GLB).
-- **Phase 02 Solution:** Implement an automated mesh simplification step using Fast-Quadric-Mesh-Simplification or Open3D to decimate high-density meshes to target budgets (e.g., 25k, 50k, 100k polygons) while preserving geometric curvature.
+### 2.2 Frontend Architecture (React + Vite + Three.js)
+1. **Interactive Web Client (`apps/web/`):**
+   - React 18 / TypeScript / Vite / Tailwind CSS / shadcn/ui.
+   - Three.js / React Three Fiber interactive 3D viewport with environment lighting, PBR shader support, wireframe toggles, and multi-LOD switching.
+   - Side-by-side comparison slider for ground-truth vs reconstructed assets.
+   - Interactive capture guidance visualizer showing camera poses and evidence coverage spheres.
+2. **Capture Guidance Assistant:**
+   - Client-side pre-flight checks (blur detection, resolution validation, aspect ratio warnings) prior to large upload.
 
-### Workstream 3: UV Unwrapping & PBR Texture Baking
-- **Problem observed in Phase 01:** Output meshes currently rely on vertex coloring.
-- **Phase 02 Solution:** Integrate `xatlas` or Blender Python headless API to compute non-overlapping UV coordinates and bake diffuse, normal, and roughness maps into standard 2K/4K PNG texture atlases.
+---
 
-### Workstream 4: API & Worker Service Layer
-- Package the reconstruction pipeline into a FastAPI service (`apps/api/`) with asynchronous task queues (Celery / Redis / SQLite task queue) and progress streaming.
+## 4. Key Architectural Contracts & Reusable Assets
+
+All Phase 02 services must reuse the existing Phase 01 domain contracts in `packages/contracts/models.py`:
+- `ReconstructionRequest` & `ReconstructionPlan`
+- `EvidenceCollection` & `EvidenceItem`
+- `AccuracyMetricSet` & `AccuracyBenchmarkReport`
+- `AssetOptimizationResult` & `AssetLOD`
+- `HybridReconstructionResult` & `ProvenanceMap`
+
+---
+
+## 5. Entry Point & Next Action
+
+Begin **Phase 02A — Backend Application Architecture and Task Queue Setup**:
+1. Create `apps/api/` and configure FastAPI application with CORS and authentication stubs.
+2. Configure Celery / Redis task queue runner wrapping existing `scripts/reconstruct_*.py` and `engines/` pipelines.
+3. Establish database schemas for users, projects, evidence collections, and reconstruction runs.

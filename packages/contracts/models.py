@@ -1090,6 +1090,56 @@ class AssetOptimizationResult(BaseContract):
     actionable_guidance: List[str] = Field(default_factory=list, description="Prescriptive guidance for asset quality improvement.")
 
 
+class AccuracyMetricSet(BaseContract):
+    """Rigorous 3D geometric accuracy metrics evaluated against verified ground-truth reference geometry (Phase 01G)."""
+    symmetric_chamfer_distance: float = Field(..., ge=0.0, description="Symmetric point-to-point Chamfer distance.")
+    hausdorff_distance_95: float = Field(..., ge=0.0, description="95th percentile two-sided Hausdorff distance.")
+    precision_tau: Dict[str, float] = Field(default_factory=dict, description="Surface precision at distance thresholds (e.g. '1mm', '2mm', '5mm').")
+    recall_completeness_tau: Dict[str, float] = Field(default_factory=dict, description="Surface recall/completeness at distance thresholds.")
+    f_score_tau: Dict[str, float] = Field(default_factory=dict, description="Harmonic mean F-score at distance thresholds.")
+    dimensional_error_x: float = Field(default=0.0, ge=0.0, description="Absolute bounding error along X axis (mm or metric units).")
+    dimensional_error_y: float = Field(default=0.0, ge=0.0, description="Absolute bounding error along Y axis.")
+    dimensional_error_z: float = Field(default=0.0, ge=0.0, description="Absolute bounding error along Z axis.")
+    dimensional_error_diag_pct: float = Field(default=0.0, ge=0.0, description="Percentage error on 3D bounding diagonal.")
+
+
+class PhotometricMetricSet(BaseContract):
+    """2D multi-view photometric similarity and silhouette consistency metrics."""
+    silhouette_iou: float = Field(default=0.0, ge=0.0, le=1.0, description="Mean silhouette Intersection-over-Union against held-out masks.")
+    psnr: float = Field(default=0.0, ge=0.0, description="Peak Signal-to-Noise Ratio (dB) on held-out camera projections.")
+    ssim: float = Field(default=0.0, ge=0.0, le=1.0, description="Structural Similarity Index on held-out views.")
+    texture_coverage_pct: float = Field(default=0.0, ge=0.0, le=100.0, description="Photographic texture coverage percentage.")
+
+
+class ReconstructionModeBenchmarkResult(BaseContract):
+    """Comparative benchmarking record for a single reconstruction modality against ground truth."""
+    mode: str = Field(..., description="Reconstruction mode (e.g. 'single_image_ai', 'multiview_photogrammetry', 'video_to_3d', 'hybrid_ai', 'optimized_asset').")
+    dataset_name: str = Field(..., description="Evaluation dataset identifier.")
+    ground_truth_source: str = Field(..., description="Origin of reference geometry (e.g. 'calibrated_dice_cad', 'wfl2403_blueprint_cad', 'lidar_scan').")
+    vertex_count: int = Field(..., ge=0, description="Final vertex count.")
+    face_count: int = Field(..., ge=0, description="Final face count.")
+    geometric_accuracy: AccuracyMetricSet = Field(..., description="Geometric accuracy metrics.")
+    photometric_fidelity: PhotometricMetricSet = Field(..., description="Photometric and silhouette consistency metrics.")
+    observed_chamfer: float = Field(default=0.0, ge=0.0, description="Chamfer distance specifically over verified observed surface regions.")
+    ai_estimated_chamfer: float = Field(default=0.0, ge=0.0, description="Chamfer distance specifically over AI-estimated surface regions.")
+    execution_time_seconds: float = Field(default=0.0, ge=0.0, description="End-to-end execution wall time in seconds.")
+    peak_ram_mb: float = Field(default=0.0, ge=0.0, description="Peak resident memory in MB.")
+    device_used: str = Field(default="cpu", description="Actual compute device utilized ('cpu' or 'cuda').")
+    blender_verified: bool = Field(default=True, description="Whether asset passed headless Blender 4.2 LTS ingestion.")
+    export_path: Optional[str] = Field(default=None, description="Path to generated 3D asset file.")
+
+
+class AccuracyBenchmarkReport(BaseContract):
+    """Consolidated master accuracy benchmark report comparing all reconstruction modes (Phase 01G)."""
+    id: str = Field(..., description="Unique benchmark execution UUID.")
+    status: ProcessingStatus = Field(..., description="Overall benchmark completion status.")
+    results: List[ReconstructionModeBenchmarkResult] = Field(default_factory=list, description="Per-mode benchmarking records.")
+    failure_cases: List[Dict[str, Any]] = Field(default_factory=list, description="Explicit documentation of failure modes and boundaries.")
+    summary_tables: Dict[str, Any] = Field(default_factory=dict, description="Aggregated comparative accuracy statistics.")
+    execution_duration_seconds: float = Field(default=0.0, ge=0.0, description="Total benchmarking duration in seconds.")
+    memory_peak_mb: float = Field(default=0.0, ge=0.0, description="Peak memory across all runs.")
+
+
 
 
 

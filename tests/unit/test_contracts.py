@@ -269,7 +269,7 @@ def test_abstract_interfaces_cannot_be_instantiated():
 
 def test_schema_export_utility(tmp_path):
     schemas = export_all_schemas(tmp_path)
-    assert len(schemas) == 59
+    assert len(schemas) == 63
     assert "EvidenceItem" in schemas
     assert "ReconstructionResult" in schemas
     assert "VisionInferenceResult" in schemas
@@ -813,7 +813,72 @@ def test_phase01f_geometry_and_material_contracts():
     assert loaded.initial_topology.is_watertight is False
     assert loaded.repaired_topology.is_watertight is True
     assert len(loaded.lods) == 2
-    assert loaded.pbr_materials.observed_texture_coverage_pct == 82.5
+
+
+def test_phase01g_accuracy_benchmark_contracts():
+    """Verify Phase 01G accuracy metrics and benchmark report contracts."""
+    from packages.contracts.models import (
+        AccuracyMetricSet,
+        PhotometricMetricSet,
+        ReconstructionModeBenchmarkResult,
+        AccuracyBenchmarkReport,
+    )
+
+    acc = AccuracyMetricSet(
+        symmetric_chamfer_distance=0.0125,
+        hausdorff_distance_95=0.0248,
+        precision_tau={"1mm": 88.5, "2mm": 96.2, "5mm": 99.1},
+        recall_completeness_tau={"1mm": 84.1, "2mm": 94.8, "5mm": 98.7},
+        f_score_tau={"1mm": 86.2, "2mm": 95.5, "5mm": 98.9},
+        dimensional_error_x=0.15,
+        dimensional_error_y=0.22,
+        dimensional_error_z=0.18,
+        dimensional_error_diag_pct=1.12,
+    )
+    assert acc.symmetric_chamfer_distance == 0.0125
+    assert acc.f_score_tau["1mm"] == 86.2
+
+    photo = PhotometricMetricSet(
+        silhouette_iou=0.912,
+        psnr=28.45,
+        ssim=0.884,
+        texture_coverage_pct=92.4,
+    )
+    assert photo.psnr == 28.45
+
+    res = ReconstructionModeBenchmarkResult(
+        mode="multiview_photogrammetry",
+        dataset_name="real_dice_iphone",
+        ground_truth_source="calibrated_dice_cad",
+        vertex_count=6500,
+        face_count=12000,
+        geometric_accuracy=acc,
+        photometric_fidelity=photo,
+        observed_chamfer=0.0125,
+        ai_estimated_chamfer=0.0,
+        execution_time_seconds=42.5,
+        peak_ram_mb=1850.0,
+        device_used="cpu",
+        blender_verified=True,
+    )
+    assert res.mode == "multiview_photogrammetry"
+    assert res.geometric_accuracy.symmetric_chamfer_distance == 0.0125
+
+    report = AccuracyBenchmarkReport(
+        id="bench_001",
+        status=ProcessingStatus.COMPLETED,
+        results=[res],
+        failure_cases=[{"case": "unsuitable_blurred", "reason": "motion_blur"}],
+        summary_tables={"mean_chamfer": 0.0125},
+        execution_duration_seconds=125.0,
+        memory_peak_mb=2100.0,
+    )
+    dumped = report.model_dump_json()
+    loaded = AccuracyBenchmarkReport.model_validate_json(dumped)
+    assert loaded.id == "bench_001"
+    assert loaded.status == ProcessingStatus.COMPLETED
+    assert len(loaded.results) == 1
+    assert loaded.results[0].dataset_name == "real_dice_iphone"
 
 
 

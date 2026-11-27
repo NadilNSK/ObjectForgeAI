@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "2D multi-view photometric similarity and silhouette consistency metrics.",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "silhouette_iou": {
+      "default": 0.0,
+      "description": "Mean silhouette Intersection-over-Union against held-out masks.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Silhouette Iou",
+      "type": "number"
+    },
+    "psnr": {
+      "default": 0.0,
+      "description": "Peak Signal-to-Noise Ratio (dB) on held-out camera projections.",
+      "minimum": 0.0,
+      "title": "Psnr",
+      "type": "number"
+    },
+    "ssim": {
+      "default": 0.0,
+      "description": "Structural Similarity Index on held-out views.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Ssim",
+      "type": "number"
+    },
+    "texture_coverage_pct": {
+      "default": 0.0,
+      "description": "Photographic texture coverage percentage.",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Texture Coverage Pct",
+      "type": "number"
+    }
+  },
+  "title": "PhotometricMetricSet",
+  "type": "object",
+  "version": "1.0.0"
+}

@@ -1,0 +1,90 @@
+{
+  "$defs": {
+    "ContractVersion": {
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "ContractVersion",
+      "type": "string"
+    }
+  },
+  "description": "Rigorous 3D geometric accuracy metrics evaluated against verified ground-truth reference geometry (Phase 01G).",
+  "properties": {
+    "contract_version": {
+      "$ref": "#/$defs/ContractVersion",
+      "default": "1.0.0",
+      "description": "Semantic version of this contract schema."
+    },
+    "symmetric_chamfer_distance": {
+      "description": "Symmetric point-to-point Chamfer distance.",
+      "minimum": 0.0,
+      "title": "Symmetric Chamfer Distance",
+      "type": "number"
+    },
+    "hausdorff_distance_95": {
+      "description": "95th percentile two-sided Hausdorff distance.",
+      "minimum": 0.0,
+      "title": "Hausdorff Distance 95",
+      "type": "number"
+    },
+    "precision_tau": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Surface precision at distance thresholds (e.g. '1mm', '2mm', '5mm').",
+      "title": "Precision Tau",
+      "type": "object"
+    },
+    "recall_completeness_tau": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Surface recall/completeness at distance thresholds.",
+      "title": "Recall Completeness Tau",
+      "type": "object"
+    },
+    "f_score_tau": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Harmonic mean F-score at distance thresholds.",
+      "title": "F Score Tau",
+      "type": "object"
+    },
+    "dimensional_error_x": {
+      "default": 0.0,
+      "description": "Absolute bounding error along X axis (mm or metric units).",
+      "minimum": 0.0,
+      "title": "Dimensional Error X",
+      "type": "number"
+    },
+    "dimensional_error_y": {
+      "default": 0.0,
+      "description": "Absolute bounding error along Y axis.",
+      "minimum": 0.0,
+      "title": "Dimensional Error Y",
+      "type": "number"
+    },
+    "dimensional_error_z": {
+      "default": 0.0,
+      "description": "Absolute bounding error along Z axis.",
+      "minimum": 0.0,
+      "title": "Dimensional Error Z",
+      "type": "number"
+    },
+    "dimensional_error_diag_pct": {
+      "default": 0.0,
+      "description": "Percentage error on 3D bounding diagonal.",
+      "minimum": 0.0,
+      "title": "Dimensional Error Diag Pct",
+      "type": "number"
+    }
+  },
+  "required": [
+    "symmetric_chamfer_distance",
+    "hausdorff_distance_95"
+  ],
+  "title": "AccuracyMetricSet",
+  "type": "object",
+  "version": "1.0.0"
+}

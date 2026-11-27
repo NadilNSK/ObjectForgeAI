@@ -1,0 +1,38 @@
+{
+  "engine": "triposr_v1",
+  "input_image": "D:\\My Projects\\ObjectForgeAI\\datasets\\real_multiview\\dice\\01.JPG",
+  "profile": "FAST_LOW_VRAM",
+  "requested_backend": "auto",
+  "actual_backend": "cpu",
+  "chunk_size": 4096,
+  "mc_resolution": 128,
+  "threshold_used": 25.0,
+  "density_range": [
+    0.0,
+    5129.5552
+  ],
+  "raw_vertices": 9802,
+  "raw_faces": 19600,
+  "vertices": 9802,
+  "faces": 19600,
+  "appearance_type": "vertex_color",
+  "glb_size_bytes": 393016,
+  "artifacts": {
+    "primary_glb": "artifacts\\phase01g\\benchmarks\\runs\\dice_single_image_ai\\model.glb",
+    "raw_glb": "artifacts\\phase01g\\benchmarks\\runs\\dice_single_image_ai\\model_raw.glb",
+    "secondary_obj": "artifacts\\phase01g\\benchmarks\\runs\\dice_single_image_ai\\model.obj",
+    "processed_input": "artifacts\\phase01g\\benchmarks\\runs\\dice_single_image_ai\\processed_input.png",
+    "mask_image": "artifacts\\phase01g\\benchmarks\\runs\\dice_single_image_ai\\foreground_mask.png"
+  },
+  "device_used": "cpu",
+  "metrics": {
+    "model_load_s": 0.0,
+    "preprocess_s": 4.16,
+    "inference_s": 11.54,
+    "mesh_extract_s": 4.87,
+    "export_s": 0.88,
+    "total_s": 21.54,
+    "peak_gpu_mb": 0.0,
+    "peak_ram_mb": 371.84
+  }
+}

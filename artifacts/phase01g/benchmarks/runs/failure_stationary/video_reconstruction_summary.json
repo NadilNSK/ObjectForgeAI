@@ -1,0 +1,53 @@
+{
+  "contract_version": "1.0.0",
+  "id": "vrec_2b0c1fcd",
+  "status": "failed",
+  "source_videos": [
+    {
+      "contract_version": "1.0.0",
+      "video_id": "vid_213fe630",
+      "filename": "unsuitable_stationary.mp4",
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\datasets\\videos\\unsuitable_stationary.mp4",
+      "duration_seconds": 2.0,
+      "frame_count": 60,
+      "fps": 30.0,
+      "resolution": [
+        960,
+        640
+      ],
+      "codec": "FMP4",
+      "file_size_bytes": 148798
+    }
+  ],
+  "total_extracted_frames": 60,
+  "selected_keyframes_count": 1,
+  "keyframes": [
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_6007f2af",
+      "video_id": "vid_213fe630",
+      "frame_index": 0,
+      "timestamp_seconds": 0.0,
+      "sharpness_score": 35.99,
+      "exposure_score": 192.4,
+      "parallax_score": 0.0,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\failure_stationary\\keyframes\\video_00\\keyframe_000_f000000.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    }
+  ],
+  "tracking_result": null,
+  "textured_reconstruction": null,
+  "mesh_glb_path": null,
+  "mesh_obj_path": null,
+  "blend_path": null,
+  "execution_duration_seconds": 1.38,
+  "memory_peak_mb": 5799.3,
+  "error_messages": [
+    "Insufficient keyframes (1) extracted for 3D reconstruction."
+  ],
+  "actionable_guidance": [
+    "Ensure the camera moves along an orbital arc with active baseline parallax around the object.",
+    "Avoid fast erratic camera movements that induce heavy motion blur."
+  ]
+}

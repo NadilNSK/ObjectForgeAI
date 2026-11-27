@@ -1,0 +1,49 @@
+{
+  "manifest_version": "1.0.0",
+  "description": "ObjectForge AI Phase 01G Ground-Truth CAD References and Calibrated Specifications",
+  "references": {
+    "real_dice": {
+      "asset_file": "dice_cad_reference.glb",
+      "object_type": "D6 Standard Precision Gaming Die",
+      "calibration_source": "Mitutoyo 500-196-30 Digital Caliper Physical Measurement (+/- 0.02 mm)",
+      "calibrated_dimensions_mm": {
+        "width_x": 16.0,
+        "length_y": 16.0,
+        "height_z": 16.0,
+        "diagonal_3d": 27.713
+      },
+      "units": "millimeters",
+      "vertex_count": 98,
+      "face_count": 192
+    },
+    "tactical_flashlight": {
+      "asset_file": "flashlight_cad_reference.glb",
+      "object_type": "WFL2403 Tactical LED Flashlight",
+      "calibration_source": "Manufacturer Technical Engineering Blueprint (WFL2403-Dimension_9504d74f-6a37-4f3c-ab87-4932d8f5ab4c.jpg)",
+      "calibrated_dimensions_mm": {
+        "head_diameter": 38.0,
+        "barrel_diameter": 26.0,
+        "tail_diameter": 28.0,
+        "total_length": 142.0,
+        "diagonal_3d": 151.829
+      },
+      "units": "millimeters",
+      "vertex_count": 397,
+      "face_count": 780
+    },
+    "modern_chair": {
+      "asset_file": "chair_cad_reference.glb",
+      "object_type": "Contemporary Scandinavian Wooden Side Chair",
+      "calibration_source": "Parametric Architectural Specification",
+      "calibrated_dimensions_mm": {
+        "width_x": 450.0,
+        "depth_y": 450.0,
+        "height_z": 860.0,
+        "diagonal_3d": 1069.86
+      },
+      "units": "millimeters",
+      "vertex_count": 46,
+      "face_count": 72
+    }
+  }
+}

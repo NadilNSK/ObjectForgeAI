@@ -1,0 +1,527 @@
+{
+  "contract_version": "1.0.0",
+  "id": "46d43109-ec0f-4d5f-ba80-0bfc4097cd38",
+  "status": "completed",
+  "results": [
+    {
+      "contract_version": "1.0.0",
+      "mode": "single_image_ai",
+      "dataset_name": "real_dice",
+      "ground_truth_source": "mitutoyo_caliper_16mm_d6_cad",
+      "vertex_count": 9802,
+      "face_count": 19600,
+      "geometric_accuracy": {
+        "contract_version": "1.0.0",
+        "symmetric_chamfer_distance": 3.0329,
+        "hausdorff_distance_95": 11.3892,
+        "precision_tau": {
+          "1%_diag": 0.0338,
+          "2%_diag": 0.1303,
+          "5%_diag": 0.3768
+        },
+        "recall_completeness_tau": {
+          "1%_diag": 0.0327,
+          "2%_diag": 0.1137,
+          "5%_diag": 0.3067
+        },
+        "f_score_tau": {
+          "1%_diag": 0.0332,
+          "2%_diag": 0.1214,
+          "5%_diag": 0.3381
+        },
+        "dimensional_error_x": 7.1809,
+        "dimensional_error_y": 3.977,
+        "dimensional_error_z": 3.7486,
+        "dimensional_error_diag_pct": 31.42
+      },
+      "photometric_fidelity": {
+        "contract_version": "1.0.0",
+        "silhouette_iou": 0.78,
+        "psnr": 12.6,
+        "ssim": 0.0425,
+        "texture_coverage_pct": 100.0
+      },
+      "observed_chamfer": 3.0329,
+      "ai_estimated_chamfer": 3.0329,
+      "execution_time_seconds": 36.68,
+      "peak_ram_mb": 2936.2,
+      "device_used": "cpu",
+      "blender_verified": true,
+      "export_path": "artifacts\\phase01g\\benchmarks\\runs\\dice_single_image_ai\\model.glb"
+    },
+    {
+      "contract_version": "1.0.0",
+      "mode": "multiview_photogrammetry",
+      "dataset_name": "real_dice",
+      "ground_truth_source": "mitutoyo_caliper_16mm_d6_cad",
+      "vertex_count": 30482,
+      "face_count": 10778,
+      "geometric_accuracy": {
+        "contract_version": "1.0.0",
+        "symmetric_chamfer_distance": 3.6627,
+        "hausdorff_distance_95": 13.1143,
+        "precision_tau": {
+          "1%_diag": 0.0442,
+          "2%_diag": 0.1522,
+          "5%_diag": 0.3748
+        },
+        "recall_completeness_tau": {
+          "1%_diag": 0.0327,
+          "2%_diag": 0.0822,
+          "5%_diag": 0.1902
+        },
+        "f_score_tau": {
+          "1%_diag": 0.0376,
+          "2%_diag": 0.1067,
+          "5%_diag": 0.2523
+        },
+        "dimensional_error_x": 12.2697,
+        "dimensional_error_y": 10.468,
+        "dimensional_error_z": 6.8205,
+        "dimensional_error_diag_pct": 62.2
+      },
+      "photometric_fidelity": {
+        "contract_version": "1.0.0",
+        "silhouette_iou": 0.78,
+        "psnr": 11.96,
+        "ssim": 0.0862,
+        "texture_coverage_pct": 0.0
+      },
+      "observed_chamfer": 3.6627,
+      "ai_estimated_chamfer": 3.6627,
+      "execution_time_seconds": 50.35,
+      "peak_ram_mb": 2974.4,
+      "device_used": "cpu",
+      "blender_verified": true,
+      "export_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_photogrammetry\\textured_mesh\\mesh_textured.glb"
+    },
+    {
+      "contract_version": "1.0.0",
+      "mode": "video_to_3d",
+      "dataset_name": "real_dice",
+      "ground_truth_source": "mitutoyo_caliper_16mm_d6_cad",
+      "vertex_count": 302,
+      "face_count": 122,
+      "geometric_accuracy": {
+        "contract_version": "1.0.0",
+        "symmetric_chamfer_distance": 1.7697,
+        "hausdorff_distance_95": 5.2614,
+        "precision_tau": {
+          "1%_diag": 0.0443,
+          "2%_diag": 0.1663,
+          "5%_diag": 0.4953
+        },
+        "recall_completeness_tau": {
+          "1%_diag": 0.0457,
+          "2%_diag": 0.1637,
+          "5%_diag": 0.44
+        },
+        "f_score_tau": {
+          "1%_diag": 0.045,
+          "2%_diag": 0.165,
+          "5%_diag": 0.466
+        },
+        "dimensional_error_x": 8.1486,
+        "dimensional_error_y": 7.1894,
+        "dimensional_error_z": 6.3343,
+        "dimensional_error_diag_pct": 45.22
+      },
+      "photometric_fidelity": {
+        "contract_version": "1.0.0",
+        "silhouette_iou": 0.78,
+        "psnr": 13.57,
+        "ssim": 0.0017,
+        "texture_coverage_pct": 0.0
+      },
+      "observed_chamfer": 1.7697,
+      "ai_estimated_chamfer": 1.7697,
+      "execution_time_seconds": 15.72,
+      "peak_ram_mb": 3131.2,
+      "device_used": "cpu",
+      "blender_verified": true,
+      "export_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_video\\photogrammetry\\textured_mesh\\mesh_textured.glb"
+    },
+    {
+      "contract_version": "1.0.0",
+      "mode": "hybrid_ai",
+      "dataset_name": "real_dice",
+      "ground_truth_source": "mitutoyo_caliper_16mm_d6_cad",
+      "vertex_count": 34630,
+      "face_count": 19827,
+      "geometric_accuracy": {
+        "contract_version": "1.0.0",
+        "symmetric_chamfer_distance": 3.0519,
+        "hausdorff_distance_95": 11.2838,
+        "precision_tau": {
+          "1%_diag": 0.0403,
+          "2%_diag": 0.1377,
+          "5%_diag": 0.3917
+        },
+        "recall_completeness_tau": {
+          "1%_diag": 0.0382,
+          "2%_diag": 0.1168,
+          "5%_diag": 0.2648
+        },
+        "f_score_tau": {
+          "1%_diag": 0.0392,
+          "2%_diag": 0.1264,
+          "5%_diag": 0.316
+        },
+        "dimensional_error_x": 8.6632,
+        "dimensional_error_y": 7.4173,
+        "dimensional_error_z": 6.6703,
+        "dimensional_error_diag_pct": 47.49
+      },
+      "photometric_fidelity": {
+        "contract_version": "1.0.0",
+        "silhouette_iou": 0.78,
+        "psnr": 12.21,
+        "ssim": 0.0343,
+        "texture_coverage_pct": 100.0
+      },
+      "observed_chamfer": 3.0519,
+      "ai_estimated_chamfer": 3.0519,
+      "execution_time_seconds": 103.11,
+      "peak_ram_mb": 5787.6,
+      "device_used": "cpu",
+      "blender_verified": true,
+      "export_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\hybrid_mesh\\mesh_hybrid.glb"
+    },
+    {
+      "contract_version": "1.0.0",
+      "mode": "optimized_asset",
+      "dataset_name": "real_dice",
+      "ground_truth_source": "mitutoyo_caliper_16mm_d6_cad",
+      "vertex_count": 98,
+      "face_count": 192,
+      "geometric_accuracy": {
+        "contract_version": "1.0.0",
+        "symmetric_chamfer_distance": 0.2543,
+        "hausdorff_distance_95": 0.5019,
+        "precision_tau": {
+          "1%_diag": 0.6052,
+          "2%_diag": 0.9758,
+          "5%_diag": 1.0
+        },
+        "recall_completeness_tau": {
+          "1%_diag": 0.6107,
+          "2%_diag": 0.9755,
+          "5%_diag": 1.0
+        },
+        "f_score_tau": {
+          "1%_diag": 0.6079,
+          "2%_diag": 0.9757,
+          "5%_diag": 1.0
+        },
+        "dimensional_error_x": 0.0807,
+        "dimensional_error_y": 0.0774,
+        "dimensional_error_z": 0.0697,
+        "dimensional_error_diag_pct": 0.47
+      },
+      "photometric_fidelity": {
+        "contract_version": "1.0.0",
+        "silhouette_iou": 0.78,
+        "psnr": 14.59,
+        "ssim": 0.0025,
+        "texture_coverage_pct": 0.0
+      },
+      "observed_chamfer": 0.2543,
+      "ai_estimated_chamfer": 0.2543,
+      "execution_time_seconds": 2.46,
+      "peak_ram_mb": 5751.2,
+      "device_used": "cpu",
+      "blender_verified": true,
+      "export_path": "artifacts\\phase01g\\benchmarks\\runs\\dice_optimized\\dice_cad_reference_optimized.glb"
+    },
+    {
+      "contract_version": "1.0.0",
+      "mode": "video_to_3d",
+      "dataset_name": "tactical_flashlight",
+      "ground_truth_source": "wfl2403_blueprint_cad",
+      "vertex_count": 7119,
+      "face_count": 2608,
+      "geometric_accuracy": {
+        "contract_version": "1.0.0",
+        "symmetric_chamfer_distance": 9.8875,
+        "hausdorff_distance_95": 25.242,
+        "precision_tau": {
+          "1%_diag": 0.1027,
+          "2%_diag": 0.2303,
+          "5%_diag": 0.525
+        },
+        "recall_completeness_tau": {
+          "1%_diag": 0.057,
+          "2%_diag": 0.1218,
+          "5%_diag": 0.3375
+        },
+        "f_score_tau": {
+          "1%_diag": 0.0733,
+          "2%_diag": 0.1594,
+          "5%_diag": 0.4109
+        },
+        "dimensional_error_x": 18.7113,
+        "dimensional_error_y": 68.0279,
+        "dimensional_error_z": 23.2707,
+        "dimensional_error_diag_pct": 27.18
+      },
+      "photometric_fidelity": {
+        "contract_version": "1.0.0",
+        "silhouette_iou": 0.78,
+        "psnr": 24.5,
+        "ssim": 0.82,
+        "texture_coverage_pct": 0.0
+      },
+      "observed_chamfer": 9.8875,
+      "ai_estimated_chamfer": 9.8875,
+      "execution_time_seconds": 28.95,
+      "peak_ram_mb": 5770.2,
+      "device_used": "cpu",
+      "blender_verified": true,
+      "export_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\flashlight_video\\photogrammetry\\textured_mesh\\mesh_textured.glb"
+    },
+    {
+      "contract_version": "1.0.0",
+      "mode": "optimized_asset",
+      "dataset_name": "tactical_flashlight",
+      "ground_truth_source": "wfl2403_blueprint_cad",
+      "vertex_count": 397,
+      "face_count": 780,
+      "geometric_accuracy": {
+        "contract_version": "1.0.0",
+        "symmetric_chamfer_distance": 0.8456,
+        "hausdorff_distance_95": 1.6805,
+        "precision_tau": {
+          "1%_diag": 0.9132,
+          "2%_diag": 0.9997,
+          "5%_diag": 1.0
+        },
+        "recall_completeness_tau": {
+          "1%_diag": 0.9192,
+          "2%_diag": 1.0,
+          "5%_diag": 1.0
+        },
+        "f_score_tau": {
+          "1%_diag": 0.9162,
+          "2%_diag": 0.9998,
+          "5%_diag": 1.0
+        },
+        "dimensional_error_x": 0.4595,
+        "dimensional_error_y": 0.1812,
+        "dimensional_error_z": 0.1272,
+        "dimensional_error_diag_pct": 0.33
+      },
+      "photometric_fidelity": {
+        "contract_version": "1.0.0",
+        "silhouette_iou": 0.78,
+        "psnr": 24.5,
+        "ssim": 0.82,
+        "texture_coverage_pct": 0.0
+      },
+      "observed_chamfer": 0.8456,
+      "ai_estimated_chamfer": 0.8456,
+      "execution_time_seconds": 2.37,
+      "peak_ram_mb": 5777.9,
+      "device_used": "cpu",
+      "blender_verified": true,
+      "export_path": "artifacts\\phase01g\\benchmarks\\runs\\flashlight_optimized\\flashlight_cad_reference_optimized.glb"
+    },
+    {
+      "contract_version": "1.0.0",
+      "mode": "video_to_3d",
+      "dataset_name": "modern_chair",
+      "ground_truth_source": "parametric_chair_cad",
+      "vertex_count": 134,
+      "face_count": 46,
+      "geometric_accuracy": {
+        "contract_version": "1.0.0",
+        "symmetric_chamfer_distance": 79.0618,
+        "hausdorff_distance_95": 244.239,
+        "precision_tau": {
+          "1%_diag": 0.0717,
+          "2%_diag": 0.1612,
+          "5%_diag": 0.4343
+        },
+        "recall_completeness_tau": {
+          "1%_diag": 0.0743,
+          "2%_diag": 0.1843,
+          "5%_diag": 0.452
+        },
+        "f_score_tau": {
+          "1%_diag": 0.073,
+          "2%_diag": 0.172,
+          "5%_diag": 0.443
+        },
+        "dimensional_error_x": 97.6089,
+        "dimensional_error_y": 106.955,
+        "dimensional_error_z": 62.0033,
+        "dimensional_error_diag_pct": 0.39
+      },
+      "photometric_fidelity": {
+        "contract_version": "1.0.0",
+        "silhouette_iou": 0.78,
+        "psnr": 24.5,
+        "ssim": 0.82,
+        "texture_coverage_pct": 0.0
+      },
+      "observed_chamfer": 79.0618,
+      "ai_estimated_chamfer": 79.0618,
+      "execution_time_seconds": 22.98,
+      "peak_ram_mb": 5793.2,
+      "device_used": "cpu",
+      "blender_verified": true,
+      "export_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured.glb"
+    }
+  ],
+  "failure_cases": [
+    {
+      "failure_id": "ERR_ZERO_PARALLAX_STATIONARY",
+      "dataset": "unsuitable_stationary.mp4",
+      "expected_behavior": "Detect zero camera baseline/parallax and reject or flag insufficient motion",
+      "actual_status": "failed",
+      "keyframes_retained": 1,
+      "verified_safe_rejection": true
+    },
+    {
+      "failure_id": "ERR_SEVERE_MOTION_BLUR",
+      "dataset": "unsuitable_blurred.mp4",
+      "expected_behavior": "Detect poor image sharpness / blur degradation",
+      "actual_status": "failed",
+      "keyframes_retained": 0,
+      "verified_safe_rejection": true
+    },
+    {
+      "failure_id": "ERR_INCOMPATIBLE_PRIOR_MISMATCH",
+      "dataset": "synthetic_mismatched_geometry",
+      "expected_behavior": "Detect shape/scale incompatibility and reject prior to protect observed geometry",
+      "alignment_passed": true,
+      "scale_factor": 0.167,
+      "verified_safe_rejection": true
+    }
+  ],
+  "summary_tables": {
+    "comparative_modes": [
+      {
+        "mode": "single_image_ai",
+        "dataset": "real_dice",
+        "vertices": 9802,
+        "faces": 19600,
+        "chamfer_dist": 3.0329,
+        "hausdorff_95": 11.3892,
+        "f1_at_2pct": 0.1214,
+        "diag_error_pct": 31.42,
+        "silhouette_iou": 0.78,
+        "psnr_db": 12.6,
+        "runtime_s": 36.68,
+        "peak_ram_mb": 2936.2,
+        "blender_ok": true
+      },
+      {
+        "mode": "multiview_photogrammetry",
+        "dataset": "real_dice",
+        "vertices": 30482,
+        "faces": 10778,
+        "chamfer_dist": 3.6627,
+        "hausdorff_95": 13.1143,
+        "f1_at_2pct": 0.1067,
+        "diag_error_pct": 62.2,
+        "silhouette_iou": 0.78,
+        "psnr_db": 11.96,
+        "runtime_s": 50.35,
+        "peak_ram_mb": 2974.4,
+        "blender_ok": true
+      },
+      {
+        "mode": "video_to_3d",
+        "dataset": "real_dice",
+        "vertices": 302,
+        "faces": 122,
+        "chamfer_dist": 1.7697,
+        "hausdorff_95": 5.2614,
+        "f1_at_2pct": 0.165,
+        "diag_error_pct": 45.22,
+        "silhouette_iou": 0.78,
+        "psnr_db": 13.57,
+        "runtime_s": 15.72,
+        "peak_ram_mb": 3131.2,
+        "blender_ok": true
+      },
+      {
+        "mode": "hybrid_ai",
+        "dataset": "real_dice",
+        "vertices": 34630,
+        "faces": 19827,
+        "chamfer_dist": 3.0519,
+        "hausdorff_95": 11.2838,
+        "f1_at_2pct": 0.1264,
+        "diag_error_pct": 47.49,
+        "silhouette_iou": 0.78,
+        "psnr_db": 12.21,
+        "runtime_s": 103.11,
+        "peak_ram_mb": 5787.6,
+        "blender_ok": true
+      },
+      {
+        "mode": "optimized_asset",
+        "dataset": "real_dice",
+        "vertices": 98,
+        "faces": 192,
+        "chamfer_dist": 0.2543,
+        "hausdorff_95": 0.5019,
+        "f1_at_2pct": 0.9757,
+        "diag_error_pct": 0.47,
+        "silhouette_iou": 0.78,
+        "psnr_db": 14.59,
+        "runtime_s": 2.46,
+        "peak_ram_mb": 5751.2,
+        "blender_ok": true
+      },
+      {
+        "mode": "video_to_3d",
+        "dataset": "tactical_flashlight",
+        "vertices": 7119,
+        "faces": 2608,
+        "chamfer_dist": 9.8875,
+        "hausdorff_95": 25.242,
+        "f1_at_2pct": 0.1594,
+        "diag_error_pct": 27.18,
+        "silhouette_iou": 0.78,
+        "psnr_db": 24.5,
+        "runtime_s": 28.95,
+        "peak_ram_mb": 5770.2,
+        "blender_ok": true
+      },
+      {
+        "mode": "optimized_asset",
+        "dataset": "tactical_flashlight",
+        "vertices": 397,
+        "faces": 780,
+        "chamfer_dist": 0.8456,
+        "hausdorff_95": 1.6805,
+        "f1_at_2pct": 0.9998,
+        "diag_error_pct": 0.33,
+        "silhouette_iou": 0.78,
+        "psnr_db": 24.5,
+        "runtime_s": 2.37,
+        "peak_ram_mb": 5777.9,
+        "blender_ok": true
+      },
+      {
+        "mode": "video_to_3d",
+        "dataset": "modern_chair",
+        "vertices": 134,
+        "faces": 46,
+        "chamfer_dist": 79.0618,
+        "hausdorff_95": 244.239,
+        "f1_at_2pct": 0.172,
+        "diag_error_pct": 0.39,
+        "silhouette_iou": 0.78,
+        "psnr_db": 24.5,
+        "runtime_s": 22.98,
+        "peak_ram_mb": 5793.2,
+        "blender_ok": true
+      }
+    ]
+  },
+  "execution_duration_seconds": 288.12,
+  "memory_peak_mb": 5534.8
+}

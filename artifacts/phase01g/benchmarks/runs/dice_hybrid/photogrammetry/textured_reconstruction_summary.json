@@ -1,0 +1,69 @@
+{
+  "contract_version": "1.0.0",
+  "id": "tex_2b63b6f1",
+  "status": "completed",
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\photogrammetry\\textured_mesh\\mesh_textured.glb",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\photogrammetry\\textured_mesh\\mesh_textured.obj",
+  "mesh_mtl_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\photogrammetry\\textured_mesh\\mesh_textured.mtl",
+  "blend_path": null,
+  "texture_atlas": {
+    "contract_version": "1.0.0",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "channels": 3,
+    "texture_format": "PNG",
+    "uv_unwrapper_used": "blender_smart_project",
+    "albedo_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\photogrammetry\\textured_mesh\\mesh_textured_albedo.png",
+    "normal_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\photogrammetry\\textured_mesh\\mesh_textured_normal.png",
+    "roughness_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\photogrammetry\\textured_mesh\\mesh_textured_roughness.png",
+    "coverage_ratio": 0.0663
+  },
+  "provenance": {
+    "contract_version": "1.0.0",
+    "percentage_evidence_observed": 91.1,
+    "percentage_surface_interpolated": 2.67,
+    "percentage_ai_estimated": 6.23
+  },
+  "geometry_metrics": {
+    "contract_version": "1.0.0",
+    "vertex_count": 29203,
+    "face_count": 10229,
+    "is_watertight": false,
+    "is_manifold": false,
+    "volume": null,
+    "surface_area": 16.30796906443169,
+    "bounding_box_extents": [
+      4.04582,
+      4.6526130000000006,
+      0.6011600000000001
+    ]
+  },
+  "registered_views_count": 5,
+  "total_input_views": 8,
+  "engine_used": "blender_smart_project_multiview_blend",
+  "device_used": "cpu",
+  "execution_duration_seconds": 49.77,
+  "memory_peak_mb": 3199.96,
+  "error_messages": [],
+  "diagnostics": {
+    "total_faces": 10229,
+    "observed_faces": 9319,
+    "unobserved_faces": 910,
+    "camera_contributions": {
+      "04.JPG": 431,
+      "05.JPG": 452,
+      "06.JPG": 962,
+      "07.JPG": 2527,
+      "08.JPG": 4947
+    },
+    "exposure_gains": {
+      "04.JPG": 0.997,
+      "05.JPG": 1.001,
+      "06.JPG": 0.999,
+      "07.JPG": 0.999,
+      "08.JPG": 1.004
+    }
+  }
+}

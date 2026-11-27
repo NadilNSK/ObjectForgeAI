@@ -1,0 +1,240 @@
+{
+  "contract_version": "1.0.0",
+  "id": "vrec_b446ef67",
+  "status": "completed",
+  "source_videos": [
+    {
+      "contract_version": "1.0.0",
+      "video_id": "vid_8a6876da",
+      "filename": "chair_turntable.mp4",
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\datasets\\videos\\chair_turntable.mp4",
+      "duration_seconds": 5.333,
+      "frame_count": 160,
+      "fps": 30.0,
+      "resolution": [
+        800,
+        800
+      ],
+      "codec": "FMP4",
+      "file_size_bytes": 2205993
+    }
+  ],
+  "total_extracted_frames": 160,
+  "selected_keyframes_count": 12,
+  "keyframes": [
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_6b340322",
+      "video_id": "vid_8a6876da",
+      "frame_index": 0,
+      "timestamp_seconds": 0.0,
+      "sharpness_score": 228.92,
+      "exposure_score": 96.93,
+      "parallax_score": 0.0,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_000_f000000.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_fac4cd7b",
+      "video_id": "vid_8a6876da",
+      "frame_index": 4,
+      "timestamp_seconds": 0.13333333333333333,
+      "sharpness_score": 121.5,
+      "exposure_score": 99.21,
+      "parallax_score": 47.11,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_001_f000004.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_6a3fe94d",
+      "video_id": "vid_8a6876da",
+      "frame_index": 8,
+      "timestamp_seconds": 0.26666666666666666,
+      "sharpness_score": 129.96,
+      "exposure_score": 101.47,
+      "parallax_score": 156.24,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_002_f000008.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_73e75167",
+      "video_id": "vid_8a6876da",
+      "frame_index": 12,
+      "timestamp_seconds": 0.4,
+      "sharpness_score": 140.88,
+      "exposure_score": 102.5,
+      "parallax_score": 29.9,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_003_f000012.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_74414500",
+      "video_id": "vid_8a6876da",
+      "frame_index": 16,
+      "timestamp_seconds": 0.5333333333333333,
+      "sharpness_score": 84.73,
+      "exposure_score": 102.34,
+      "parallax_score": 121.07,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_004_f000016.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_e7725566",
+      "video_id": "vid_8a6876da",
+      "frame_index": 20,
+      "timestamp_seconds": 0.6666666666666666,
+      "sharpness_score": 138.84,
+      "exposure_score": 102.21,
+      "parallax_score": 69.93,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_005_f000020.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_79e9ca15",
+      "video_id": "vid_8a6876da",
+      "frame_index": 24,
+      "timestamp_seconds": 0.8,
+      "sharpness_score": 73.56,
+      "exposure_score": 99.99,
+      "parallax_score": 24.42,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_006_f000024.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_3babab1c",
+      "video_id": "vid_8a6876da",
+      "frame_index": 28,
+      "timestamp_seconds": 0.9333333333333333,
+      "sharpness_score": 66.08,
+      "exposure_score": 97.85,
+      "parallax_score": 88.7,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_007_f000028.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_3399f062",
+      "video_id": "vid_8a6876da",
+      "frame_index": 32,
+      "timestamp_seconds": 1.0666666666666667,
+      "sharpness_score": 70.19,
+      "exposure_score": 95.1,
+      "parallax_score": 30.18,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_008_f000032.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_19530359",
+      "video_id": "vid_8a6876da",
+      "frame_index": 36,
+      "timestamp_seconds": 1.2,
+      "sharpness_score": 49.09,
+      "exposure_score": 91.57,
+      "parallax_score": 35.71,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_009_f000036.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_22804f7d",
+      "video_id": "vid_8a6876da",
+      "frame_index": 40,
+      "timestamp_seconds": 1.3333333333333333,
+      "sharpness_score": 81.74,
+      "exposure_score": 88.2,
+      "parallax_score": 59.33,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_010_f000040.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    },
+    {
+      "contract_version": "1.0.0",
+      "keyframe_id": "kf_deddf468",
+      "video_id": "vid_8a6876da",
+      "frame_index": 44,
+      "timestamp_seconds": 1.4666666666666666,
+      "sharpness_score": 43.92,
+      "exposure_score": 87.05,
+      "parallax_score": 50.77,
+      "filepath": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\keyframes\\video_00\\keyframe_011_f000044.jpg",
+      "is_selected": true,
+      "rejection_reason": null
+    }
+  ],
+  "tracking_result": null,
+  "textured_reconstruction": {
+    "contract_version": "1.0.0",
+    "id": "tex_4f9afeb2",
+    "status": "completed",
+    "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured.glb",
+    "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured.obj",
+    "mesh_mtl_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured.mtl",
+    "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured.blend",
+    "texture_atlas": {
+      "contract_version": "1.0.0",
+      "resolution": [
+        1024,
+        1024
+      ],
+      "channels": 3,
+      "texture_format": "PNG",
+      "uv_unwrapper_used": "blender_smart_project",
+      "albedo_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured_albedo.png",
+      "normal_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured_normal.png",
+      "roughness_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured_roughness.png",
+      "coverage_ratio": 0.8792
+    },
+    "provenance": {
+      "contract_version": "1.0.0",
+      "percentage_evidence_observed": 36.96,
+      "percentage_surface_interpolated": 15.0,
+      "percentage_ai_estimated": 48.04
+    },
+    "geometry_metrics": {
+      "contract_version": "1.0.0",
+      "vertex_count": 134,
+      "face_count": 46,
+      "is_watertight": false,
+      "is_manifold": false,
+      "volume": null,
+      "surface_area": 504.02081400002817,
+      "bounding_box_extents": [
+        11.823806000000001,
+        11.742265,
+        16.280144
+      ]
+    },
+    "registered_views_count": 4,
+    "total_input_views": 12,
+    "engine_used": "blender_smart_project_multiview_blend",
+    "device_used": "cpu",
+    "execution_duration_seconds": 22.59,
+    "memory_peak_mb": 5796.25,
+    "error_messages": []
+  },
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured.glb",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured.obj",
+  "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\chair_video\\photogrammetry\\textured_mesh\\mesh_textured.blend",
+  "execution_duration_seconds": 22.95,
+  "memory_peak_mb": 5793.24,
+  "error_messages": [],
+  "actionable_guidance": []
+}

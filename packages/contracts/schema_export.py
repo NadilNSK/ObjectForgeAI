@@ -77,6 +77,10 @@ CONTRACT_CLASSES = [
     models.LODLevelInfo,
     models.PBRMaterialSet,
     models.AssetOptimizationResult,
+    models.AccuracyMetricSet,
+    models.PhotometricMetricSet,
+    models.ReconstructionModeBenchmarkResult,
+    models.AccuracyBenchmarkReport,
 ]
 
 

@@ -1,0 +1,61 @@
+{
+  "contract_version": "1.0.0",
+  "id": "hyb_4d698e45",
+  "status": "completed",
+  "generative_prior_engine": "triposr_v1",
+  "user_consent_granted": true,
+  "alignment_metrics": {
+    "contract_version": "1.0.0",
+    "icp_residual_error": 0.3606,
+    "scale_factor": 5.0389,
+    "rotation_matrix": [
+      [
+        0.9994447484003718,
+        -0.018436889782586088,
+        -0.027753846401274578
+      ],
+      [
+        0.017367063389224405,
+        0.999115104246966,
+        -0.038306573519617595
+      ],
+      [
+        0.028435541214393456,
+        0.03780330092364891,
+        0.9988805386206708
+      ]
+    ],
+    "translation_vector": [
+      0.2931,
+      0.1157,
+      -0.0694
+    ],
+    "is_compatible": true,
+    "compatibility_rejection_reason": null
+  },
+  "comparison_metrics": {
+    "contract_version": "1.0.0",
+    "before_vertex_count": 29203,
+    "after_vertex_count": 34630,
+    "before_face_count": 10229,
+    "after_face_count": 19827,
+    "surface_area_increase_pct": 171.24,
+    "observed_surface_chamfer_error": 0.0,
+    "completed_surface_area": 27.9255
+  },
+  "provenance": {
+    "contract_version": "1.0.0",
+    "percentage_evidence_observed": 77.58,
+    "percentage_surface_interpolated": 6.75,
+    "percentage_ai_estimated": 15.67
+  },
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\hybrid_mesh\\mesh_hybrid.glb",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\hybrid_mesh\\mesh_hybrid.obj",
+  "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\hybrid_mesh\\mesh_hybrid.blend",
+  "provenance_render_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\hybrid_mesh\\provenance_render.png",
+  "preview_render_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_hybrid\\hybrid_mesh\\preview_render.png",
+  "execution_duration_seconds": 103.11,
+  "memory_peak_mb": 5787.61,
+  "error_messages": [],
+  "actionable_guidance": []
+}

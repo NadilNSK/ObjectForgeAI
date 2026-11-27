@@ -1,0 +1,69 @@
+{
+  "contract_version": "1.0.0",
+  "id": "tex_b49539d8",
+  "status": "completed",
+  "mesh_glb_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_video\\photogrammetry\\textured_mesh\\mesh_textured.glb",
+  "mesh_obj_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_video\\photogrammetry\\textured_mesh\\mesh_textured.obj",
+  "mesh_mtl_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_video\\photogrammetry\\textured_mesh\\mesh_textured.mtl",
+  "blend_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_video\\photogrammetry\\textured_mesh\\mesh_textured.blend",
+  "texture_atlas": {
+    "contract_version": "1.0.0",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "channels": 3,
+    "texture_format": "PNG",
+    "uv_unwrapper_used": "blender_smart_project",
+    "albedo_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_video\\photogrammetry\\textured_mesh\\mesh_textured_albedo.png",
+    "normal_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_video\\photogrammetry\\textured_mesh\\mesh_textured_normal.png",
+    "roughness_path": "D:\\My Projects\\ObjectForgeAI\\artifacts\\phase01g\\benchmarks\\runs\\dice_video\\photogrammetry\\textured_mesh\\mesh_textured_roughness.png",
+    "coverage_ratio": 0.3943
+  },
+  "provenance": {
+    "contract_version": "1.0.0",
+    "percentage_evidence_observed": 30.33,
+    "percentage_surface_interpolated": 15.0,
+    "percentage_ai_estimated": 54.67
+  },
+  "geometry_metrics": {
+    "contract_version": "1.0.0",
+    "vertex_count": 302,
+    "face_count": 122,
+    "is_watertight": false,
+    "is_manifold": false,
+    "volume": null,
+    "surface_area": 411.5415185155844,
+    "bounding_box_extents": [
+      13.593194,
+      8.280901,
+      13.193604
+    ]
+  },
+  "registered_views_count": 5,
+  "total_input_views": 12,
+  "engine_used": "blender_smart_project_multiview_blend",
+  "device_used": "cpu",
+  "execution_duration_seconds": 15.15,
+  "memory_peak_mb": 3134.25,
+  "error_messages": [],
+  "diagnostics": {
+    "total_faces": 122,
+    "observed_faces": 37,
+    "unobserved_faces": 85,
+    "camera_contributions": {
+      "view_000_keyframe_000_f000000.jpg": 14,
+      "view_001_keyframe_001_f000006.jpg": 0,
+      "view_003_keyframe_003_f000012.jpg": 11,
+      "view_004_keyframe_004_f000018.jpg": 12,
+      "view_005_keyframe_005_f000021.jpg": 0
+    },
+    "exposure_gains": {
+      "view_000_keyframe_000_f000000.jpg": 1.006,
+      "view_001_keyframe_001_f000006.jpg": 1.003,
+      "view_003_keyframe_003_f000012.jpg": 0.998,
+      "view_004_keyframe_004_f000018.jpg": 0.997,
+      "view_005_keyframe_005_f000021.jpg": 0.997
+    }
+  }
+}

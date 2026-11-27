@@ -1,0 +1,14 @@
+{
+  "contract_version": "1.0.0",
+  "vertex_count": 25,
+  "face_count": 46,
+  "is_watertight": true,
+  "is_manifold": true,
+  "volume": 804.8890832180494,
+  "surface_area": 504.020803738826,
+  "bounding_box_extents": [
+    11.823806285858154,
+    11.742265224456787,
+    16.280144214630127
+  ]
+}
