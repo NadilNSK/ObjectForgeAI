@@ -18,6 +18,7 @@ import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { useAuthStore } from '@/stores/authStore';
 import { apiClient, ProjectSummary, AssetRecord } from '@/lib/api-client';
 import { formatDate, formatBytes } from '@/lib/utils';
+import EvidenceWorkspace from '@/components/evidence/EvidenceWorkspace';
 
 export default function ProjectsPage() {
   const { activeProject, setActiveProject, setActiveAsset } = useWorkspaceStore();
@@ -25,6 +26,7 @@ export default function ProjectsPage() {
 
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [projectAssets, setProjectAssets] = useState<AssetRecord[]>([]);
+  const [activeTab, setActiveTab] = useState<'evidence' | 'assets'>('evidence');
   const [newProjectName, setNewProjectName] = useState('');
   const [newProjectDesc, setNewProjectDesc] = useState('');
   const [isCreating, setIsCreating] = useState(false);
@@ -196,17 +198,33 @@ export default function ProjectsPage() {
         </div>
       </div>
 
-      {/* Asset Library for Active Project */}
+      {/* Active Project Workspace Section */}
       {activeProject && (
         <div className="space-y-4 pt-4 border-t border-border">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">
-                Reconstructed 3D Assets for &ldquo;{activeProject.name}&rdquo; ({projectAssets.length})
-              </h2>
-              <p className="text-xs text-foreground-muted mt-0.5">
-                Genuine meshes reconstructed with physical surface attribution.
-              </p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center space-x-3">
+              <button
+                type="button"
+                onClick={() => setActiveTab('evidence')}
+                className={`text-sm font-semibold uppercase tracking-wider py-1 px-3 rounded-xl border transition ${
+                  activeTab === 'evidence'
+                    ? 'bg-primary/20 text-primary-light border-primary/40'
+                    : 'text-foreground-muted hover:text-white border-transparent'
+                }`}
+              >
+                Evidence Workspace
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('assets')}
+                className={`text-sm font-semibold uppercase tracking-wider py-1 px-3 rounded-xl border transition ${
+                  activeTab === 'assets'
+                    ? 'bg-primary/20 text-primary-light border-primary/40'
+                    : 'text-foreground-muted hover:text-white border-transparent'
+                }`}
+              >
+                3D Asset Library ({projectAssets.length})
+              </button>
             </div>
             <Link
               href="/"
@@ -217,7 +235,17 @@ export default function ProjectsPage() {
             </Link>
           </div>
 
-          {projectAssets.length === 0 ? (
+          {activeTab === 'evidence' ? (
+            <div className="h-[75vh] border border-border rounded-2xl overflow-hidden shadow-2xl">
+              <EvidenceWorkspace
+                projectId={activeProject.id}
+                projectName={activeProject.name}
+                onLaunchReconstruction={() => {
+                  window.location.href = '/';
+                }}
+              />
+            </div>
+          ) : projectAssets.length === 0 ? (
             <div className="border border-dashed border-border rounded-2xl p-8 text-center text-foreground-muted text-xs">
               No 3D assets generated yet. Upload evidence in the Studio to reconstruct your first model.
             </div>

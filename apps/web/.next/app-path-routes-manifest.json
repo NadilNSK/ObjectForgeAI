@@ -1,8 +1,9 @@
 {
   "/_not-found/page": "/_not-found",
   "/login/page": "/login",
+  "/embed/[id]/page": "/embed/[id]",
+  "/jobs/page": "/jobs",
   "/projects/page": "/projects",
   "/page": "/",
-  "/register/page": "/register",
-  "/jobs/page": "/jobs"
+  "/register/page": "/register"
 }

@@ -22,6 +22,7 @@ from apps.api.routes import (
     reconstruction_config,
     jobs,
     assets,
+    exports,
 )
 
 
@@ -63,13 +64,14 @@ app.include_router(health.router, prefix="/api")
 app.include_router(health.router)  # Also expose directly at /health
 app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(projects.router, prefix=settings.API_V1_PREFIX)
-app.include_router(evidence.router, prefix=settings.API_V1_PREFIX)
 app.include_router(evidence_analysis.router, prefix=settings.API_V1_PREFIX)
+app.include_router(evidence.router, prefix=settings.API_V1_PREFIX)
 app.include_router(vision.router, prefix=settings.API_V1_PREFIX)
 app.include_router(segmentation.router, prefix=settings.API_V1_PREFIX)
 app.include_router(reconstruction_config.router, prefix=settings.API_V1_PREFIX)
 app.include_router(jobs.router, prefix=settings.API_V1_PREFIX)
 app.include_router(assets.router, prefix=settings.API_V1_PREFIX)
+app.include_router(exports.router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/")

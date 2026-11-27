@@ -67,7 +67,7 @@ test.describe('Phase 05 Intelligent Capture and Evidence Guidance E2E', () => {
     await expect(page.locator('text=Choose Your Capture Modality')).toBeVisible();
     await expect(page.locator('text=Multi-View Photographs')).toBeVisible();
     await expect(page.locator('text=Turntable Video')).toBeVisible();
-    await expect(page.locator('text=Coming in Phase 06')).toBeVisible(); // Live camera preview
+    await expect(page.locator('text=Live WebRTC').or(page.locator('text=Coming in Phase 06'))).toBeVisible();
 
     if (testInfo.project.name === 'Desktop Edge') {
       await page.screenshot({

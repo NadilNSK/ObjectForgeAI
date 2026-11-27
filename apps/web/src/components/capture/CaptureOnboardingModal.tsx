@@ -25,12 +25,14 @@ interface CaptureOnboardingModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectProfile?: (profile: 'quick' | 'accurate' | 'professional') => void;
+  onOpenLiveCamera?: () => void;
 }
 
 export default function CaptureOnboardingModal({
   isOpen,
   onClose,
   onSelectProfile,
+  onOpenLiveCamera,
 }: CaptureOnboardingModalProps) {
   const [step, setStep] = useState<number>(1);
   const [selectedModality, setSelectedModality] = useState<'photos' | 'video' | 'mixed' | 'live'>('photos');
@@ -137,21 +139,39 @@ export default function CaptureOnboardingModal({
                   </p>
                 </button>
 
-                {/* Future Live Camera Capture */}
-                <div className="p-4 rounded-xl border border-dashed border-border bg-surface-subdued/50 opacity-75 relative flex flex-col justify-between">
+                {/* Live Camera Capture */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedModality('live');
+                    if (onOpenLiveCamera) {
+                      onClose();
+                      onOpenLiveCamera();
+                    }
+                  }}
+                  className={`p-4 rounded-xl border text-left transition flex flex-col justify-between ${
+                    selectedModality === 'live'
+                      ? 'border-secondary bg-secondary/10 shadow-glow-secondary'
+                      : 'border-border bg-surface-subdued hover:border-border-active'
+                  }`}
+                >
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <Radio className="w-5 h-5 text-foreground-muted" />
-                      <span className="text-[10px] font-mono uppercase bg-surface-elevated text-secondary px-2 py-0.5 rounded border border-secondary/20">
-                        Coming in Phase 06
+                      <Radio className="w-5 h-5 text-secondary animate-pulse" />
+                      <span className="text-[10px] font-mono uppercase bg-secondary/15 text-secondary px-2 py-0.5 rounded border border-secondary/30">
+                        Live WebRTC
                       </span>
                     </div>
-                    <h4 className="font-bold text-foreground text-xs">Live Camera Feed</h4>
+                    <h4 className="font-bold text-white text-xs">Live Camera Feed</h4>
                     <p className="text-[11px] text-foreground-muted mt-1 leading-relaxed">
                       Real-time interactive camera guide with AR coverage tracking and live keyframe evaluation.
                     </p>
                   </div>
-                </div>
+                  <div className="mt-2 text-[10px] text-secondary font-semibold flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Launch Viewfinder</span>
+                  </div>
+                </button>
               </div>
             </div>
           )}

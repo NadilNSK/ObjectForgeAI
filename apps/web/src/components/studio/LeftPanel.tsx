@@ -27,6 +27,10 @@ import { apiClient, EvidenceItem, ReconstructionJob, EvidenceAnalysisFullRespons
 import { formatBytes } from '@/lib/utils';
 import CaptureOnboardingModal from '@/components/capture/CaptureOnboardingModal';
 import EvidenceReviewDrawer from '@/components/capture/EvidenceReviewDrawer';
+import LiveCameraCaptureModal from '@/components/camera/LiveCameraCaptureModal';
+import EvidenceWorkspace from '@/components/evidence/EvidenceWorkspace';
+import EvidenceInspectionModal from '@/components/evidence/EvidenceInspectionModal';
+import ReconstructionConfigPanel from './ReconstructionConfigPanel';
 
 export default function LeftPanel() {
   const { activeProject } = useWorkspaceStore();
@@ -40,6 +44,9 @@ export default function LeftPanel() {
   // Modals
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isReviewDrawerOpen, setIsReviewDrawerOpen] = useState(false);
+  const [isLiveCameraOpen, setIsLiveCameraOpen] = useState(false);
+  const [isWorkspaceOpen, setIsWorkspaceOpen] = useState(false);
+  const [inspectedItem, setInspectedItem] = useState<EvidenceItem | null>(null);
   const [analysisData, setAnalysisData] = useState<EvidenceAnalysisFullResponse | null>(null);
 
   // Generative Job Form State
@@ -57,12 +64,12 @@ export default function LeftPanel() {
 
   // Load project evidence and quick analysis
   const loadEvidence = async () => {
-    if (!activeProject) return;
+    const projId = activeProject?.id || 'sandbox-session';
     try {
-      const data = await apiClient.listEvidence(activeProject.id);
+      const data = await apiClient.listEvidence(projId);
       setEvidenceList(data);
       if (data.length > 0) {
-        apiClient.analyzeEvidenceFull(activeProject.id).then(setAnalysisData).catch(() => {});
+        apiClient.analyzeEvidenceFull(projId).then(setAnalysisData).catch(() => {});
       } else {
         setAnalysisData(null);
       }
@@ -168,6 +175,14 @@ export default function LeftPanel() {
               <span className="font-semibold text-[11px]">Capture Guide</span>
             </button>
 
+            <button
+              onClick={() => setIsLiveCameraOpen(true)}
+              className="flex items-center space-x-1.5 text-emerald-400 hover:text-white px-2 py-1 rounded-lg hover:bg-surface-elevated transition"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span className="font-semibold text-[11px]">Live Camera</span>
+            </button>
+
             {activeProject && (
               <button
                 onClick={() => setIsReviewDrawerOpen(true)}
@@ -224,193 +239,42 @@ export default function LeftPanel() {
           )}
 
           {activeTab === 'generate' ? (
-            <form onSubmit={handleSubmitJob} className="space-y-4">
-              {/* Engine Mode Selection */}
-              <div>
-                <label className="text-[11px] font-semibold text-foreground-muted uppercase tracking-wider block mb-2">
-                  Reconstruction Pipeline
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEngineMode('photogrammetry')}
-                    className={`p-2.5 rounded-xl border text-left transition flex flex-col ${
-                      engineMode === 'photogrammetry'
-                        ? 'border-primary bg-primary/10 text-white'
-                        : 'border-border bg-surface-subdued text-foreground-muted hover:border-border-active'
-                    }`}
-                  >
-                    <span className="font-semibold text-xs text-foreground flex items-center gap-1.5">
-                      <Camera className="w-3.5 h-3.5 text-secondary" />
-                      Multi-View
-                    </span>
-                    <span className="text-[10px] text-foreground-muted mt-0.5">SfM + MVS + UV</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setEngineMode('single_image')}
-                    className={`p-2.5 rounded-xl border text-left transition flex flex-col ${
-                      engineMode === 'single_image'
-                        ? 'border-primary bg-primary/10 text-white'
-                        : 'border-border bg-surface-subdued text-foreground-muted hover:border-border-active'
-                    }`}
-                  >
-                    <span className="font-semibold text-xs text-foreground flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-primary-light" />
-                      Single Photo
-                    </span>
-                    <span className="text-[10px] text-foreground-muted mt-0.5">TripoSR Neural</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setEngineMode('video')}
-                    className={`p-2.5 rounded-xl border text-left transition flex flex-col ${
-                      engineMode === 'video'
-                        ? 'border-primary bg-primary/10 text-white'
-                        : 'border-border bg-surface-subdued text-foreground-muted hover:border-border-active'
-                    }`}
-                  >
-                    <span className="font-semibold text-xs text-foreground flex items-center gap-1.5">
-                      <Video className="w-3.5 h-3.5 text-secondary" />
-                      Video-to-3D
-                    </span>
-                    <span className="text-[10px] text-foreground-muted mt-0.5">Turntable keyframes</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setEngineMode('hybrid')}
-                    className={`p-2.5 rounded-xl border text-left transition flex flex-col ${
-                      engineMode === 'hybrid'
-                        ? 'border-primary bg-primary/10 text-white'
-                        : 'border-border bg-surface-subdued text-foreground-muted hover:border-border-active'
-                    }`}
-                  >
-                    <span className="font-semibold text-xs text-foreground flex items-center gap-1.5">
-                      <Layers className="w-3.5 h-3.5 text-primary-light" />
-                      Hybrid Prior
-                    </span>
-                    <span className="text-[10px] text-foreground-muted mt-0.5">Sfm + AI prior</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Quality Profile Picker */}
-              <div>
-                <label className="text-[11px] font-semibold text-foreground-muted uppercase tracking-wider block mb-2">
-                  Quality Preset
-                </label>
-                <div className="grid grid-cols-4 gap-1.5 bg-surface-subdued p-1 rounded-xl border border-border">
-                  {(['fast', 'balanced', 'high', 'ultra'] as const).map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => setQualityProfile(q)}
-                      className={`py-1 rounded-lg text-center font-medium capitalize transition ${
-                        qualityProfile === q
-                          ? 'bg-surface-elevated text-white font-semibold'
-                          : 'text-foreground-muted hover:text-white'
-                      }`}
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Hybrid Mode Consent Checkbox */}
-              {engineMode === 'hybrid' && (
-                <div className="p-3 rounded-xl bg-primary/10 border border-primary/30 space-y-2">
-                  <div className="flex items-center space-x-2 text-primary-light font-semibold">
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>Hybrid Provenance Consent</span>
-                  </div>
-                  <p className="text-[10px] text-foreground-muted leading-relaxed">
-                    Hybrid mode completes unobserved surface regions with AI priors while tracking physical evidence.
-                  </p>
-                  <label className="flex items-center space-x-2 cursor-pointer mt-1">
-                    <input
-                      type="checkbox"
-                      checked={consentHybrid}
-                      onChange={(e) => setConsentHybrid(e.target.checked)}
-                      className="rounded border-border bg-surface text-primary focus:ring-0"
-                    />
-                    <span className="text-[11px] text-foreground">
-                      Consent to approximate AI completion
-                    </span>
-                  </label>
-                </div>
-              )}
-
-              {/* Estimation Card */}
-              <div className="bg-surface-subdued p-3 rounded-xl border border-border space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">
-                    Resource Estimation
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleEstimate}
-                    disabled={isEstimating || !activeProject}
-                    className="text-secondary hover:underline text-[11px] flex items-center space-x-1"
-                  >
-                    <RefreshCw className={`w-3 h-3 ${isEstimating ? 'animate-spin' : ''}`} />
-                    <span>Estimate</span>
-                  </button>
-                </div>
-
-                {estimateData ? (
-                  <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
-                    <div className="bg-surface p-2 rounded-lg border border-border">
-                      <span className="text-foreground-muted block text-[10px]">Runtime</span>
-                      <span className="text-foreground font-semibold">
-                        ~{estimateData.estimated_seconds}s
-                      </span>
-                    </div>
-                    <div className="bg-surface p-2 rounded-lg border border-border">
-                      <span className="text-foreground-muted block text-[10px]">VRAM / HW</span>
-                      <span className="text-foreground font-semibold">
-                        {estimateData.estimated_vram_gb} GB ({estimateData.recommended_hardware})
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-[10px] text-foreground-muted">
-                    Click estimate to evaluate compute and memory requirements.
-                  </p>
-                )}
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting || !activeProject}
-                className="w-full py-2.5 rounded-xl font-semibold bg-primary hover:bg-primary-hover text-white shadow-glow-primary transition flex items-center justify-center space-x-2 disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Dispatching to Engine...</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-4 h-4 fill-white" />
-                    <span>Generate 3D Model</span>
-                  </>
-                )}
-              </button>
-            </form>
+            <ReconstructionConfigPanel
+              projectId={activeProject?.id || 'sandbox-session'}
+              evidenceList={evidenceList}
+              onJobSubmitted={(job) => {
+                setJobSuccessMessage(`Job dispatched! Stage: ${job.current_stage || 'queued'}`);
+              }}
+            />
           ) : (
             /* Evidence File Management */
             <div className="space-y-4">
+              {/* Live Camera Quick Launch Banner */}
+              <button
+                type="button"
+                onClick={() => setIsLiveCameraOpen(true)}
+                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-secondary/15 to-primary/15 border border-secondary/30 hover:border-secondary text-white font-semibold flex items-center justify-center space-x-2 transition shadow"
+              >
+                <Camera className="w-4 h-4 text-secondary" />
+                <span>Launch Live Camera Viewfinder</span>
+              </button>
+
+              {/* Full Evidence Workspace Launcher */}
+              <button
+                type="button"
+                onClick={() => setIsWorkspaceOpen(true)}
+                className="w-full py-2 px-3 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/40 text-primary-light font-semibold flex items-center justify-center space-x-2 transition shadow"
+              >
+                <Layers className="w-4 h-4 text-primary-light" />
+                <span>Open Evidence Workspace ({evidenceList.length})</span>
+              </button>
+
               {/* Upload Dropzone */}
               <label className="block border-2 border-dashed border-border hover:border-primary/50 bg-surface-subdued hover:bg-surface rounded-2xl p-5 text-center cursor-pointer transition">
                 <UploadCloud className="w-6 h-6 text-foreground-muted mx-auto mb-2" />
                 <span className="font-semibold text-foreground block">Drop evidence files</span>
                 <span className="text-[10px] text-foreground-muted block mt-0.5">
-                  PNG, JPG, WEBP, MP4, MOV (Multi-view or video)
+                  PNG, JPG, WEBP, MP4, MOV, WEBM (Multi-view or video)
                 </span>
                 <input
                   type="file"
@@ -454,18 +318,19 @@ export default function LeftPanel() {
                   evidenceList.map((item) => (
                     <div
                       key={item.id}
-                      className="p-2.5 bg-surface-subdued border border-border hover:border-border-active rounded-xl flex items-center justify-between"
+                      onClick={() => setInspectedItem(item)}
+                      className="p-2.5 bg-surface-subdued border border-border hover:border-border-active rounded-xl flex items-center justify-between cursor-pointer transition"
                     >
                       <div className="flex items-center space-x-2.5 truncate">
                         <FileImage className="w-4 h-4 text-primary-light shrink-0" />
                         <div className="truncate">
-                          <p className="font-medium text-foreground truncate">{item.file_name}</p>
+                          <p className="font-medium text-foreground truncate">{item.file_name || item.filename}</p>
                           <p className="text-[10px] text-foreground-muted font-mono">
-                            {formatBytes(item.file_size)} • {item.file_type.toUpperCase()}
+                            {formatBytes(item.file_size_bytes || item.file_size || 0)} • {item.file_type.toUpperCase()}
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-1.5 shrink-0">
+                      <div className="flex items-center space-x-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                         {item.quality_score ? (
                           <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20">
                             Q: {Math.round(item.quality_score * 100)}%
@@ -475,7 +340,7 @@ export default function LeftPanel() {
                         )}
                         <button
                           type="button"
-                          onClick={() => setIsReviewDrawerOpen(true)}
+                          onClick={() => setInspectedItem(item)}
                           title="Inspect Target & Quality"
                           className="p-1 rounded text-foreground-muted hover:text-white hover:bg-surface-elevated transition"
                         >
@@ -496,6 +361,15 @@ export default function LeftPanel() {
         isOpen={isOnboardingOpen}
         onClose={() => setIsOnboardingOpen(false)}
         onSelectProfile={handleApplyOnboardingProfile}
+        onOpenLiveCamera={() => setIsLiveCameraOpen(true)}
+      />
+
+      {/* Live Camera Modal */}
+      <LiveCameraCaptureModal
+        projectId={activeProject?.id || 'sandbox-session'}
+        isOpen={isLiveCameraOpen}
+        onClose={() => setIsLiveCameraOpen(false)}
+        onEvidenceSubmitted={() => loadEvidence()}
       />
 
       {/* Evidence Review & Quality Drawer */}
@@ -510,6 +384,40 @@ export default function LeftPanel() {
           }}
         />
       )}
+
+      {/* Dedicated Evidence Workspace Modal */}
+      {isWorkspaceOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/85 backdrop-blur-md animate-fade-in">
+          <div className="bg-surface border border-border w-full max-w-7xl h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
+            <button
+              onClick={() => setIsWorkspaceOpen(false)}
+              className="absolute top-4 right-4 z-30 p-2 rounded-xl bg-surface-elevated/90 text-foreground-muted hover:text-white border border-border transition"
+            >
+              ✕
+            </button>
+            <EvidenceWorkspace
+              projectId={activeProject?.id || 'sandbox-session'}
+              projectName={activeProject?.name || 'Sandbox Project'}
+              onLaunchReconstruction={(ids) => {
+                setIsWorkspaceOpen(false);
+                setActiveTab('generate');
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Evidence Inspection Modal */}
+      <EvidenceInspectionModal
+        projectId={activeProject?.id || 'sandbox-session'}
+        evidenceItem={inspectedItem}
+        isOpen={!!inspectedItem}
+        onClose={() => setInspectedItem(null)}
+        onItemUpdated={() => loadEvidence()}
+        onRetakeRequested={(item) => {
+          setIsLiveCameraOpen(true);
+        }}
+      />
     </>
   );
 }

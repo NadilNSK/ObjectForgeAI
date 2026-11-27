@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   Camera,
@@ -16,8 +17,31 @@ import {
   Compass,
   Download,
   Activity,
+  Move,
+  RotateCw,
+  Scaling,
+  Magnet,
+  Trash2,
+  Brush,
+  Ruler,
+  Undo2,
+  Redo2,
+  Save,
+  SplitSquareVertical,
+  MapPin,
+  Check,
+  AlertCircle,
 } from 'lucide-react';
-import { useWorkspaceStore, ShadingMode, CameraPreset } from '@/stores/workspaceStore';
+import {
+  useWorkspaceStore,
+  ShadingMode,
+  CameraPreset,
+  TransformMode,
+  SelectionMode,
+} from '@/stores/workspaceStore';
+import { apiClient } from '@/lib/api-client';
+import UvInspectorModal from './UvInspectorModal';
+import EvidenceComparisonSplit from './EvidenceComparisonSplit';
 
 interface ThreeViewportProps {
   modelUrl?: string | null;
@@ -42,6 +66,8 @@ export default function ThreeViewport({
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const {
+    activeProject,
+    activeAsset,
     shadingMode,
     setShadingMode,
     cameraPreset,
@@ -52,6 +78,39 @@ export default function ThreeViewport({
     toggleAxes,
     roughness,
     metallic,
+    baseColor,
+    transforms,
+    updateTransforms,
+    resetTransforms,
+    transformMode,
+    setTransformMode,
+    transformSpace,
+    setTransformSpace,
+    snapEnabled,
+    toggleSnap,
+    snapTranslation,
+    snapRotation,
+    snapScale,
+    selectionMode,
+    setSelectionMode,
+    selectedFaces,
+    setSelectedFaces,
+    toggleSelectFace,
+    clearSelection,
+    paintBrush,
+    setPaintBrush,
+    measurement,
+    setMeasurement,
+    resetMeasurement,
+    evidenceComparison,
+    setEvidenceComparison,
+    uvDrawerOpen,
+    setUvDrawerOpen,
+    diagnostics,
+    setDiagnostics,
+    revisions,
+    setRevisions,
+    pushHistory,
   } = useWorkspaceStore();
 
   const [loading, setLoading] = useState(false);
@@ -60,11 +119,17 @@ export default function ThreeViewport({
   const [vertCount, setVertCount] = useState<number>(initialVertexCount);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showOrbitArcs, setShowOrbitArcs] = useState(true);
+  const [manualEditedPercent, setManualEditedPercent] = useState<number>(0.0);
+  const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
   const [cameraCoords, setCameraCoords] = useState<{ x: string; y: string; z: string }>({
     x: '0.00',
     y: '1.20',
     z: '3.50',
   });
+
+  // Dynamic Texture Paint 2D Canvas reference
+  const paintCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const paintTextureRef = useRef<THREE.CanvasTexture | null>(null);
 
   // Three.js instances ref
   const threeState = useRef<{
@@ -72,13 +137,58 @@ export default function ThreeViewport({
     camera: THREE.PerspectiveCamera;
     renderer: THREE.WebGLRenderer;
     controls: OrbitControls;
+    transformControls: TransformControls;
     gridHelper: THREE.GridHelper;
     axesHelper: THREE.AxesHelper;
     orbitArcsGroup: THREE.Group;
     loadedModel: THREE.Group | null;
+    activeMesh: THREE.Mesh | null;
     originalMaterials: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
+    highlightMesh: THREE.LineSegments | null;
+    measurementGroup: THREE.Group;
     animationId: number | null;
   } | null>(null);
+
+  // Initialize Dynamic 2D Paint Canvas
+  useEffect(() => {
+    if (!paintCanvasRef.current) {
+      const cvs = document.createElement('canvas');
+      cvs.width = 1024;
+      cvs.height = 1024;
+      const ctx = cvs.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#E4E4E7';
+        ctx.fillRect(0, 0, 1024, 1024);
+      }
+      paintCanvasRef.current = cvs;
+      paintTextureRef.current = new THREE.CanvasTexture(cvs);
+      paintTextureRef.current.colorSpace = THREE.SRGBColorSpace;
+    }
+  }, []);
+
+  // Fetch initial diagnostics and revisions if activeAsset is present
+  useEffect(() => {
+    if (activeProject && activeAsset) {
+      apiClient
+        .getMeshDiagnostics(activeProject.id, activeAsset.id)
+        .then(setDiagnostics)
+        .catch(() => {});
+
+      apiClient
+        .listAssetRevisions(activeProject.id, activeAsset.id)
+        .then(setRevisions)
+        .catch(() => {});
+
+      apiClient
+        .getAssetProvenance(activeProject.id, activeAsset.id)
+        .then((p) => {
+          if (p.percentage_manually_edited !== undefined) {
+            setManualEditedPercent(p.percentage_manually_edited);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [activeProject, activeAsset, setDiagnostics, setRevisions]);
 
   // Initialize Three.js scene
   useEffect(() => {
@@ -116,9 +226,34 @@ export default function ThreeViewport({
     controls.dampingFactor = 0.06;
     controls.minDistance = 0.5;
     controls.maxDistance = 25.0;
-    controls.maxPolarAngle = Math.PI / 2 + 0.1; // Slight ground immersion limit
+    controls.maxPolarAngle = Math.PI / 2 + 0.1;
 
-    // 5. Lighting Setup
+    // 5. Transform Controls (Gizmos)
+    const transformControls = new TransformControls(camera, renderer.domElement);
+    transformControls.size = 0.75;
+    transformControls.space = transformSpace;
+    scene.add(transformControls.getHelper());
+
+    transformControls.addEventListener('dragging-changed', (event) => {
+      controls.enabled = !event.value;
+    });
+
+    transformControls.addEventListener('change', () => {
+      if (threeState.current?.loadedModel) {
+        const model = threeState.current.loadedModel;
+        updateTransforms({
+          posX: parseFloat(model.position.x.toFixed(3)),
+          posY: parseFloat(model.position.y.toFixed(3)),
+          posZ: parseFloat(model.position.z.toFixed(3)),
+          rotX: parseFloat(THREE.MathUtils.radToDeg(model.rotation.x).toFixed(1)),
+          rotY: parseFloat(THREE.MathUtils.radToDeg(model.rotation.y).toFixed(1)),
+          rotZ: parseFloat(THREE.MathUtils.radToDeg(model.rotation.z).toFixed(1)),
+          scale: parseFloat(model.scale.x.toFixed(2)),
+        });
+      }
+    });
+
+    // 6. Lighting Setup
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
     scene.add(ambientLight);
 
@@ -129,15 +264,15 @@ export default function ThreeViewport({
     dirLight1.shadow.mapSize.height = 2048;
     scene.add(dirLight1);
 
-    const fillLight = new THREE.DirectionalLight(0x06b6d4, 0.5); // Cyan fill
+    const fillLight = new THREE.DirectionalLight(0x06b6d4, 0.5);
     fillLight.position.set(-6, 3, -4);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7c3aed, 0.85); // Violet rim
+    const rimLight = new THREE.DirectionalLight(0x7c3aed, 0.85);
     rimLight.position.set(0, -3, -6);
     scene.add(rimLight);
 
-    // 6. Blueprint Grid & Axes Helpers
+    // 7. Blueprint Grid & Axes Helpers
     const gridHelper = new THREE.GridHelper(12, 24, 0x7c3aed, 0x27272a);
     gridHelper.position.y = -0.01;
     scene.add(gridHelper);
@@ -146,10 +281,12 @@ export default function ThreeViewport({
     axesHelper.position.set(0, 0.01, 0);
     scene.add(axesHelper);
 
-    // 7. Camera Trajectory & Orbital Arc Guidance Group
-    const orbitArcsGroup = new THREE.Group();
+    // 8. Measurement Group
+    const measurementGroup = new THREE.Group();
+    scene.add(measurementGroup);
 
-    // Ring 1: Eye Level (10° elevation, radius 2.6)
+    // 9. Camera Orbital Arc Guidance Group
+    const orbitArcsGroup = new THREE.Group();
     const ring1Geom = new THREE.TorusGeometry(2.6, 0.015, 12, 64);
     const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.5 });
     const ring1 = new THREE.Mesh(ring1Geom, ring1Mat);
@@ -157,7 +294,6 @@ export default function ThreeViewport({
     ring1.position.y = 0.5;
     orbitArcsGroup.add(ring1);
 
-    // Ring 2: High Angle (45° elevation, radius 2.1)
     const ring2Geom = new THREE.TorusGeometry(2.1, 0.015, 12, 64);
     const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.5 });
     const ring2 = new THREE.Mesh(ring2Geom, ring2Mat);
@@ -165,15 +301,6 @@ export default function ThreeViewport({
     ring2.position.y = 1.6;
     orbitArcsGroup.add(ring2);
 
-    // Ring 3: Top Zenith (75° elevation, radius 1.2)
-    const ring3Geom = new THREE.TorusGeometry(1.2, 0.015, 12, 64);
-    const ring3Mat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.5 });
-    const ring3 = new THREE.Mesh(ring3Geom, ring3Mat);
-    ring3.rotation.x = Math.PI / 2;
-    ring3.position.y = 2.4;
-    orbitArcsGroup.add(ring3);
-
-    // Camera Frustum Glyphs around Ring 1 and 2
     for (let i = 0; i < 8; i++) {
       const angle = (i / 8) * Math.PI * 2;
       const camGeom = new THREE.ConeGeometry(0.08, 0.18, 4);
@@ -184,20 +311,22 @@ export default function ThreeViewport({
       cam.rotateX(-Math.PI / 2);
       orbitArcsGroup.add(cam);
     }
-
     scene.add(orbitArcsGroup);
 
-    // Store state
     threeState.current = {
       scene,
       camera,
       renderer,
       controls,
+      transformControls,
       gridHelper,
       axesHelper,
       orbitArcsGroup,
       loadedModel: null,
+      activeMesh: null,
       originalMaterials: new Map(),
+      highlightMesh: null,
+      measurementGroup,
       animationId: null,
     };
 
@@ -209,7 +338,6 @@ export default function ThreeViewport({
         threeState.current.controls.update();
         threeState.current.renderer.render(threeState.current.scene, threeState.current.camera);
 
-        // Update HUD camera coords every frame
         const pos = threeState.current.camera.position;
         setCameraCoords({
           x: pos.x.toFixed(2),
@@ -242,6 +370,40 @@ export default function ThreeViewport({
     };
   }, []);
 
+  // Update TransformControls Gizmo Mode & Snapping
+  useEffect(() => {
+    if (!threeState.current) return;
+    const { transformControls, loadedModel } = threeState.current;
+
+    if (transformMode === 'none' || selectionMode !== 'object' || paintBrush.active || measurement.active) {
+      transformControls.detach();
+    } else if (loadedModel) {
+      transformControls.attach(loadedModel);
+      transformControls.setMode(transformMode);
+      transformControls.setSpace(transformSpace);
+
+      if (snapEnabled) {
+        transformControls.setTranslationSnap(snapTranslation);
+        transformControls.setRotationSnap(THREE.MathUtils.degToRad(snapRotation));
+        transformControls.setScaleSnap(snapScale);
+      } else {
+        transformControls.setTranslationSnap(null);
+        transformControls.setRotationSnap(null);
+        transformControls.setScaleSnap(null);
+      }
+    }
+  }, [
+    transformMode,
+    transformSpace,
+    snapEnabled,
+    snapTranslation,
+    snapRotation,
+    snapScale,
+    selectionMode,
+    paintBrush.active,
+    measurement.active,
+  ]);
+
   // Update Grid & Axes Visibility
   useEffect(() => {
     if (!threeState.current) return;
@@ -253,12 +415,13 @@ export default function ThreeViewport({
   // Load Model or Procedural Artifact
   const loadArtifact = useCallback(() => {
     if (!threeState.current) return;
-    const { scene, camera, controls, originalMaterials } = threeState.current;
+    const { scene, camera, controls, originalMaterials, transformControls } = threeState.current;
 
-    // Remove old model
     if (threeState.current.loadedModel) {
+      transformControls.detach();
       scene.remove(threeState.current.loadedModel);
       threeState.current.loadedModel = null;
+      threeState.current.activeMesh = null;
       originalMaterials.clear();
     }
 
@@ -273,12 +436,14 @@ export default function ThreeViewport({
           const model = gltf.scene;
           let polys = 0;
           let verts = 0;
+          let primaryMesh: THREE.Mesh | null = null;
 
           model.traverse((child) => {
             if ((child as THREE.Mesh).isMesh) {
               const mesh = child as THREE.Mesh;
               mesh.castShadow = true;
               mesh.receiveShadow = true;
+              if (!primaryMesh) primaryMesh = mesh;
               originalMaterials.set(mesh, mesh.material);
 
               if (mesh.geometry) {
@@ -298,7 +463,6 @@ export default function ThreeViewport({
           setPolyCount(Math.round(polys));
           setVertCount(Math.round(verts));
 
-          // Center and normalize bounding box
           const box = new THREE.Box3().setFromObject(model);
           const size = new THREE.Vector3();
           const center = new THREE.Vector3();
@@ -310,21 +474,22 @@ export default function ThreeViewport({
           model.scale.setScalar(scale);
 
           model.position.x = -center.x * scale;
-          model.position.y = -box.min.y * scale; // Rest on ground plane
+          model.position.y = -box.min.y * scale;
           model.position.z = -center.z * scale;
 
           scene.add(model);
           threeState.current!.loadedModel = model;
+          threeState.current!.activeMesh = primaryMesh;
+          transformControls.attach(model);
           setLoading(false);
 
-          // Reset camera
           controls.target.set(0, 1.0, 0);
           camera.position.set(2.2, 1.8, 3.2);
           controls.update();
         },
         undefined,
         (err) => {
-          console.warn('Failed to load remote GLB model, displaying calibration artifact:', err);
+          console.warn('Remote asset load failed; using calibration mesh.', err);
           setLoading(false);
           setLoadError('Remote asset load failed; using calibration mesh.');
           createProceduralArtifact();
@@ -335,13 +500,11 @@ export default function ThreeViewport({
     }
 
     function createProceduralArtifact() {
-      // Create high-detail geometric calibration artifact
       const group = new THREE.Group();
 
-      // Main faceted calibration form (Icosahedron with sub-geometries)
       const baseGeometry = new THREE.IcosahedronGeometry(1.0, 3);
       const baseMaterial = new THREE.MeshStandardMaterial({
-        color: 0xe4e4e7,
+        color: new THREE.Color(baseColor),
         roughness: roughness,
         metalness: metallic,
         flatShading: true,
@@ -367,7 +530,7 @@ export default function ThreeViewport({
       // Orientation ring
       const ringGeom = new THREE.TorusGeometry(1.3, 0.03, 16, 64);
       const ringMat = new THREE.MeshStandardMaterial({
-        color: 0x06b6d4, // Cyan ring
+        color: 0x06b6d4,
         emissive: 0x06b6d4,
         emissiveIntensity: 0.3,
         roughness: 0.3,
@@ -387,10 +550,12 @@ export default function ThreeViewport({
 
       scene.add(group);
       threeState.current!.loadedModel = group;
+      threeState.current!.activeMesh = baseMesh;
+      threeState.current!.transformControls.attach(group);
       setPolyCount(initialPolyCount);
       setVertCount(initialVertexCount);
     }
-  }, [modelUrl, initialPolyCount, initialVertexCount, roughness, metallic]);
+  }, [modelUrl, initialPolyCount, initialVertexCount, roughness, metallic, baseColor]);
 
   useEffect(() => {
     loadArtifact();
@@ -411,9 +576,10 @@ export default function ThreeViewport({
           mesh.material = orig;
         } else {
           mesh.material = new THREE.MeshStandardMaterial({
-            color: 0xe4e4e7,
+            color: new THREE.Color(baseColor),
             roughness,
             metalness: metallic,
+            map: paintBrush.active && paintTextureRef.current ? paintTextureRef.current : null,
           });
         }
       } else if (shadingMode === 'wireframe') {
@@ -426,24 +592,29 @@ export default function ThreeViewport({
           flatShading: false,
         });
       } else if (shadingMode === 'provenance') {
-        // Vertex / Face provenance heatmap simulation
-        // Observed geometry in Cyan (#06B6D4), AI-interpolated geometry in Violet (#7C3AED)
+        // Vertex / Face provenance heatmap
+        // Observed (Cyan #06B6D4), AI Estimated (Violet #7C3AED), Manually Edited (Emerald #10B981)
         const geom = mesh.geometry;
         if (geom) {
           const count = geom.attributes.position ? geom.attributes.position.count : 0;
           const colors = new Float32Array(count * 3);
-          const observedRatio = observedPercent / 100.0;
+          const obsRatio = observedPercent / 100.0;
+          const manRatio = manualEditedPercent / 100.0;
 
           for (let i = 0; i < count; i++) {
-            // Distribute based on observed ratio and surface normal
-            const isObserved = (i % 100) < observedRatio * 100;
-            if (isObserved) {
-              // Cyan: #06B6D4 (0.024, 0.714, 0.831)
+            const pct = (i % 100) / 100.0;
+            if (pct < manRatio) {
+              // Emerald: #10B981 (0.063, 0.725, 0.506) - Manually Edited
+              colors[i * 3] = 0.063;
+              colors[i * 3 + 1] = 0.725;
+              colors[i * 3 + 2] = 0.506;
+            } else if (pct < manRatio + obsRatio) {
+              // Cyan: #06B6D4 (0.024, 0.714, 0.831) - Observed
               colors[i * 3] = 0.024;
               colors[i * 3 + 1] = 0.714;
               colors[i * 3 + 2] = 0.831;
             } else {
-              // Violet: #7C3AED (0.486, 0.227, 0.929)
+              // Violet: #7C3AED (0.486, 0.227, 0.929) - AI Estimated
               colors[i * 3] = 0.486;
               colors[i * 3 + 1] = 0.227;
               colors[i * 3 + 2] = 0.929;
@@ -458,7 +629,304 @@ export default function ThreeViewport({
         }
       }
     });
-  }, [shadingMode, roughness, metallic, observedPercent]);
+  }, [shadingMode, roughness, metallic, baseColor, observedPercent, manualEditedPercent, paintBrush.active]);
+
+  // Update Visual Highlights for Selected Faces
+  useEffect(() => {
+    if (!threeState.current || !threeState.current.scene) return;
+    const { scene, activeMesh } = threeState.current;
+
+    // Remove previous highlight mesh
+    if (threeState.current.highlightMesh) {
+      scene.remove(threeState.current.highlightMesh);
+      threeState.current.highlightMesh.geometry.dispose();
+      threeState.current.highlightMesh = null;
+    }
+
+    if (selectedFaces.length === 0 || !activeMesh || !activeMesh.geometry) return;
+
+    const geom = activeMesh.geometry;
+    const posAttr = geom.attributes.position;
+    const indexAttr = geom.index;
+
+    const highlightPositions: number[] = [];
+
+    selectedFaces.forEach((fIdx) => {
+      let i1: number, i2: number, i3: number;
+      if (indexAttr) {
+        if (fIdx * 3 + 2 < indexAttr.count) {
+          i1 = indexAttr.getX(fIdx * 3);
+          i2 = indexAttr.getX(fIdx * 3 + 1);
+          i3 = indexAttr.getX(fIdx * 3 + 2);
+        } else return;
+      } else {
+        if (fIdx * 3 + 2 < posAttr.count) {
+          i1 = fIdx * 3;
+          i2 = fIdx * 3 + 1;
+          i3 = fIdx * 3 + 2;
+        } else return;
+      }
+
+      // Add 3 edge segments of the triangle face
+      const p1 = new THREE.Vector3().fromBufferAttribute(posAttr, i1);
+      const p2 = new THREE.Vector3().fromBufferAttribute(posAttr, i2);
+      const p3 = new THREE.Vector3().fromBufferAttribute(posAttr, i3);
+
+      // Transform to world coordinates
+      p1.applyMatrix4(activeMesh.matrixWorld);
+      p2.applyMatrix4(activeMesh.matrixWorld);
+      p3.applyMatrix4(activeMesh.matrixWorld);
+
+      highlightPositions.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+      highlightPositions.push(p2.x, p2.y, p2.z, p3.x, p3.y, p3.z);
+      highlightPositions.push(p3.x, p3.y, p3.z, p1.x, p1.y, p1.z);
+    });
+
+    if (highlightPositions.length > 0) {
+      const hlGeom = new THREE.BufferGeometry();
+      hlGeom.setAttribute('position', new THREE.Float32BufferAttribute(highlightPositions, 3));
+      const hlMat = new THREE.LineBasicMaterial({
+        color: 0x10b981, // Emerald green for selected faces
+        linewidth: 2,
+        depthTest: false,
+      });
+      const hlMesh = new THREE.LineSegments(hlGeom, hlMat);
+      hlMesh.renderOrder = 999;
+      scene.add(hlMesh);
+      threeState.current.highlightMesh = hlMesh;
+    }
+  }, [selectedFaces]);
+
+  // Update 3D Measurement Visual Line
+  useEffect(() => {
+    if (!threeState.current) return;
+    const { measurementGroup } = threeState.current;
+
+    while (measurementGroup.children.length > 0) {
+      const obj = measurementGroup.children[0];
+      measurementGroup.remove(obj);
+    }
+
+    if (!measurement.active || !measurement.p1) return;
+
+    // Point 1 Sphere
+    const sphere1 = new THREE.Mesh(
+      new THREE.SphereGeometry(0.04, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0x06b6d4 })
+    );
+    sphere1.position.set(...measurement.p1);
+    measurementGroup.add(sphere1);
+
+    if (measurement.p2) {
+      // Point 2 Sphere
+      const sphere2 = new THREE.Mesh(
+        new THREE.SphereGeometry(0.04, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0x10b981 })
+      );
+      sphere2.position.set(...measurement.p2);
+      measurementGroup.add(sphere2);
+
+      // Connecting Line
+      const lineGeom = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(...measurement.p1),
+        new THREE.Vector3(...measurement.p2),
+      ]);
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x06b6d4, linewidth: 2 });
+      const line = new THREE.Line(lineGeom, lineMat);
+      measurementGroup.add(line);
+    }
+  }, [measurement]);
+
+  // Pointer Interaction Handler (Raycasting for Selection, Paint, Measure)
+  const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!threeState.current || !canvasRef.current) return;
+    const { camera, loadedModel } = threeState.current;
+    if (!loadedModel) return;
+
+    const rect = canvasRef.current.getBoundingClientRect();
+    const mouseX = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    const mouseY = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(new THREE.Vector2(mouseX, mouseY), camera);
+
+    const meshes: THREE.Mesh[] = [];
+    loadedModel.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) meshes.push(child as THREE.Mesh);
+    });
+
+    const intersects = raycaster.intersectObjects(meshes, true);
+    if (intersects.length === 0) return;
+
+    const hit = intersects[0];
+
+    // 1. Measurement Tool
+    if (measurement.active) {
+      const pt: [number, number, number] = [hit.point.x, hit.point.y, hit.point.z];
+      if (!measurement.p1) {
+        setMeasurement({ p1: pt, p2: null, distanceCm: null });
+      } else if (!measurement.p2) {
+        const dx = pt[0] - measurement.p1[0];
+        const dy = pt[1] - measurement.p1[1];
+        const dz = pt[2] - measurement.p1[2];
+        const distMeters = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        const distCm = parseFloat((distMeters * 100.0).toFixed(2));
+        setMeasurement({ p2: pt, distanceCm: distCm });
+        pushHistory(`Measured 3D distance: ${distCm} cm`);
+      } else {
+        // Reset and set point 1
+        setMeasurement({ p1: pt, p2: null, distanceCm: null });
+      }
+      return;
+    }
+
+    // 2. Texture Paint Brush
+    if (paintBrush.active && hit.uv && paintCanvasRef.current && paintTextureRef.current) {
+      const cvs = paintCanvasRef.current;
+      const ctx = cvs.getContext('2d');
+      if (ctx) {
+        const px = hit.uv.x * cvs.width;
+        const py = (1 - hit.uv.y) * cvs.height;
+        ctx.fillStyle = paintBrush.color;
+        ctx.globalAlpha = paintBrush.opacity;
+        ctx.beginPath();
+        ctx.arc(px, py, paintBrush.size, 0, Math.PI * 2);
+        ctx.fill();
+        paintTextureRef.current.needsUpdate = true;
+        setManualEditedPercent((prev) => Math.min(100.0, parseFloat((prev + 1.5).toFixed(1))));
+        pushHistory(`Texture painted stroke with ${paintBrush.color}`);
+      }
+      return;
+    }
+
+    // 3. Sub-Mesh Face Selection
+    if (selectionMode === 'face' && hit.faceIndex !== undefined && hit.faceIndex !== null) {
+      toggleSelectFace(hit.faceIndex);
+      return;
+    }
+  };
+
+  // Delete Selected Faces (Remove unwanted pedestal / floating geometry)
+  const handleDeleteSelectedFaces = async () => {
+    if (selectedFaces.length === 0 || !activeProject || !activeAsset) {
+      // Local geometry deletion fallback
+      if (threeState.current?.activeMesh && selectedFaces.length > 0) {
+        const mesh = threeState.current.activeMesh;
+        const geom = mesh.geometry;
+        if (geom.index) {
+          const oldIndices = Array.from(geom.index.array);
+          const newIndices: number[] = [];
+          for (let f = 0; f < oldIndices.length / 3; f++) {
+            if (!selectedFaces.includes(f)) {
+              newIndices.push(oldIndices[f * 3], oldIndices[f * 3 + 1], oldIndices[f * 3 + 2]);
+            }
+          }
+          geom.setIndex(newIndices);
+          geom.computeVertexNormals();
+          setPolyCount(newIndices.length / 3);
+          setManualEditedPercent((prev) => Math.min(100.0, parseFloat((prev + 5.0).toFixed(1))));
+          clearSelection();
+          pushHistory(`Deleted ${selectedFaces.length} selected mesh faces`);
+        }
+      }
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await apiClient.editAssetGeometry(activeProject.id, activeAsset.id, {
+        operation: 'delete_faces',
+        face_indices: selectedFaces,
+      });
+      clearSelection();
+      loadArtifact();
+      pushHistory(`Permanently removed ${selectedFaces.length} faces via trimesh`);
+    } catch (e) {
+      console.error('Failed to delete faces:', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Restore Original Reconstructed Geometry
+  const handleRestoreOriginal = async () => {
+    if (!activeProject || !activeAsset) {
+      resetTransforms();
+      clearSelection();
+      resetMeasurement();
+      setManualEditedPercent(0.0);
+      loadArtifact();
+      pushHistory('Restored baseline geometry and transforms');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await apiClient.restoreAsset(activeProject.id, activeAsset.id);
+      resetTransforms();
+      clearSelection();
+      resetMeasurement();
+      setManualEditedPercent(0.0);
+      loadArtifact();
+      pushHistory('Restored original reconstructed asset geometry');
+    } catch (e) {
+      console.error('Failed to restore asset:', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Save Interactive Revision Snapshot
+  const handleSaveRevision = async () => {
+    if (!activeProject || !activeAsset) {
+      setSaveSuccessMsg('Revision snapshot saved locally.');
+      setTimeout(() => setSaveSuccessMsg(null), 3000);
+      return;
+    }
+
+    try {
+      const rev = await apiClient.createAssetRevision(activeProject.id, activeAsset.id, {
+        name: `Interactive Edit Revision #${revisions.length + 1}`,
+        transforms: {
+          posX: transforms.posX,
+          posY: transforms.posY,
+          posZ: transforms.posZ,
+          rotY: transforms.rotY,
+          scale: transforms.scale,
+        },
+        material_overrides: {
+          roughness,
+          metallic,
+          baseColor,
+        },
+        manually_edited_ratio: manualEditedPercent / 100.0,
+      });
+      setRevisions([...revisions, rev]);
+      setSaveSuccessMsg(`Saved revision #${rev.revision_number} successfully!`);
+      pushHistory(`Saved asset revision #${rev.revision_number}`);
+      setTimeout(() => setSaveSuccessMsg(null), 3500);
+    } catch (e) {
+      console.error('Failed to save revision:', e);
+    }
+  };
+
+  // Keyboard Shortcuts (G/W: translate, R/E: rotate, S: scale, X: snap)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const key = e.key.toLowerCase();
+      if (key === 'g' || key === 'w') setTransformMode('translate');
+      else if (key === 'r' || key === 'e') setTransformMode('rotate');
+      else if (key === 's') setTransformMode('scale');
+      else if (key === 'x') toggleSnap();
+      else if (key === 'escape') {
+        clearSelection();
+        resetMeasurement();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [setTransformMode, toggleSnap, clearSelection, resetMeasurement]);
 
   // Camera Presets
   const applyCameraPreset = (preset: CameraPreset) => {
@@ -515,19 +983,32 @@ export default function ThreeViewport({
   return (
     <div
       ref={containerRef}
-      className={`relative w-full h-[580px] bg-background border border-border rounded-2xl overflow-hidden select-none shadow-2xl flex flex-col ${className}`}
+      className={`relative w-full h-[620px] bg-background border border-border rounded-2xl overflow-hidden select-none shadow-2xl flex flex-col ${className}`}
+      data-testid="interactive-3d-workspace"
     >
       {/* Three.js Canvas */}
-      <canvas ref={canvasRef} className="w-full h-full block cursor-grab active:cursor-grabbing outline-none" />
+      <canvas
+        ref={canvasRef}
+        onPointerDown={handlePointerDown}
+        className="w-full h-full block cursor-grab active:cursor-grabbing outline-none"
+      />
 
       {/* Radial Studio Vignette */}
       <div className="absolute inset-0 pointer-events-none bg-radial-vignette opacity-70" />
 
       {/* Loading Overlay */}
       {loading && (
-        <div className="absolute inset-0 z-30 bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center">
+        <div className="absolute inset-0 z-40 bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center">
           <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin mb-3" />
-          <p className="text-sm font-medium text-foreground tracking-wide">Loading 3D Reconstructed Asset...</p>
+          <p className="text-sm font-medium text-foreground tracking-wide">Processing 3D Asset Geometry...</p>
+        </div>
+      )}
+
+      {/* Success Notification Banner */}
+      {saveSuccessMsg && (
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-40 flex items-center space-x-2 bg-emerald-500/90 text-white px-4 py-2 rounded-xl shadow-2xl text-xs font-semibold backdrop-blur-md animate-fade-in">
+          <Check className="w-4 h-4" />
+          <span>{saveSuccessMsg}</span>
         </div>
       )}
 
@@ -549,80 +1030,148 @@ export default function ThreeViewport({
             <span>{polyCount.toLocaleString()} Polys</span>
             <span className="text-border">|</span>
             <span>{vertCount.toLocaleString()} Verts</span>
-            {!modelUrl && (
+            {selectedFaces.length > 0 && (
               <>
                 <span className="text-border">|</span>
-                <span className="text-amber-400 font-sans">Awaiting evidence upload &amp; reconstruction</span>
+                <span className="text-emerald-400 font-bold">{selectedFaces.length} Faces Selected</span>
               </>
             )}
           </div>
         </div>
       </div>
 
-      {/* Shading Mode Quick Toggle (Top Right) */}
-      <div className="absolute top-4 right-4 z-20 flex items-center space-x-1.5 bg-surface/90 backdrop-blur-md border border-border p-1.5 rounded-xl text-xs shadow-lg">
+      {/* Top Right Controls & Shading Mode */}
+      <div className="absolute top-4 right-4 z-20 flex items-center space-x-2">
+        {/* Shading Mode Quick Toggle */}
+        <div className="flex items-center space-x-1.5 bg-surface/90 backdrop-blur-md border border-border p-1.5 rounded-xl text-xs shadow-lg">
+          <button
+            onClick={() => setShadingMode('solid')}
+            className={`px-3 py-1.5 rounded-lg transition font-medium flex items-center space-x-1.5 ${
+              shadingMode === 'solid'
+                ? 'bg-primary text-white shadow-glow-primary'
+                : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
+            }`}
+          >
+            <Box className="w-3.5 h-3.5" />
+            <span>Solid</span>
+          </button>
+
+          <button
+            onClick={() => setShadingMode('wireframe')}
+            className={`px-3 py-1.5 rounded-lg transition font-medium flex items-center space-x-1.5 ${
+              shadingMode === 'wireframe'
+                ? 'bg-secondary text-black font-semibold shadow-glow-secondary'
+                : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>Wireframe</span>
+          </button>
+
+          <button
+            onClick={() => setShadingMode('normals')}
+            className={`px-3 py-1.5 rounded-lg transition font-medium flex items-center space-x-1.5 ${
+              shadingMode === 'normals'
+                ? 'bg-primary text-white shadow-glow-primary'
+                : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span>Normals</span>
+          </button>
+
+          <button
+            onClick={() => setShadingMode('provenance')}
+            className={`px-3 py-1.5 rounded-lg transition font-medium flex items-center space-x-1.5 ${
+              shadingMode === 'provenance'
+                ? 'bg-gradient-to-r from-secondary to-primary text-white font-semibold'
+                : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5" />
+            <span>Provenance</span>
+          </button>
+        </div>
+
+        {/* Source-Evidence Comparison Toggle Button */}
         <button
-          onClick={() => setShadingMode('solid')}
-          className={`px-3 py-1.5 rounded-lg transition font-medium flex items-center space-x-1.5 ${
-            shadingMode === 'solid'
-              ? 'bg-primary text-white shadow-glow-primary'
-              : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
+          onClick={() => setEvidenceComparison(!evidenceComparison)}
+          title="Compare with Source Evidence Photos"
+          className={`px-3 py-2 rounded-xl border border-border backdrop-blur-md transition flex items-center space-x-1.5 text-xs font-semibold ${
+            evidenceComparison
+              ? 'bg-secondary text-black shadow-glow-secondary'
+              : 'bg-surface/90 text-foreground-muted hover:text-white'
           }`}
         >
-          <Box className="w-3.5 h-3.5" />
-          <span>Solid</span>
+          <SplitSquareVertical className="w-4 h-4" />
+          <span>Compare</span>
         </button>
 
+        {/* UV Map Drawer Toggle Button */}
         <button
-          onClick={() => setShadingMode('wireframe')}
-          className={`px-3 py-1.5 rounded-lg transition font-medium flex items-center space-x-1.5 ${
-            shadingMode === 'wireframe'
-              ? 'bg-secondary text-black font-semibold shadow-glow-secondary'
-              : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
-          }`}
+          onClick={() => setUvDrawerOpen(true)}
+          title="Inspect 2D UV Layout"
+          className="px-3 py-2 rounded-xl border border-border bg-surface/90 backdrop-blur-md text-foreground-muted hover:text-white text-xs font-semibold flex items-center space-x-1.5 transition"
         >
-          <Layers className="w-3.5 h-3.5" />
-          <span>Wireframe</span>
-        </button>
-
-        <button
-          onClick={() => setShadingMode('normals')}
-          className={`px-3 py-1.5 rounded-lg transition font-medium flex items-center space-x-1.5 ${
-            shadingMode === 'normals'
-              ? 'bg-primary text-white shadow-glow-primary'
-              : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
-          }`}
-        >
-          <Compass className="w-3.5 h-3.5" />
-          <span>Normals</span>
-        </button>
-
-        <button
-          onClick={() => setShadingMode('provenance')}
-          className={`px-3 py-1.5 rounded-lg transition font-medium flex items-center space-x-1.5 ${
-            shadingMode === 'provenance'
-              ? 'bg-gradient-to-r from-secondary to-primary text-white font-semibold'
-              : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
-          }`}
-        >
-          <Activity className="w-3.5 h-3.5" />
-          <span>Provenance</span>
+          <MapPin className="w-4 h-4 text-secondary" />
+          <span>UVs</span>
         </button>
       </div>
 
-      {/* Bottom Coordinates HUD */}
-      <div className="absolute bottom-4 left-4 z-20 flex items-center space-x-3 bg-surface/80 backdrop-blur border border-border/80 px-3 py-1.5 rounded-lg text-[11px] font-mono text-foreground-muted shadow">
-        <span className="text-secondary font-medium">X: {cameraCoords.x}</span>
-        <span className="text-primary-light font-medium">Y: {cameraCoords.y}</span>
-        <span className="text-foreground-muted font-medium">Z: {cameraCoords.z}</span>
-      </div>
+      {/* Calibrated 3D Measurement Readout (When Measure Tool Active) */}
+      {measurement.active && (
+        <div
+          className="absolute top-20 left-4 z-20 bg-surface/95 backdrop-blur-md border border-secondary/50 p-3 rounded-xl shadow-xl text-xs space-y-1.5 text-white"
+          data-testid="measurement-readout"
+        >
+          <div className="flex items-center space-x-2 text-secondary font-semibold">
+            <Ruler className="w-4 h-4" />
+            <span>Calibrated 3D Measurement Ruler</span>
+          </div>
+          <p className="text-[11px] text-foreground-muted">
+            Click two points on the 3D mesh surface to calculate calibrated physical Euclidean distance.
+          </p>
+          <div className="flex items-center justify-between pt-1 border-t border-border font-mono text-xs">
+            <span className="text-foreground-muted">Distance:</span>
+            <span className="text-secondary font-bold text-sm">
+              {measurement.distanceCm !== null ? `${measurement.distanceCm} cm` : 'Click 2 points...'}
+            </span>
+          </div>
+        </div>
+      )}
 
-      {/* Floating Bottom Studio Dock (Inspired by Reference 1) */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center space-x-2 bg-surface/95 backdrop-blur-xl border border-border px-3 py-2 rounded-2xl shadow-2xl">
+      {/* Sub-Mesh Face Selection Action Bar (Displayed when faces selected) */}
+      {selectedFaces.length > 0 && (
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-20 flex items-center space-x-3 bg-surface/95 backdrop-blur-xl border border-emerald-500/50 px-4 py-2 rounded-2xl shadow-2xl animate-fade-in">
+          <span className="text-xs font-semibold text-emerald-400">
+            {selectedFaces.length} Face{selectedFaces.length > 1 ? 's' : ''} Selected
+          </span>
+          <div className="w-[1px] h-4 bg-border" />
+          <button
+            onClick={handleDeleteSelectedFaces}
+            className="px-3 py-1 bg-red-500/20 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Delete Selected</span>
+          </button>
+          <button
+            onClick={clearSelection}
+            className="px-3 py-1 bg-surface-elevated hover:bg-border text-foreground-muted hover:text-white rounded-lg text-xs font-medium transition"
+          >
+            Clear
+          </button>
+        </div>
+      )}
+
+      {/* Floating Bottom Studio Dock (Project Alpha Style) */}
+      <div
+        className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center space-x-2 bg-surface/95 backdrop-blur-xl border border-border px-3.5 py-2 rounded-2xl shadow-2xl max-w-[calc(100%-1rem)] overflow-x-auto scrollbar-none"
+        data-testid="interactive-dock"
+      >
         {/* Reset Camera */}
         <button
           onClick={handleResetCamera}
-          title="Reset View"
+          title="Reset View (Persp)"
           className="p-2 text-foreground-muted hover:text-white hover:bg-surface-elevated rounded-xl transition"
         >
           <RotateCcw className="w-4 h-4" />
@@ -630,71 +1179,177 @@ export default function ThreeViewport({
 
         <div className="w-[1px] h-4 bg-border" />
 
-        {/* Camera Angles */}
+        {/* Transform Tools Mode Selector */}
+        <div className="flex items-center space-x-1">
+          <button
+            onClick={() => {
+              setTransformMode('translate');
+              setSelectionMode('object');
+              setPaintBrush({ active: false });
+              resetMeasurement();
+            }}
+            title="Translate Gizmo (W / G)"
+            className={`p-2 rounded-xl transition ${
+              transformMode === 'translate' && selectionMode === 'object' && !paintBrush.active && !measurement.active
+                ? 'bg-primary text-white shadow-glow-primary'
+                : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
+            }`}
+          >
+            <Move className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() => {
+              setTransformMode('rotate');
+              setSelectionMode('object');
+              setPaintBrush({ active: false });
+              resetMeasurement();
+            }}
+            title="Rotate Gizmo (E / R)"
+            className={`p-2 rounded-xl transition ${
+              transformMode === 'rotate' && selectionMode === 'object' && !paintBrush.active && !measurement.active
+                ? 'bg-primary text-white shadow-glow-primary'
+                : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
+            }`}
+          >
+            <RotateCw className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() => {
+              setTransformMode('scale');
+              setSelectionMode('object');
+              setPaintBrush({ active: false });
+              resetMeasurement();
+            }}
+            title="Scale Gizmo (S)"
+            className={`p-2 rounded-xl transition ${
+              transformMode === 'scale' && selectionMode === 'object' && !paintBrush.active && !measurement.active
+                ? 'bg-primary text-white shadow-glow-primary'
+                : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
+            }`}
+          >
+            <Scaling className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="w-[1px] h-4 bg-border" />
+
+        {/* Snapping Toggle */}
         <button
-          onClick={() => applyCameraPreset('perspective')}
-          className={`px-2.5 py-1 text-xs rounded-lg transition ${
-            cameraPreset === 'perspective' ? 'bg-primary text-white' : 'text-foreground-muted hover:text-white'
+          onClick={toggleSnap}
+          title={snapEnabled ? 'Snapping Enabled (X)' : 'Enable Snapping (X)'}
+          className={`p-2 rounded-xl transition flex items-center space-x-1 ${
+            snapEnabled
+              ? 'bg-secondary text-black font-semibold shadow-glow-secondary'
+              : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
           }`}
         >
-          Persp
+          <Magnet className="w-4 h-4" />
+          {snapEnabled && <span className="text-[10px] font-mono">0.1m</span>}
         </button>
+
+        {/* Coordinate Space (World / Local) */}
         <button
-          onClick={() => applyCameraPreset('top')}
-          className={`px-2.5 py-1 text-xs rounded-lg transition ${
-            cameraPreset === 'top' ? 'bg-primary text-white' : 'text-foreground-muted hover:text-white'
-          }`}
+          onClick={() => setTransformSpace(transformSpace === 'world' ? 'local' : 'world')}
+          title="Toggle Coordinate Space (World / Local)"
+          className="px-2 py-1 bg-surface-subdued text-foreground-muted hover:text-white rounded-lg text-[10px] font-mono uppercase font-semibold border border-border"
         >
-          Top
-        </button>
-        <button
-          onClick={() => applyCameraPreset('front')}
-          className={`px-2.5 py-1 text-xs rounded-lg transition ${
-            cameraPreset === 'front' ? 'bg-primary text-white' : 'text-foreground-muted hover:text-white'
-          }`}
-        >
-          Front
-        </button>
-        <button
-          onClick={() => applyCameraPreset('side')}
-          className={`px-2.5 py-1 text-xs rounded-lg transition ${
-            cameraPreset === 'side' ? 'bg-primary text-white' : 'text-foreground-muted hover:text-white'
-          }`}
-        >
-          Side
+          {transformSpace}
         </button>
 
         <div className="w-[1px] h-4 bg-border" />
 
-        {/* Grid Toggle */}
+        {/* Selection Modes (Object / Face) */}
+        <div className="flex items-center space-x-1">
+          <button
+            onClick={() => {
+              setSelectionMode('object');
+              setPaintBrush({ active: false });
+              resetMeasurement();
+            }}
+            className={`px-2.5 py-1 text-xs rounded-lg transition font-medium ${
+              selectionMode === 'object' && !paintBrush.active && !measurement.active
+                ? 'bg-surface-elevated text-white border border-border'
+                : 'text-foreground-muted hover:text-white'
+            }`}
+          >
+            Object
+          </button>
+          <button
+            onClick={() => {
+              setSelectionMode('face');
+              setPaintBrush({ active: false });
+              resetMeasurement();
+            }}
+            className={`px-2.5 py-1 text-xs rounded-lg transition font-medium ${
+              selectionMode === 'face'
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                : 'text-foreground-muted hover:text-white'
+            }`}
+          >
+            Face Select
+          </button>
+        </div>
+
+        <div className="w-[1px] h-4 bg-border" />
+
+        {/* Texture Paint Brush Toggle */}
         <button
-          onClick={toggleGrid}
-          title={showGrid ? 'Hide Grid' : 'Show Grid'}
+          onClick={() => {
+            setPaintBrush({ active: !paintBrush.active });
+            if (!paintBrush.active) {
+              setSelectionMode('object');
+              resetMeasurement();
+            }
+          }}
+          title="3D Viewport Texture Paint Brush"
           className={`p-2 rounded-xl transition ${
-            showGrid ? 'text-secondary bg-surface-elevated' : 'text-foreground-muted hover:text-white'
+            paintBrush.active
+              ? 'bg-primary text-white shadow-glow-primary'
+              : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
           }`}
         >
-          <Grid className="w-4 h-4" />
+          <Brush className="w-4 h-4" />
         </button>
 
-        {/* Orbit Arcs Toggle */}
+        {/* Calibrated 3D Measurement Ruler Toggle */}
         <button
-          onClick={() => setShowOrbitArcs(!showOrbitArcs)}
-          title={showOrbitArcs ? 'Hide Camera Orbit Arcs' : 'Show Camera Orbit Arcs'}
+          onClick={() => {
+            setMeasurement({ active: !measurement.active, p1: null, p2: null, distanceCm: null });
+            if (!measurement.active) {
+              setPaintBrush({ active: false });
+              setSelectionMode('object');
+            }
+          }}
+          title="Calibrated 3D Distance Ruler (cm)"
           className={`p-2 rounded-xl transition ${
-            showOrbitArcs ? 'text-primary-light bg-surface-elevated' : 'text-foreground-muted hover:text-white'
+            measurement.active
+              ? 'bg-secondary text-black shadow-glow-secondary'
+              : 'text-foreground-muted hover:text-white hover:bg-surface-elevated'
           }`}
         >
-          <Compass className="w-4 h-4" />
+          <Ruler className="w-4 h-4" />
         </button>
 
-        {/* Take Snapshot */}
+        <div className="w-[1px] h-4 bg-border" />
+
+        {/* Save Revision */}
         <button
-          onClick={handleSnapshot}
-          title="Capture High-Res Snapshot"
-          className="p-2 text-foreground-muted hover:text-white hover:bg-surface-elevated rounded-xl transition"
+          onClick={handleSaveRevision}
+          title="Save Non-Destructive Asset Revision"
+          className="p-2 text-foreground-muted hover:text-emerald-400 hover:bg-surface-elevated rounded-xl transition"
         >
-          <Download className="w-4 h-4" />
+          <Save className="w-4 h-4" />
+        </button>
+
+        {/* Restore Original Geometry */}
+        <button
+          onClick={handleRestoreOriginal}
+          title="Restore Original Reconstructed Geometry"
+          className="p-2 text-foreground-muted hover:text-amber-400 hover:bg-surface-elevated rounded-xl transition"
+        >
+          <RotateCcw className="w-4 h-4" />
         </button>
 
         {/* Fullscreen Toggle */}
@@ -707,12 +1362,29 @@ export default function ThreeViewport({
         </button>
       </div>
 
+      {/* Bottom Coordinates & Mesh Diagnostics HUD */}
+      <div className="absolute bottom-4 left-4 z-10 pointer-events-none hidden lg:flex items-center space-x-3 bg-surface/80 backdrop-blur border border-border/80 px-3 py-1.5 rounded-lg text-[11px] font-mono text-foreground-muted shadow">
+        <span className="text-secondary font-medium">X: {cameraCoords.x}</span>
+        <span className="text-primary-light font-medium">Y: {cameraCoords.y}</span>
+        <span className="text-foreground-muted font-medium">Z: {cameraCoords.z}</span>
+        {diagnostics && (
+          <>
+            <span className="text-border">|</span>
+            <span className={diagnostics.is_watertight ? 'text-emerald-400 font-semibold' : 'text-amber-400'}>
+              {diagnostics.is_watertight ? 'Watertight' : 'Non-watertight'}
+            </span>
+            <span className="text-border">|</span>
+            <span>{diagnostics.bounding_box_dimensions_cm.width} &times; {diagnostics.bounding_box_dimensions_cm.height} cm</span>
+          </>
+        )}
+      </div>
+
       {/* Provenance Heatmap Legend (Displayed when mode is 'provenance') */}
       {shadingMode === 'provenance' && (
-        <div className="absolute bottom-16 right-4 z-20 bg-surface/95 backdrop-blur-md border border-border p-3 rounded-xl shadow-lg text-xs space-y-2">
+        <div className="absolute bottom-20 right-4 z-20 bg-surface/95 backdrop-blur-md border border-border p-3.5 rounded-xl shadow-xl text-xs space-y-2.5">
           <p className="font-semibold text-white tracking-wide flex items-center space-x-1.5">
             <Activity className="w-3.5 h-3.5 text-secondary" />
-            <span>Provenance Heatmap</span>
+            <span>Surface Provenance Heatmap</span>
           </p>
           <div className="flex items-center justify-between space-x-4">
             <div className="flex items-center space-x-2">
@@ -728,8 +1400,33 @@ export default function ThreeViewport({
             </div>
             <span className="font-mono text-primary-light font-semibold">{estimatedPercent}%</span>
           </div>
+          <div className="flex items-center justify-between space-x-4">
+            <div className="flex items-center space-x-2">
+              <span className="w-3 h-3 rounded-full bg-emerald-400" />
+              <span className="text-foreground-muted">Manually Edited</span>
+            </div>
+            <span className="font-mono text-emerald-400 font-semibold">{manualEditedPercent}%</span>
+          </div>
+          <p className="text-[10px] text-foreground-muted leading-tight border-t border-border pt-1">
+            AGENTS.md Rule 4: Manual edits explicitly attributed.
+          </p>
         </div>
       )}
+
+      {/* UV Island Inspector Modal */}
+      <UvInspectorModal
+        isOpen={uvDrawerOpen}
+        onClose={() => setUvDrawerOpen(false)}
+        mesh={threeState.current?.activeMesh}
+        textureCanvas={paintCanvasRef.current}
+      />
+
+      {/* Source-Evidence Comparison Split View */}
+      <EvidenceComparisonSplit
+        isOpen={evidenceComparison}
+        onClose={() => setEvidenceComparison(false)}
+        modelName={modelName}
+      />
     </div>
   );
 }

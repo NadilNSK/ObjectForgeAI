@@ -90,34 +90,47 @@ def estimate_job_requirements(
     Computes expected execution duration, memory consumption, and consent requirements.
     """
     telemetry = get_system_telemetry()
-    is_cpu = not telemetry.get("gpu", {}).get("available", False)
+    gpu = telemetry.get("gpu", {})
+    is_cpu = not gpu.get("available", False)
+    total_vram_mb = gpu.get("total_vram_mb", 0.0)
+
+    effective_mode = request.mode or request.engine_mode or "photogrammetry"
+    effective_profile = (request.profile or request.quality_profile or "BALANCED").upper()
+    evidence_count = len(request.evidence_ids) if (request.evidence_ids and len(request.evidence_ids) > 0) else request.evidence_count
 
     mode_multipliers = {
         "single_image": 30,
-        "photogrammetry": max(45, request.evidence_count * 3),
+        "photogrammetry": max(45, evidence_count * 3),
         "video": 60,
         "hybrid": 75,
         "optimized_asset": 25,
     }
 
-    base_duration = mode_multipliers.get(request.mode, 45)
+    base_duration = mode_multipliers.get(effective_mode, 45)
     # CPU takes approximately 1.5x longer
     duration = int(base_duration * (1.5 if is_cpu else 1.0))
 
-    ram_mb = 2048 + (request.evidence_count * 50)
-    vram_mb = 0 if is_cpu else 2500
+    ram_mb = 2048 + (evidence_count * 50)
+    vram_mb = 0 if is_cpu else min(2500, int(total_vram_mb * 0.7))
 
-    consent_required = request.mode in ("hybrid", "hybrid_ai")
+    consent_required = effective_mode in ("hybrid", "hybrid_ai")
     hardware_warning = None
-    if is_cpu and request.profile == "HIGH_QUALITY":
+    if is_cpu and effective_profile in ("HIGH_QUALITY", "ULTRA"):
         hardware_warning = "High quality profile requested on CPU engine; processing may be memory-intensive."
+    elif not is_cpu and total_vram_mb <= 4096:
+        hardware_warning = f"Consumer GPU detected with {int(total_vram_mb)} MB VRAM. Memory will be managed with chunked batches."
+
+    recommended_prof = "CPU_FALLBACK" if is_cpu else ("FAST_LOW_VRAM" if total_vram_mb <= 4096 else "BALANCED")
 
     return JobEstimateResponse(
-        mode=request.mode,
+        mode=effective_mode,
         estimated_duration_seconds=duration,
+        estimated_seconds=duration,
         estimated_ram_mb=ram_mb,
         estimated_vram_mb=vram_mb,
-        recommended_profile="CPU_FALLBACK" if is_cpu else "FAST_LOW_VRAM",
+        estimated_vram_gb=round(vram_mb / 1024.0, 1),
+        recommended_profile=recommended_prof,
+        recommended_hardware="CUDA GPU" if not is_cpu else "Multi-Core CPU",
         consent_required=consent_required,
         hardware_warning=hardware_warning,
     )
