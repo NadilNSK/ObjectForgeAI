@@ -355,6 +355,8 @@ async def stream_job_progress(
         start_time = datetime.now(timezone.utc)
 
         while True:
+            # Expire SQLAlchemy session cache to guarantee fresh reads with SQLite
+            db.expire_all()
             # Query current job state
             job = (
                 db.query(ReconstructionJob)

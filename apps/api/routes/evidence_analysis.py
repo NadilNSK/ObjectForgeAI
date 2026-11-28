@@ -28,6 +28,7 @@ from apps.api.schemas.evidence_analysis import (
     CoverageSector,
     CaptureGuidanceResponse,
 )
+from apps.api.services.cache_service import cache_service, CacheService
 from engines.evidence.guidance_engine import IntelligentGuidanceEngine
 from engines.vision.multi_object_disambiguator import MultiObjectDisambiguator
 from engines.geometry.material_trait_analyzer import MaterialTraitAnalyzer
@@ -112,6 +113,17 @@ def analyze_project_evidence(
             difficult_material_warnings=[],
             scale_calibration_guidance=["Include a metric ruler or coin beside the physical object for scale calibration."],
         )
+
+    # Check cache based on project evidence signature
+    sig = "-".join(sorted([f"{ef.id}:{ef.checksum_sha256 or ef.file_size_bytes}" for ef in evidence_files]))
+    cache_key = cache_service.derive_key(
+        CacheService.NAMESPACE_EVIDENCE_ANALYSIS,
+        project_id=proj_id_str,
+        signature=sig,
+    )
+    cached_report = cache_service.get(cache_key)
+    if cached_report is not None:
+        return cached_report
 
     items: List[EvidenceQualityItem] = []
     sharpness_scores: List[float] = []
@@ -199,7 +211,7 @@ def analyze_project_evidence(
         "Ensure the scale reference is visible in at least 3 overlapping frames without occluding key features.",
     ]
 
-    return EvidenceAnalysisResponse(
+    res = EvidenceAnalysisResponse(
         project_id=proj_id_str,
         total_files=total_files,
         usable_files=usable_count,
@@ -217,6 +229,13 @@ def analyze_project_evidence(
         difficult_material_warnings=difficult_material_warnings,
         scale_calibration_guidance=scale_calibration_guidance,
     )
+    cache_service.set(
+        cache_key,
+        res,
+        ttl=CacheService.DEFAULT_TTLS[CacheService.NAMESPACE_EVIDENCE_ANALYSIS],
+        tags=[f"project:{proj_id_str}", f"project_evidence:{proj_id_str}"],
+    )
+    return res
 
 
 @router.get("/coverage", response_model=CoverageReportResponse)
@@ -235,7 +254,7 @@ def get_viewing_coverage(
         .all()
     )
     total_files = len(files)
-    usable_files = sum(1 for f in files if f.metadata_json.get("is_valid_evidence", True))
+    usable_files = sum(1 for f in files if (f.metadata_json or {}).get("is_valid_evidence", True))
 
     # Divide 360° into 4 sectors (Front, Right, Back, Left)
     quarter = max(1, total_files // 4)
@@ -435,6 +454,18 @@ def audit_evidence_physical_traits(
             detail="No evidence files found for physical trait audit.",
         )
 
+    # Check cache for physical traits
+    sig = "-".join([f"{ef.id}:{ef.checksum_sha256 or ef.file_size_bytes}" for ef in evidence_files[:3]])
+    cache_key = cache_service.derive_key(
+        CacheService.NAMESPACE_PHYSICAL_TRAITS,
+        project_id=proj_id_str,
+        evidence_id=evidence_id or "all",
+        signature=sig,
+    )
+    cached_traits = cache_service.get(cache_key)
+    if cached_traits is not None:
+        return cached_traits
+
     # Load up to 3 frames to assess motion and appearance
     analyzer = MaterialTraitAnalyzer()
     loaded_frames = []
@@ -465,4 +496,10 @@ def audit_evidence_physical_traits(
     if evidence_id:
         report.evidence_id = evidence_id
 
+    cache_service.set(
+        cache_key,
+        report,
+        ttl=CacheService.DEFAULT_TTLS[CacheService.NAMESPACE_PHYSICAL_TRAITS],
+        tags=[f"project:{proj_id_str}", f"project_evidence:{proj_id_str}"],
+    )
     return report

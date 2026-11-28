@@ -1224,6 +1224,10 @@ class MissingSurfaceReport(BaseContract):
     occluded_regions_count: int = Field(default=0, ge=0, description="Number of distinct unobserved surface clusters.")
     recommendations: List[RecaptureRecommendationItem] = Field(default_factory=list, description="Targeted recapture guidance.")
     selective_refinement_eligible: bool = Field(default=True, description="Whether mesh can be refined selectively without full re-run.")
+    camera_source: Optional[str] = Field(
+        default="SYNTHETIC_ORBITAL",
+        description="Origin of camera positions used for visibility analysis ('CALIBRATED_SFM' or 'SYNTHETIC_ORBITAL').",
+    )
 
 
 class HarmonizedHybridReport(BaseContract):

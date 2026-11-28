@@ -274,12 +274,20 @@ class MultiObjectDisambiguator:
         self,
         image_bgr: np.ndarray,
         bbox_norm: Tuple[float, float, float, float],
+        max_pyramid_dim: int = 640,
     ) -> np.ndarray:
         """
         Creates an isolated foreground binary mask for a target bounding box,
         pruning adjacent background objects via GrabCut graph-cut segmentation.
+
+        Uses a downsampled pyramid pre-segmentation stage (capping the longest axis
+        at `max_pyramid_dim` pixels before running GrabCut, then upscaling with
+        nearest-neighbor interpolation) to reduce high-resolution GrabCut latency.
         """
         h, w = image_bgr.shape[:2]
+        if h == 0 or w == 0:
+            return np.zeros((h, w), dtype=np.uint8)
+
         ymin, xmin, ymax, xmax = bbox_norm
         y1, y2 = max(0, int(ymin * h)), min(h, int(ymax * h))
         x1, x2 = max(0, int(xmin * w)), min(w, int(xmax * w))
@@ -289,18 +297,44 @@ class MultiObjectDisambiguator:
 
         if rect_w < 5 or rect_h < 5:
             mask = np.zeros((h, w), dtype=np.uint8)
+            if y2 > y1 and x2 > x1:
+                mask[y1:y2, x1:x2] = 255
+            return mask
+
+        # Downsampled pyramid pre-segmentation when either image axis exceeds max_pyramid_dim
+        max_side = max(h, w)
+        needs_downsample = max_pyramid_dim > 0 and max_side > max_pyramid_dim
+        if needs_downsample:
+            scale = float(max_pyramid_dim) / float(max_side)
+            work_w = max(1, int(round(w * scale)))
+            work_h = max(1, int(round(h * scale)))
+            work_img = cv2.resize(image_bgr, (work_w, work_h), interpolation=cv2.INTER_AREA)
+
+            wy1 = max(0, int(ymin * work_h))
+            wy2 = min(work_h, int(ymax * work_h))
+            wx1 = max(0, int(xmin * work_w))
+            wx2 = min(work_w, int(xmax * work_w))
+            work_rw = wx2 - wx1
+            work_rh = wy2 - wy1
+        else:
+            work_w, work_h = w, h
+            work_img = image_bgr
+            wx1, wy1, work_rw, work_rh = x1, y1, rect_w, rect_h
+
+        if work_rw < 5 or work_rh < 5:
+            mask = np.zeros((h, w), dtype=np.uint8)
             mask[y1:y2, x1:x2] = 255
             return mask
 
-        # Run GrabCut inside bounding box
-        gc_mask = np.zeros((h, w), dtype=np.uint8)
+        # Run GrabCut inside bounding box on working resolution
+        gc_mask = np.zeros((work_h, work_w), dtype=np.uint8)
         bgd_model = np.zeros((1, 65), np.float64)
         fgd_model = np.zeros((1, 65), np.float64)
-        rect = (x1, y1, rect_w, rect_h)
+        rect = (wx1, wy1, work_rw, work_rh)
 
         try:
             cv2.grabCut(
-                image_bgr,
+                work_img,
                 gc_mask,
                 rect,
                 bgd_model,
@@ -308,7 +342,11 @@ class MultiObjectDisambiguator:
                 iterCount=2,
                 mode=cv2.GC_INIT_WITH_RECT,
             )
-            final_mask = np.where((gc_mask == 2) | (gc_mask == 0), 0, 255).astype(np.uint8)
+            work_mask = np.where((gc_mask == 2) | (gc_mask == 0), 0, 255).astype(np.uint8)
+            if needs_downsample:
+                final_mask = cv2.resize(work_mask, (w, h), interpolation=cv2.INTER_NEAREST)
+            else:
+                final_mask = work_mask
         except Exception:
             # Fallback to rectangular mask
             final_mask = np.zeros((h, w), dtype=np.uint8)

@@ -16,6 +16,13 @@ import numpy as np
 import trimesh
 import networkx as nx
 
+try:
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components as sparse_connected_components
+    _HAS_SCIPY_SPARSE = True
+except ImportError:
+    _HAS_SCIPY_SPARSE = False
+
 logger = logging.getLogger("ObjectForge.ComponentAwareRefiner")
 
 
@@ -35,13 +42,119 @@ class ComponentAwareRefiner:
         self.max_defect_hole_vertices = max_defect_hole_vertices
         self.min_intentional_loop_span_mm = min_intentional_loop_span_mm
 
-    def classify_boundary_loops(self, mesh: trimesh.Trimesh) -> List[Dict[str, Any]]:
+    def _order_small_component_loop(
+        self,
+        comp_vertices: np.ndarray,
+        boundary_edges: np.ndarray,
+        vertex_to_comp: Dict[int, int],
+        comp_id: int,
+    ) -> List[int]:
+        """Walks a small connected boundary component along its edges for clean fan triangulation."""
+        adj: Dict[int, List[int]] = {int(v): [] for v in comp_vertices}
+        comp_mask = np.fromiter(
+            (vertex_to_comp.get(int(u), -1) == comp_id for u in boundary_edges[:, 0]),
+            dtype=bool,
+            count=len(boundary_edges),
+        )
+        for u, v in boundary_edges[comp_mask]:
+            ui, vi = int(u), int(v)
+            if vi in adj:
+                adj[ui].append(vi)
+                adj[vi].append(ui)
+
+        start = int(comp_vertices[0])
+        ordered: List[int] = [start]
+        visited: Set[int] = {start}
+        curr = start
+        while len(ordered) < len(adj):
+            nxt = next((nb for nb in adj.get(curr, ()) if nb not in visited), None)
+            if nxt is None:
+                break
+            ordered.append(nxt)
+            visited.add(nxt)
+            curr = nxt
+
+        if len(ordered) < len(adj):
+            for v in comp_vertices:
+                vi = int(v)
+                if vi not in visited:
+                    ordered.append(vi)
+        return ordered
+
+    def _extract_boundary_cycles(
+        self,
+        boundary_edges: np.ndarray,
+        n_faces: int,
+        large_mesh_face_threshold: int = 100_000,
+    ) -> List[List[int]]:
+        """
+        Extracts boundary vertex loops.
+        Uses scipy.sparse.csgraph.connected_components for large meshes (>100k faces)
+        when scipy is available, avoiding NetworkX Python graph construction overhead.
+        """
+        if _HAS_SCIPY_SPARSE and n_faces > large_mesh_face_threshold:
+            unique_bv, inverse = np.unique(boundary_edges.ravel(), return_inverse=True)
+            edge_pairs = inverse.reshape(-1, 2)
+            n_bv = len(unique_bv)
+
+            adj = coo_matrix(
+                (
+                    np.ones(len(edge_pairs), dtype=np.int8),
+                    (edge_pairs[:, 0], edge_pairs[:, 1]),
+                ),
+                shape=(n_bv, n_bv),
+            )
+            n_components, labels = sparse_connected_components(
+                adj, directed=False, return_labels=True
+            )
+            if n_components == 0:
+                return []
+
+            order = np.argsort(labels)
+            sorted_labels = labels[order]
+            sorted_bv = unique_bv[order]
+            split_idx = np.flatnonzero(np.diff(sorted_labels)) + 1
+            comp_arrays = np.split(sorted_bv, split_idx)
+
+            vertex_to_comp: Optional[Dict[int, int]] = None
+            cycles: List[List[int]] = []
+            for comp_id, comp_arr in enumerate(comp_arrays):
+                if 3 <= len(comp_arr) <= self.max_defect_hole_vertices:
+                    if vertex_to_comp is None:
+                        vertex_to_comp = {int(v): int(lbl) for v, lbl in zip(unique_bv, labels)}
+                    cycles.append(
+                        self._order_small_component_loop(
+                            comp_arr, boundary_edges, vertex_to_comp, int(sorted_labels[0 if comp_id == 0 else split_idx[comp_id - 1]])
+                        )
+                    )
+                else:
+                    cycles.append(comp_arr.tolist())
+            return cycles
+
+        # Standard NetworkX cycle extraction for smaller meshes or when scipy is unavailable
+        g = nx.Graph()
+        g.add_edges_from(boundary_edges.tolist())
+
+        cycles: List[List[int]] = []
+        try:
+            cycles = nx.cycle_basis(g)
+        except Exception:
+            for comp in nx.connected_components(g):
+                cycles.append(list(comp))
+        return cycles
+
+    def classify_boundary_loops(
+        self,
+        mesh: trimesh.Trimesh,
+        large_mesh_face_threshold: int = 100_000,
+    ) -> List[Dict[str, Any]]:
         """
         Extracts all boundary loops and classifies them into:
         - 'INTENTIONAL_OPENING' (mug handles, bores, ring centers)
         - 'DEFECTIVE_TEAR' (boundary gaps, missing face clusters)
         """
-        if len(mesh.faces) == 0:
+        n_faces = len(mesh.faces)
+        if n_faces == 0:
             return []
 
         # Find boundary edges (edges with exactly 1 incident face)
@@ -49,27 +162,32 @@ class ComponentAwareRefiner:
         unique_edges, edge_counts = np.unique(edges_sorted, axis=0, return_counts=True)
         boundary_edges = unique_edges[edge_counts == 1]
 
+        # Early-exit before graph or sparse construction if mesh has no boundary edges
         if len(boundary_edges) == 0:
             return []
 
-        # Build boundary graph to extract connected cycles
-        g = nx.Graph()
-        for e in boundary_edges:
-            g.add_edge(int(e[0]), int(e[1]))
+        cycles = self._extract_boundary_cycles(
+            boundary_edges,
+            n_faces=n_faces,
+            large_mesh_face_threshold=large_mesh_face_threshold,
+        )
+        if not cycles:
+            return []
 
-        cycles = []
-        try:
-            cycles = nx.cycle_basis(g)
-        except Exception:
-            # Connected components fallback
-            for comp in nx.connected_components(g):
-                cycles.append(list(comp))
+        # Batch lookup tables fetched once outside the loop
+        vertex_faces = mesh.vertex_faces
+        all_face_normals = mesh.face_normals
+        vertices = mesh.vertices
 
         classified_loops: List[Dict[str, Any]] = []
 
         for loop in cycles:
             loop_len = len(loop)
-            loop_verts = mesh.vertices[loop]
+            if loop_len == 0:
+                continue
+
+            loop_arr = np.asarray(loop, dtype=np.int64)
+            loop_verts = vertices[loop_arr]
 
             # Compute bounding span of the boundary loop
             span = np.linalg.norm(loop_verts.max(axis=0) - loop_verts.min(axis=0))
@@ -81,16 +199,12 @@ class ComponentAwareRefiner:
             std_r = np.std(radii)
             circularity_ratio = max(0.0, 1.0 - (std_r / max(1e-4, mean_r)))
 
-            # Inspect normal consistency around the rim
-            incident_faces = set()
-            for v in loop:
-                faces = mesh.vertex_faces[v]
-                for f in faces:
-                    if f != -1:
-                        incident_faces.add(f)
+            # Batch vertex_faces lookup around the rim (eliminates per-vertex Python iteration)
+            vf_batch = vertex_faces[loop_arr]
+            incident_faces = np.unique(vf_batch[vf_batch != -1])
 
-            if incident_faces:
-                face_normals = mesh.face_normals[list(incident_faces)]
+            if len(incident_faces) > 0:
+                face_normals = all_face_normals[incident_faces]
                 # Variance in normals around rim
                 normal_dispersion = float(np.mean(np.std(face_normals, axis=0)))
             else:
@@ -107,7 +221,7 @@ class ComponentAwareRefiner:
             classification = "INTENTIONAL_OPENING" if is_intentional else "DEFECTIVE_TEAR"
 
             classified_loops.append({
-                "vertex_indices": loop,
+                "vertex_indices": loop_arr.tolist(),
                 "vertex_count": loop_len,
                 "span_mm": float(span),
                 "circularity": float(circularity_ratio),

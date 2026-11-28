@@ -1,4 +1,20 @@
-FROM python:3.11-slim
+# ObjectForge AI — API Server Production Dockerfile
+# Multi-stage build for minimal runtime footprint and security hardening.
+
+# Stage 1: Builder — install Python dependencies into isolated prefix
+FROM python:3.11-slim-bookworm AS builder
+
+WORKDIR /build
+
+COPY requirements.txt /build/
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt \
+    && pip install --no-cache-dir --prefix=/install \
+       fastapi uvicorn[standard] sqlalchemy alembic \
+       psycopg[binary] redis minio pyjwt \
+       pydantic-settings python-multipart httpx argon2-cffi
+
+# Stage 2: Runtime — copy only installed packages + application source
+FROM python:3.11-slim-bookworm AS runtime
 
 WORKDIR /app
 
@@ -6,19 +22,26 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libpq-dev \
-    curl \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt /app/
-RUN pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir fastapi uvicorn sqlalchemy alembic psycopg[binary] redis minio pyjwt pydantic-settings python-multipart httpx argon2-cffi
+# Copy installed packages from builder
+COPY --from=builder /install /usr/local
 
+# Copy application source (engines needed for inline analysis endpoints)
 COPY packages /app/packages
-COPY apps /app/apps
+COPY engines  /app/engines
+COPY apps     /app/apps
+
+# Create non-root user for security
+RUN groupadd --system appuser && useradd --system --gid appuser appuser \
+    && mkdir -p /app/artifacts && chown -R appuser:appuser /app/artifacts
+USER appuser
 
 EXPOSE 8000
 
-CMD ["uvicorn", "apps.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8000/api/health || exit 1
+
+CMD ["uvicorn", "apps.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]

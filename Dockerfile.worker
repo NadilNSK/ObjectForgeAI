@@ -1,4 +1,19 @@
-FROM python:3.11-slim
+# ObjectForge AI — Celery Worker Production Dockerfile
+# Multi-stage build with SIGTERM handling and graceful shutdown support.
+
+# Stage 1: Builder
+FROM python:3.11-slim-bookworm AS builder
+
+WORKDIR /build
+
+COPY requirements.txt /build/
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt \
+    && pip install --no-cache-dir --prefix=/install \
+       celery redis sqlalchemy psycopg[binary] minio \
+       pyjwt pydantic-settings psutil trimesh opencv-python-headless numpy scipy
+
+# Stage 2: Runtime
+FROM python:3.11-slim-bookworm AS runtime
 
 WORKDIR /app
 
@@ -6,20 +21,26 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libpq-dev \
-    libgl1 \
-    libglib2.0-0 \
-    curl \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       libgl1 libglib2.0-0 curl libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt /app/
-RUN pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir celery redis sqlalchemy psycopg[binary] minio pyjwt pydantic-settings
+COPY --from=builder /install /usr/local
 
 COPY packages /app/packages
-COPY engines /app/engines
-COPY apps /app/apps
+COPY engines  /app/engines
+COPY apps     /app/apps
 
-CMD ["celery", "-A", "apps.worker.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+# Create non-root user
+RUN groupadd --system appuser && useradd --system --gid appuser appuser \
+    && mkdir -p /app/artifacts && chown -R appuser:appuser /app/artifacts
+USER appuser
+
+# Signal handling: Celery warm shutdown on SIGTERM
+STOPSIGNAL SIGTERM
+
+CMD ["celery", "-A", "apps.worker.celery_app:celery_app", "worker", \
+     "--loglevel=INFO", "--concurrency=2", \
+     "--without-heartbeat", "--without-mingle", \
+     "--pool=prefork"]

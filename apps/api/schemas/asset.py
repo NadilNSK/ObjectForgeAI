@@ -97,6 +97,11 @@ class MeshDiagnosticsResponse(BaseModel):
     surface_area_cm2: float
     volume_cm3: float
     bounding_box_dimensions_cm: Dict[str, float]  # width, height, depth
+    calibration_status: Optional[str] = "UNCALIBRATED"
+    measurement_disclaimer: Optional[str] = (
+        "Dimensions are relative to reconstruction coordinate system. "
+        "Calibrate with physical scale reference for absolute measurements."
+    )
 
 
 class GeometryEditRequest(BaseModel):

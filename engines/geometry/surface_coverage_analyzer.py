@@ -83,7 +83,12 @@ class SurfaceCoverageAnalyzer:
         diag = float(np.linalg.norm(mesh.extents))
         cam_radius = max(diag * 1.5, 1.0)
 
-        cams = camera_positions or self.generate_synthetic_orbital_cameras(centroid, cam_radius)
+        has_real_cameras = camera_positions is not None and len(camera_positions) > 0
+        cams = (
+            list(camera_positions)
+            if has_real_cameras
+            else self.generate_synthetic_orbital_cameras(centroid, cam_radius)
+        )
         face_centers = mesh.triangles_center
         face_normals = mesh.face_normals
 
@@ -92,21 +97,33 @@ class SurfaceCoverageAnalyzer:
         visibility_count = np.zeros(n_faces, dtype=np.int32)
         min_incident_angles = np.full(n_faces, 90.0, dtype=np.float32)
 
-        for cam in cams:
-            # Vector from face center to camera
-            v = cam - face_centers
-            dist = np.linalg.norm(v, axis=1, keepdims=True)
+        num_cams = len(cams)
+        # Use vectorized batch computation when product of cameras × faces fits in memory
+        # Threshold: ~50M elements (~400 MB float64) keeps peak allocation reasonable
+        if num_cams > 0 and n_faces > 0 and num_cams * n_faces <= 50_000_000:
+            # Batch vectorized path: (K,3) cameras × (N,3) face centers
+            cam_array = np.array(cams)  # (K, 3)
+            # Direction vectors: (K,1,3) - (1,N,3) → (K,N,3)
+            v = cam_array[:, np.newaxis, :] - face_centers[np.newaxis, :, :]
+            dist = np.linalg.norm(v, axis=2, keepdims=True)  # (K,N,1)
             v_norm = v / np.maximum(dist, 1e-6)
-
-            # Dot product with face normal
-            dot = np.sum(face_normals * v_norm, axis=1)
-            valid_facing = dot > cos_thresh
-
-            visibility_count += valid_facing.astype(np.int32)
-
-            # Update minimum incident angle
-            angles = np.degrees(np.arccos(np.clip(dot, -1.0, 1.0)))
-            min_incident_angles = np.minimum(min_incident_angles, angles)
+            # Dot product with face normals: (K,N)
+            dot = np.sum(face_normals[np.newaxis, :, :] * v_norm, axis=2)
+            valid_facing = dot > cos_thresh  # (K,N)
+            visibility_count = np.sum(valid_facing, axis=0).astype(np.int32)  # (N,)
+            angles = np.degrees(np.arccos(np.clip(dot, -1.0, 1.0)))  # (K,N)
+            min_incident_angles = np.min(angles, axis=0).astype(np.float32)  # (N,)
+        else:
+            # Sequential fallback for very large meshes to avoid memory explosion
+            for cam in cams:
+                v = cam - face_centers
+                dist = np.linalg.norm(v, axis=1, keepdims=True)
+                v_norm = v / np.maximum(dist, 1e-6)
+                dot = np.sum(face_normals * v_norm, axis=1)
+                valid_facing = dot > cos_thresh
+                visibility_count += valid_facing.astype(np.int32)
+                angles = np.degrees(np.arccos(np.clip(dot, -1.0, 1.0)))
+                min_incident_angles = np.minimum(min_incident_angles, angles)
 
         # Classification & Uncertainty:
         # Observed (visible to >= 2 cameras at favorable angles)
@@ -141,6 +158,8 @@ class SurfaceCoverageAnalyzer:
         """
         n_faces = len(mesh.faces)
         total_area = float(mesh.area)
+        has_real_cameras = camera_positions is not None and len(camera_positions) > 0
+        camera_source = "CALIBRATED_SFM" if has_real_cameras else "SYNTHETIC_ORBITAL"
 
         if n_faces == 0 or total_area <= 1e-6:
             return MissingSurfaceReport(
@@ -153,6 +172,7 @@ class SurfaceCoverageAnalyzer:
                 occluded_regions_count=0,
                 recommendations=[],
                 selective_refinement_eligible=False,
+                camera_source=camera_source,
             )
 
         vis_count, provenance, uncertainty = self.compute_facet_visibility_and_uncertainty(
@@ -254,6 +274,7 @@ class SurfaceCoverageAnalyzer:
             occluded_regions_count=len(recommendations),
             recommendations=recommendations,
             selective_refinement_eligible=unobserved_ratio < 0.45,
+            camera_source=camera_source,
         )
 
     def validate_hybrid_alignment_and_visibility(

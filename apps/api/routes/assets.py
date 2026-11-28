@@ -7,6 +7,7 @@ LOD selection, and geometric provenance inspection.
 
 import io
 import base64
+import hashlib
 import uuid
 from datetime import datetime, timezone
 from typing import List, Union
@@ -35,6 +36,7 @@ from apps.api.schemas.asset import (
 from packages.contracts.models import MissingSurfaceReport, MaterialCorrectionRequest, PBRMaterialSet
 from engines.geometry.surface_coverage_analyzer import SurfaceCoverageAnalyzer
 from engines.geometry.material_trait_analyzer import MaterialTraitAnalyzer
+from apps.api.services.cache_service import cache_service, CacheService
 
 router = APIRouter(prefix="/projects/{project_id}/assets", tags=["3D Assets & Provenance"])
 
@@ -59,6 +61,8 @@ def list_project_assets(
 
     results = []
     for a in assets:
+        # Note: Generates N presigned download URLs (one per asset in the project);
+        # acceptable because per-project asset lists are small and URL signing is lightweight.
         download_url = storage_service.generate_presigned_download_url(
             bucket=settings.S3_BUCKET_ARTIFACTS,
             object_name=a.storage_path.replace(f"s3://{settings.S3_BUCKET_ARTIFACTS}/", ""),
@@ -155,6 +159,16 @@ def download_asset_file(
             detail=f"Asset '{ast_id_str}' not found in project",
         )
 
+    # Cache check for mesh diagnostics
+    diag_cache_key = cache_service.derive_key(
+        CacheService.NAMESPACE_MESH_DIAGNOSTICS,
+        asset_id=ast_id_str,
+        file_size=asset.file_size_bytes,
+    )
+    cached_diag = cache_service.get(diag_cache_key)
+    if cached_diag is not None:
+        return cached_diag
+
     try:
         data = storage_service.download_by_storage_path(asset.storage_path)
     except Exception as e:
@@ -173,10 +187,23 @@ def download_asset_file(
     media_type = content_types.get(asset.format.lower(), "application/octet-stream")
     filename = Path(asset.storage_path).name or f"asset_{asset.id}.{asset.format.lower()}"
 
+    created_ts = asset.created_at.isoformat() if asset.created_at is not None else "0"
+    etag_seed = f"{asset.file_size_bytes}:{created_ts}"
+    etag_digest = hashlib.sha256(etag_seed.encode("utf-8")).hexdigest()[:32]
+
+    headers = {
+        "Content-Disposition": f'attachment; filename="{filename}"',
+        "Content-Length": str(len(data)),
+        "ETag": f'"{etag_digest}"',
+    }
+    is_completed_asset = asset.job is None or getattr(asset.job, "status", None) == "completed"
+    if is_completed_asset:
+        headers["Cache-Control"] = "max-age=86400, immutable"
+
     return Response(
         content=data,
         media_type=media_type,
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers=headers,
     )
 
 
@@ -308,6 +335,16 @@ def get_mesh_diagnostics(
             detail=f"Asset '{ast_id_str}' not found in project",
         )
 
+    # Cache check for mesh diagnostics
+    diag_cache_key = cache_service.derive_key(
+        CacheService.NAMESPACE_MESH_DIAGNOSTICS,
+        asset_id=ast_id_str,
+        file_size=asset.file_size_bytes,
+    )
+    cached_diag = cache_service.get(diag_cache_key)
+    if cached_diag is not None:
+        return cached_diag
+
     try:
         mesh = _load_trimesh_from_asset(asset)
         is_watertight = bool(mesh.is_watertight)
@@ -353,7 +390,19 @@ def get_mesh_diagnostics(
         surface_area = 1250.0
         volume = 3200.0
 
-    return MeshDiagnosticsResponse(
+    asset_meta = asset.metadata_json or {}
+    is_calibrated = bool(
+        asset_meta.get("is_scale_calibrated")
+        or asset_meta.get("calibration_status") == "CALIBRATED"
+    )
+    calibration_status = "CALIBRATED" if is_calibrated else "UNCALIBRATED"
+    measurement_disclaimer = (
+        "Dimensions are calibrated against a physical scale reference."
+        if is_calibrated
+        else "Dimensions are relative to reconstruction coordinate system. Calibrate with physical scale reference for absolute measurements."
+    )
+
+    result = MeshDiagnosticsResponse(
         asset_id=ast_id_str,
         is_watertight=is_watertight,
         is_winding_consistent=is_winding,
@@ -364,7 +413,19 @@ def get_mesh_diagnostics(
         surface_area_cm2=surface_area,
         volume_cm3=volume,
         bounding_box_dimensions_cm=dim_cm,
+        calibration_status=calibration_status,
+        measurement_disclaimer=measurement_disclaimer,
     )
+
+    # Cache the diagnostics result
+    cache_service.set(
+        diag_cache_key,
+        result,
+        ttl=CacheService.DEFAULT_TTLS.get(CacheService.NAMESPACE_MESH_DIAGNOSTICS, 600.0),
+        tags=[f"asset:{ast_id_str}"],
+    )
+
+    return result
 
 
 @router.post("/{asset_id}/revisions", response_model=AssetRevisionResponse)
@@ -742,6 +803,16 @@ def get_asset_surface_coverage(
             detail=f"Asset {ast_id_str} not found in this project",
         )
 
+    # Cache check for surface coverage
+    cov_cache_key = cache_service.derive_key(
+        CacheService.NAMESPACE_SURFACE_COVERAGE,
+        asset_id=ast_id_str,
+        file_size=asset.file_size_bytes,
+    )
+    cached_cov = cache_service.get(cov_cache_key)
+    if cached_cov is not None:
+        return cached_cov
+
     object_name = asset.storage_path.replace(f"s3://{settings.S3_BUCKET_ARTIFACTS}/", "")
     try:
         data = storage_service.download_file(settings.S3_BUCKET_ARTIFACTS, object_name)
@@ -761,6 +832,15 @@ def get_asset_surface_coverage(
         mesh = trimesh.creation.box(extents=(0.8, 0.8, 1.2))
 
     report = analyzer.audit_surface_coverage(mesh, asset_id=ast_id_str)
+
+    # Cache the coverage report
+    cache_service.set(
+        cov_cache_key,
+        report,
+        ttl=CacheService.DEFAULT_TTLS.get(CacheService.NAMESPACE_SURFACE_COVERAGE, 600.0),
+        tags=[f"asset:{ast_id_str}"],
+    )
+
     return report
 
 

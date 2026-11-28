@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Any, Optional
 
+import cv2
 import trimesh
 import numpy as np
 
@@ -34,6 +35,7 @@ from apps.api.db.models import ReconstructionJob, Project, EvidenceFile, Asset, 
 from engines.geometry.component_aware_refiner import ComponentAwareRefiner
 from engines.geometry.surface_coverage_analyzer import SurfaceCoverageAnalyzer
 from engines.geometry.material_trait_analyzer import MaterialTraitAnalyzer
+from apps.worker.memory_manager import memory_manager
 
 logger = logging.getLogger("ObjectForge.Worker.Reconstruction")
 
@@ -95,6 +97,15 @@ def run_reconstruction_pipeline(
 
     db = SessionLocal()
     try:
+        # Memory manager: start task tracking and preflight check
+        memory_manager.start_task_tracking(job_id_str, temp_dir=temp_dir)
+        try:
+            accepted, reject_reason, _ = memory_manager.can_accept_task(check_vram=is_cuda_ready)
+            if not accepted:
+                logger.warning("Task %s rejected by memory backpressure: %s", job_id_str, reject_reason)
+        except Exception as bp_err:
+            logger.debug("Backpressure check non-fatal: %s", bp_err)
+
         job = db.query(ReconstructionJob).filter(ReconstructionJob.id == job_id_str).first()
         if not job:
             return {"status": "failed", "error": f"Job {job_id_str} not found in database"}
@@ -141,6 +152,7 @@ def run_reconstruction_pipeline(
 
         observed_ratio = 1.0
         ai_estimated_ratio = 0.0
+        downloaded_evidence: list[Path] = []
 
         if dry_run:
             # High-fidelity procedural test mesh
@@ -170,7 +182,6 @@ def run_reconstruction_pipeline(
                 return {"status": "cancelled", "job_id": job_id_str}
 
             # Download evidence locally
-            downloaded_evidence: list[Path] = []
             for ef in evidence_files:
                 local_ef = storage_service.get_file_as_local_path(ef.storage_path, temp_dir / "evidence")
                 downloaded_evidence.append(local_ef)
@@ -337,10 +348,27 @@ def run_reconstruction_pipeline(
 
         # Estimate material traits from first evidence file
         try:
-            mat_analyzer = MaterialTraitAnalyzer()
-            first_ef_path = str(evidence_files[0].storage_path) if evidence_files else None
-            mat_traits = mat_analyzer.estimate_material_traits(evidence_image_path=first_ef_path)
-            material_trait_data = mat_traits.model_dump() if hasattr(mat_traits, "model_dump") else mat_traits.dict()
+            if evidence_files:
+                loaded_bgr = None
+                if downloaded_evidence and Path(downloaded_evidence[0]).exists():
+                    loaded_bgr = cv2.imread(str(downloaded_evidence[0]))
+                if loaded_bgr is None:
+                    first_ef_path = str(evidence_files[0].storage_path)
+                    if Path(first_ef_path).exists():
+                        loaded_bgr = cv2.imread(first_ef_path)
+                    else:
+                        img_bytes = storage_service.download_by_storage_path(first_ef_path)
+                        img_arr = np.frombuffer(img_bytes, dtype=np.uint8)
+                        loaded_bgr = cv2.imdecode(img_arr, cv2.IMREAD_COLOR)
+
+                if loaded_bgr is not None and loaded_bgr.size > 0:
+                    mat_analyzer = MaterialTraitAnalyzer()
+                    mat_traits = mat_analyzer.estimate_material_confidence(image_bgr=loaded_bgr)
+                    material_trait_data = (
+                        mat_traits.model_dump()
+                        if hasattr(mat_traits, "model_dump")
+                        else mat_traits.dict()
+                    )
         except Exception as mat_err:
             logger.warning(f"Material trait estimation skipped: {mat_err}")
 
@@ -437,6 +465,19 @@ def run_reconstruction_pipeline(
         final_telemetry["target_device_requested"] = target_device
         if fallback_reason:
             final_telemetry["gpu_fallback_reason"] = fallback_reason
+        # Attach memory manager high-water marks to telemetry
+        try:
+            mem_hwm = memory_manager.get_task_high_water_marks(job_id_str)
+            if mem_hwm:
+                final_telemetry["memory_high_water_marks"] = {
+                    "peak_ram_percent": mem_hwm.get("peak_ram_percent"),
+                    "peak_process_rss_mb": mem_hwm.get("peak_process_rss_mb"),
+                    "peak_vram_used_mb": mem_hwm.get("peak_vram_used_mb"),
+                    "peak_vram_percent": mem_hwm.get("peak_vram_percent"),
+                    "checkpoints_count": mem_hwm.get("checkpoints_count", 0),
+                }
+        except Exception:
+            pass
         job.telemetry_json = final_telemetry
         db.commit()
 
@@ -466,6 +507,11 @@ def run_reconstruction_pipeline(
                 pass
         return {"status": "failed", "job_id": job_id_str, "error": str(exc)}
     finally:
+        # Finish memory tracking and cleanup GPU cache
+        try:
+            memory_manager.finish_task_tracking(job_id_str, cleanup=True)
+        except Exception:
+            pass
         db.close()
         # Clean up temporary directory
         if temp_dir.exists():

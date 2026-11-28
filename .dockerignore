@@ -1,0 +1,52 @@
+# Python
+.venv/
+.venv_gpu/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Node.js
+node_modules/
+apps/web/.next/
+apps/web/out/
+
+# Version control
+.git/
+.gitignore
+
+# Testing and benchmarks
+tests/
+benchmarks/
+datasets/
+
+# Artifacts and diagnostics (not needed in containers)
+artifacts/
+*.db
+*.sqlite
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Models (mount as volumes in production)
+models/
+
+# Tools
+tools/
