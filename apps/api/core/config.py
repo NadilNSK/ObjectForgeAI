@@ -63,6 +63,12 @@ class Settings(BaseSettings):
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/0"
     WORKER_CONCURRENCY: int = 2
     WORKER_DEVICE: str = "cpu"
+    WORKER_TASK_MEMORY_MB: int = Field(default=2048, ge=256)
+    WORKER_RAM_RESERVE_MB: int = Field(default=2048, ge=256)
+    MAX_PENDING_JOBS_PER_PROJECT: int = Field(default=8, ge=1)
+    CACHE_VERSION: str = "phase13-v1"
+    CACHE_REDIS_ENABLED: bool = False
+    STORAGE_BACKEND: str = "auto"
 
     # MinIO / S3 Object Storage
     S3_ENDPOINT: str = "localhost:9000"

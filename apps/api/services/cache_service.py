@@ -25,6 +25,7 @@ from typing import Any, Callable, Dict, Iterable, Optional, Set, Tuple, TypeVar,
 from uuid import UUID
 
 from pydantic import BaseModel
+from apps.api.core.config import settings
 
 logger = logging.getLogger("ObjectForge.CacheService")
 
@@ -121,11 +122,14 @@ class CacheService:
         NAMESPACE_SURFACE_COVERAGE: 600.0,
     }
 
-    def __init__(self, max_size: int = 512, default_ttl_seconds: float = 300.0):
+    def __init__(self, max_size: int = 512, default_ttl_seconds: float = 300.0, version: str = None, redis_client=None):
         if max_size < 1:
             raise ValueError("max_size must be at least 1")
         self.max_size = max_size
         self.default_ttl_seconds = float(default_ttl_seconds)
+        self.version = version or settings.CACHE_VERSION
+        self.redis_client = redis_client
+        self._redis_retry_at = 0.0
 
         self._lock = threading.Lock()
         self._store: OrderedDict[str, _CacheEntry] = OrderedDict()
@@ -141,6 +145,7 @@ class CacheService:
     def derive_key(self, namespace: str, *args: Any, **kwargs: Any) -> str:
         """Generates a deterministic SHA-256 cache key scoped by namespace."""
         canonical_payload = _canonicalize_value({
+            "version": self.version,
             "namespace": namespace,
             "args": args,
             "kwargs": kwargs,
@@ -218,6 +223,13 @@ class CacheService:
             entry = self._store.get(key)
             if entry is None:
                 self._misses += 1
+                if self.redis_client is not None and now >= self._redis_retry_at:
+                    try:
+                        raw = self.redis_client.get("objectforge:" + key)
+                        if raw is not None:
+                            return True, json.loads(raw)
+                    except Exception:
+                        self._redis_retry_at = now + 30.0
                 return False, None
 
             if entry.is_expired(now):
@@ -244,6 +256,13 @@ class CacheService:
         expires_at = None if effective_ttl is None or effective_ttl < 0 else now + float(effective_ttl)
         tag_set: Set[str] = {str(t) for t in tags} if tags else set()
         stored_value = _clone_cached_value(value)
+        if self.redis_client is not None and now >= self._redis_retry_at and effective_ttl > 0:
+            try:
+                # Only JSON data is accepted; never unpickle remote cache entries.
+                self.redis_client.setex("objectforge:" + key, max(1, int(effective_ttl)),
+                                        json.dumps(_canonicalize_value(value), allow_nan=False))
+            except Exception:
+                self._redis_retry_at = now + 30.0
 
         with self._lock:
             if key in self._store:
@@ -445,4 +464,16 @@ class CacheService:
 
 
 # Singleton application-wide cache instance
-cache_service = CacheService()
+def _configured_redis():
+    if not settings.CACHE_REDIS_ENABLED:
+        return None
+    try:
+        import redis
+        return redis.Redis.from_url(settings.REDIS_URL, socket_connect_timeout=0.2,
+                                    socket_timeout=0.2, decode_responses=True)
+    except ImportError:
+        logger.warning("Redis cache requested but redis dependency unavailable; using local LRU")
+        return None
+
+
+cache_service = CacheService(redis_client=_configured_redis())
